@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "package": "FeatureLens Master Build v1.1",
+  "status": "specification only",
+  "files": [
+    {
+      "path": ".agents/skills/featurelens-design-gate/SKILL.md",
+      "sha256": "4ea2380d27f8b25ca9ba6e34f765bf228afa5f043260adb6ea8cca548b3998c1",
+      "bytes": 1524
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "fef9c122994b59c38d6e78f5d5b5cf7d5b92fd3c891bb7fe758acf09f8bd28fb",
+      "bytes": 3460
+    },
+    {
+      "path": "MASTER_PROMPT.md",
+      "sha256": "b7d10ec58c54229338e6c1c475f5e7a69b2445b49ec9c5702588d15b386077fd",
+      "bytes": 7150
+    },
+    {
+      "path": "START_HERE.md",
+      "sha256": "24be09c6bbdb109c58299c26d40bdeaeb3f5595303001e7066f7c7e1e28f6db7",
+      "bytes": 4198
+    },
+    {
+      "path": "specs/01-product.md",
+      "sha256": "555d5e37e3de31351842cf9ac447373bbb3538e89ac2fa06057965f88569ea54",
+      "bytes": 4577
+    },
+    {
+      "path": "specs/02-architecture.md",
+      "sha256": "49bc703d80a3e66739bce1ef401133a88bfebda62a3ff3ccee26f70d4c4752ee",
+      "bytes": 4930
+    },
+    {
+      "path": "specs/03-cli-config.md",
+      "sha256": "c5e488e5329ff09eb544f9f0c5dd452c1a77f4a03f87caebf9f6bf84e6c459cd",
+      "bytes": 5008
+    },
+    {
+      "path": "specs/04-capture-mapping.md",
+      "sha256": "b340b15f15c0fe5bac722a38e52aa47fac67ec0467f43d829254b6886e411545",
+      "bytes": 4562
+    },
+    {
+      "path": "specs/05-backend-tracing.md",
+      "sha256": "c037a7f770c832a4d90f71a4c8b0cae2ce6b447ffbc24b6a9bf7fba799aa64a8",
+      "bytes": 3401
+    },
+    {
+      "path": "specs/06-workflows-replay.md",
+      "sha256": "1ea413ee283794da82799f677cd2fa64c6b86d50e57153484b79926871fe9cc5",
+      "bytes": 4391
+    },
+    {
+      "path": "specs/07-impact-integrity.md",
+      "sha256": "cdda9bd95284e1a6049f36723df21ad9bc3b42ba41f08b33b7db3add622fdcee",
+      "bytes": 5081
+    },
+    {
+      "path": "specs/08-storage-contracts.md",
+      "sha256": "52893e48737485f66a69db5aa8d13fa5aaba0d9349f8b8bc614832b568b5d4c5",
+      "bytes": 4378
+    },
+    {
+      "path": "specs/09-local-api.md",
+      "sha256": "8e310e5ee4228e1fdca98194961af611be924243d0181cc7bc82df902b17902e",
+      "bytes": 3136
+    },
+    {
+      "path": "specs/10-design-system.md",
+      "sha256": "656014b4b12bf2922f51434af5720a85f5354cf215465134d58430bc487600bd",
+      "bytes": 10888
+    },
+    {
+      "path": "specs/11-unslop.md",
+      "sha256": "53a151dbcc9c6e0247230f4331b93aac0c96783c9fdeced907c3350fda353f1e",
+      "bytes": 5928
+    },
+    {
+      "path": "specs/12-integrations.md",
+      "sha256": "163c2cccefe9e41eef6f18314bb5c0e2d698b4ef807a7ef77638566db3f73186",
+      "bytes": 4617
+    },
+    {
+      "path": "specs/13-security-privacy.md",
+      "sha256": "90cbddab84764ddb2263abc59507f8497ddeb09006fa300bc884730afe01c84b",
+      "bytes": 5006
+    },
+    {
+      "path": "specs/14-testing.md",
+      "sha256": "c05d5ca7f8c9bf2e79d7bbc73ed8beb2eb94b40a5b1f3aecc018fa1b07bf012c",
+      "bytes": 7555
+    },
+    {
+      "path": "specs/15-performance.md",
+      "sha256": "7cf8352de8eeadf89d6cd75e3f8c54d8412a4e935e822f7b96bdb25c8576771c",
+      "bytes": 3306
+    },
+    {
+      "path": "specs/16-phases.md",
+      "sha256": "2b5bea588e28321b8a9e3cbbefdba6af0bc0e455359753a086d19902b06a0344",
+      "bytes": 4410
+    },
+    {
+      "path": "specs/17-release-launch.md",
+      "sha256": "1ebf97dd5e3ac7060ca254605945f49b41b284fc97a750fd59e4434cef992ffb",
+      "bytes": 4426
+    },
+    {
+      "path": "specs/18-acceptance-matrix.md",
+      "sha256": "820b030cadeaf17ae1c5f794f73adbc618927542fa078df28fc8bac27704fb48",
+      "bytes": 9188
+    },
+    {
+      "path": "specs/19-references.md",
+      "sha256": "fd659c5c537c302951e45154b68c33cdf7b893c588186e5f1b53ec7617f7a04d",
+      "bytes": 2580
+    },
+    {
+      "path": "specs/20-audit-hardening.md",
+      "sha256": "b2f2be46a589367fb72a0a49acf7bd4075841c281177b04f73032227c1ddde32",
+      "bytes": 12000
+    }
+  ]
+}

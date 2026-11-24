@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.npm/
+
+# Build outputs
+dist/
+build/
+coverage/
+
+# Local FeatureLens runtime state
+.featurelens/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+
+# Logs and environment
+*.log
+npm-debug.log*
+.env
+.env.local
+.env.*.local
+
+# Temporary files and unzipped master archive
+temp/
+FeatureLens_Master_Build_v1.1/
+
+# Transient release evidence binaries (keep markdown logs and index)
+release-evidence/ui/before/*.png
+release-evidence/ui/after/*.png
+release-evidence/ui/before/*.webp
+release-evidence/ui/after/*.webp
+release-evidence/**/*.zip
+release-evidence/raw/
+
+# System files
+.DS_Store
+Thumbs.db

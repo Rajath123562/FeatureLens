@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "references": [
+    { "path": "../core" },
+    { "path": "../storage" },
+    { "path": "../impact" },
+    { "path": "../replay" },
+    { "path": "../report" }
+  ],
+  "include": ["src/**/*"]
+}

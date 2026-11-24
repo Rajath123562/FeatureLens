@@ -1,0 +1,18 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/core" },
+    { "path": "./packages/adapter-contract" },
+    { "path": "./packages/storage" },
+    { "path": "./packages/report" },
+    { "path": "./packages/impact" },
+    { "path": "./packages/replay" },
+    { "path": "./packages/node-sdk" },
+    { "path": "./packages/vite-plugin" },
+    { "path": "./packages/recorder" },
+    { "path": "./packages/local-server" },
+    { "path": "./packages/mcp" },
+    { "path": "./packages/cli" },
+    { "path": "./packages/featurelens" }
+  ]
+}

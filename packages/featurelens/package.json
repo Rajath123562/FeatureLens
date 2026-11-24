@@ -1,0 +1,54 @@
+{
+  "name": "featurelens",
+  "version": "1.0.0",
+  "description": "Local feature verification, runtime source mapping, and regression detection",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "featurelens": "./dist/bin.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node-sdk": {
+      "types": "./dist/node-sdk/index.d.ts",
+      "import": "./dist/node-sdk/index.js"
+    },
+    "./vite-plugin": {
+      "types": "./dist/vite-plugin/index.d.ts",
+      "import": "./dist/vite-plugin/index.js"
+    },
+    "./adapter-contract": {
+      "types": "./dist/adapter-contract/index.d.ts",
+      "import": "./dist/adapter-contract/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@featurelens/cli": "1.0.0",
+    "@featurelens/core": "1.0.0",
+    "@featurelens/storage": "1.0.0",
+    "@featurelens/local-server": "1.0.0",
+    "@featurelens/recorder": "1.0.0",
+    "@featurelens/replay": "1.0.0",
+    "@featurelens/impact": "1.0.0",
+    "@featurelens/report": "1.0.0",
+    "@featurelens/mcp": "1.0.0",
+    "@featurelens/node-sdk": "1.0.0",
+    "@featurelens/vite-plugin": "1.0.0",
+    "@featurelens/adapter-contract": "1.0.0",
+    "zod": "^4.6.7"
+  }
+}
