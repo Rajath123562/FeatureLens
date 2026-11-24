@@ -178,7 +178,10 @@ export class LocalServer {
     }
 
     // Static UI asset serving from workbench dist if available
-    const workbenchDist = path.resolve(this.projectDir, "apps/workbench/dist");
+    let workbenchDist = path.resolve(this.projectDir, "apps/workbench/dist");
+    if (!fs.existsSync(workbenchDist)) {
+      workbenchDist = path.resolve(process.cwd(), "apps/workbench/dist");
+    }
     if (fs.existsSync(workbenchDist)) {
       let filePath = path.join(workbenchDist, pathname === "/" ? "index.html" : pathname);
       if (!fs.existsSync(filePath)) {
