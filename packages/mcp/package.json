@@ -19,7 +19,6 @@
     "@featurelens/impact": "1.0.0",
     "@featurelens/replay": "1.0.0",
     "@featurelens/report": "1.0.0",
-    "@modelcontextprotocol/sdk": "^1.0.4",
     "zod": "^4.6.7"
   }
 }

@@ -30,8 +30,8 @@ This document tracks execution progress, environment state, phase gates, test ru
 | P06 | Backend SDK | **PASSED** | `release-evidence/phases/P06.md` | `fae3911` |
 | P07 | Replay and protection | **PASSED** | `release-evidence/phases/P07.md` | `e8150f9` |
 | P08 | Git impact/integrity | **PASSED** | `release-evidence/phases/P08.md` | `bfcddc9` |
-| P09 | Complete UI and exports | **PASSED** | `release-evidence/phases/P09.md` | Commit pending |
-| P10 | Integrations | **PENDING** | `release-evidence/phases/P10.md` | - |
+| P09 | Complete UI and exports | **PASSED** | `release-evidence/phases/P09.md` | `a1ebf4d` |
+| P10 | Integrations | **PASSED** | `release-evidence/phases/P10.md` | Commit pending |
 | P11 | Security/privacy hardening | **PENDING** | `release-evidence/phases/P11.md` | - |
 | P12 | Unslop/design review | **PENDING** | `release-evidence/phases/P12.md` | - |
 | P13 | Benchmark and cross-platform | **PENDING** | `release-evidence/phases/P13.md` | - |
