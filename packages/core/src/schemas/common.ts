@@ -17,7 +17,14 @@ export const EvidenceRefSchema = z.object({
 });
 export type EvidenceRef = z.infer<typeof EvidenceRefSchema>;
 
-export const ProvenanceEnum = z.enum(["OBSERVED", "ANNOTATED", "INFERRED", "UNKNOWN"]);
+export const ProvenanceEnum = z.enum([
+  "OBSERVED",
+  "ANNOTATED",
+  "INFERRED",
+  "UNKNOWN",
+  "STATIC",
+  "DECLARED"
+]);
 export type Provenance = z.infer<typeof ProvenanceEnum>;
 
 export const CompletenessEnum = z.enum(["COMPLETE", "PARTIAL", "OVERFLOW"]);

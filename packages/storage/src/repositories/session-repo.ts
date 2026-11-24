@@ -121,7 +121,7 @@ export class SessionRepository {
     );
     stmt.run(
       node.id,
-      node.sessionId,
+      node.sessionId ?? null,
       node.kind,
       node.label,
       node.sourceRef ? JSON.stringify(node.sourceRef) : null,
@@ -136,7 +136,7 @@ export class SessionRepository {
     );
     stmt.run(
       edge.id,
-      edge.sessionId,
+      edge.sessionId ?? null,
       edge.fromId,
       edge.toId,
       edge.kind,

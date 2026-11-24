@@ -1,6 +1,6 @@
 # FeatureLens Benchmark & Evaluation Report (FL-30, FL-33, FL-34)
 
-- **Date**: 2026-11-24T13:15:20.599Z
+- **Date**: 2026-11-24T14:27:52.224Z
 - **Machine**: Windows_NT x64 (12 CPUs, 11996 MiB RAM)
 - **Node.js**: v24.18.0
 - **Reference Specifications**: `specs/14-testing.md`, `specs/15-performance.md`, `specs/20-audit-hardening.md`
@@ -16,7 +16,7 @@
 | **Clean False Positive Rate** | <= 5.0% | **0.00%** | **PASS** |
 | **Selection Reduction** | >= 25.0% | **60.00%** | **PASS** |
 | **Impact Calculation Latency (p95)** | <= 2000 ms | **0.16 ms** | **PASS** |
-| **Report Generation Latency (p95)** | <= 3000 ms | **5.24 ms** | **PASS** |
+| **Report Generation Latency (p95)** | <= 3000 ms | **4.74 ms** | **PASS** |
 | **Node RSS Memory Usage** | <= 180 MiB | **158 MiB** | **PASS** |
 
 ---
@@ -34,8 +34,8 @@
   - p50: 0.02 ms
   - p95: 0.16 ms
 - **Report Generation (JSON + HTML + Markdown)**:
-  - p50: 0.04 ms
-  - p95: 5.24 ms
+  - p50: 0.05 ms
+  - p95: 4.74 ms
 - **Process Memory Profile**:
   - RSS: 158 MiB
   - Heap Used: 45 MiB

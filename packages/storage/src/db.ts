@@ -63,4 +63,30 @@ export class DatabaseManager {
   public close(): void {
     this.db.close();
   }
+
+  public backup(targetPath: string): void {
+    if (this.filePath === ":memory:") {
+      throw new Error("Cannot backup an in-memory database via file copy");
+    }
+    this.db.exec("PRAGMA wal_checkpoint(TRUNCATE);");
+    const targetDir = path.dirname(path.resolve(targetPath));
+    if (!fs.existsSync(targetDir)) {
+      fs.mkdirSync(targetDir, { recursive: true, mode: 0o700 });
+    }
+    fs.copyFileSync(this.filePath, targetPath);
+  }
+
+  public static restore(sourceBackupPath: string, targetPath: string): void {
+    if (!fs.existsSync(sourceBackupPath)) {
+      throw new Error(`Backup source file does not exist: ${sourceBackupPath}`);
+    }
+    const targetDir = path.dirname(path.resolve(targetPath));
+    if (!fs.existsSync(targetDir)) {
+      fs.mkdirSync(targetDir, { recursive: true, mode: 0o700 });
+    }
+    if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath);
+    if (fs.existsSync(`${targetPath}-wal`)) fs.unlinkSync(`${targetPath}-wal`);
+    if (fs.existsSync(`${targetPath}-shm`)) fs.unlinkSync(`${targetPath}-shm`);
+    fs.copyFileSync(sourceBackupPath, targetPath);
+  }
 }

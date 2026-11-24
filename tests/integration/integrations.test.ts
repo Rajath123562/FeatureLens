@@ -95,6 +95,10 @@ describe("Integrations: MCP Server, CI Workflow & Adapters (FL-25, FL-28, FL-31)
       expect(toolNames).toContain("get_feature_graph");
       expect(toolNames).toContain("get_change_impact");
       expect(toolNames).toContain("run_check");
+      expect(toolNames).toContain("featurelens_graph_query");
+      expect(toolNames).toContain("featurelens_preflight");
+      expect(toolNames).toContain("featurelens_diagnose");
+      expect(toolNames).toContain("featurelens_passport_verify");
 
       // 3. Call tool: list_features
       serverInput.write(
