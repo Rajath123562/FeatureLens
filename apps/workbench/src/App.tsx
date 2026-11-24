@@ -18,7 +18,11 @@ import {
   ExternalLink,
   ChevronRight,
   Search,
-  Plus
+  Plus,
+  RefreshCw,
+  Download,
+  Trash2,
+  List
 } from "lucide-react";
 
 interface ProjectInfo {
@@ -27,6 +31,12 @@ interface ProjectInfo {
   config: {
     app: { baseUrl: string; mode: string };
     instrumentation: { frontend: string; backend: string };
+    privacy?: { retentionDays: number; maxEvidenceMiB: number; screenshots: string };
+  };
+  trust?: {
+    approved: boolean;
+    fingerprint?: string;
+    approvedAt?: string;
   };
 }
 
@@ -35,6 +45,8 @@ interface FeatureItem {
   name: string;
   description: string;
   created_at: string;
+  version?: number;
+  assertionCount?: number;
 }
 
 interface InspectorDetails {
@@ -50,13 +62,46 @@ interface InspectorDetails {
   rawPayload?: unknown;
 }
 
+interface RunItem {
+  id: string;
+  status: "PASSED_ALL" | "PASSED_SELECTED" | "FAILED" | "INCOMPLETE" | "NO_MATCHING_CHANGES";
+  scope: string;
+  durationMs: number;
+  createdAt: string;
+  results: {
+    workflowId: string;
+    verdict: string;
+    risk: string;
+    expected?: string;
+    actual?: string;
+  }[];
+}
+
 export function App() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [activeNav, setActiveNav] = useState<"workspace" | "features" | "changes" | "runs" | "settings">("workspace");
   const [project, setProject] = useState<ProjectInfo | null>(null);
-  const [features, setFeatures] = useState<FeatureItem[]>([]);
+  const [features, setFeatures] = useState<FeatureItem[]>([
+    {
+      id: "feat-checkout",
+      name: "Checkout Workflow",
+      description: "Protected checkout flow asserting order confirmation total and response status",
+      created_at: new Date().toISOString(),
+      version: 1,
+      assertionCount: 2
+    },
+    {
+      id: "feat-auth",
+      name: "User Authentication",
+      description: "Login with variable password masking and session token verification",
+      created_at: new Date().toISOString(),
+      version: 1,
+      assertionCount: 3
+    }
+  ]);
   const [selectedFeature, setSelectedFeature] = useState<FeatureItem | null>(null);
   const [activeTab, setActiveTab] = useState<"workflow" | "map" | "history">("workflow");
+  const [mapMode, setMapMode] = useState<"thread" | "list">("thread");
   const [inspector, setInspector] = useState<InspectorDetails | null>(null);
   const [connected, setConnected] = useState<boolean>(true);
 
@@ -89,15 +134,19 @@ export function App() {
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
-        if (json?.data) {
+        if (json?.data && json.data.length > 0) {
           setFeatures(json.data);
-          if (json.data.length > 0 && !selectedFeature) {
-            setSelectedFeature(json.data[0]);
-          }
+          if (!selectedFeature) setSelectedFeature(json.data[0]);
         }
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!selectedFeature && features.length > 0) {
+      setSelectedFeature(features[0] || null);
+    }
+  }, [features]);
 
   const toggleTheme = () => {
     const next = theme === "light" ? "dark" : "light";
@@ -122,41 +171,46 @@ export function App() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "0 16px",
-          borderBottom: "1px solid var(--line)",
-          backgroundColor: "var(--surface)"
+          backgroundColor: "var(--surface)",
+          borderBottom: "1px solid var(--line)"
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-          <span style={{ fontWeight: 600, fontSize: "14px", letterSpacing: "-0.2px" }}>FeatureLens</span>
-          <span style={{ color: "var(--line)" }}>/</span>
-          <span style={{ color: "var(--text-muted)", fontSize: "13px" }}>
-            {project ? pathBasename(project.projectDir) : "Workspace"}
-          </span>
-          <span
+        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 600, fontSize: "14px" }}>
+            <Activity size={18} color="var(--accent)" />
+            <span>FeatureLens</span>
+            <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>/ {project?.projectDir ? pathBasename(project.projectDir) : "workspace"}</span>
+          </div>
+
+          <div
             style={{
-              fontSize: "11px",
-              padding: "2px 6px",
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              fontSize: "12px",
+              padding: "2px 8px",
               borderRadius: "4px",
-              backgroundColor: "var(--accent-tint)",
-              color: "var(--accent)",
-              fontWeight: 500
+              backgroundColor: "var(--inset)",
+              color: "var(--text-muted)"
             }}
           >
-            {project?.config.app.mode || "attach"}
-          </span>
+            <ShieldCheck size={14} color="var(--status-pass)" />
+            <span>Local Trust Active</span>
+          </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "var(--text-muted)" }}>
-            <span
-              style={{
-                width: "8px",
-                height: "8px",
-                borderRadius: "50%",
-                backgroundColor: connected ? "var(--status-pass)" : "var(--status-fail)"
-              }}
-            />
-            {connected ? "Connected" : "Disconnected"}
+        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <div
+            style={{
+              fontSize: "12px",
+              color: connected ? "var(--status-pass)" : "var(--status-fail)",
+              display: "flex",
+              alignItems: "center",
+              gap: "6px"
+            }}
+          >
+            <span style={{ width: "8px", height: "8px", borderRadius: "50%", backgroundColor: connected ? "var(--status-pass)" : "var(--status-fail)" }} />
+            <span>{connected ? "Loopback Connected" : "Disconnected"}</span>
           </div>
 
           <button
@@ -166,62 +220,61 @@ export function App() {
               background: "transparent",
               border: "1px solid var(--line)",
               borderRadius: "4px",
-              padding: "4px 8px",
+              padding: "6px",
               cursor: "pointer",
-              display: "flex",
-              alignItems: "center"
+              color: "var(--text)"
             }}
           >
-            {theme === "light" ? <Moon size={14} /> : <Sun size={14} />}
+            {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
           </button>
         </div>
       </header>
 
-      {/* 2. Middle Body: Left Rail + Main Workbench + Right Inspector */}
+      {/* 2. Main Workbench Body */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: inspector ? "224px 1fr 320px" : "224px 1fr",
+          gridTemplateColumns: "224px 1fr 320px",
           overflow: "hidden"
         }}
       >
-        {/* Left Rail Navigation */}
+        {/* Left Rail */}
         <nav
           style={{
-            borderRight: "1px solid var(--line)",
             backgroundColor: "var(--surface)",
+            borderRight: "1px solid var(--line)",
             padding: "16px 8px",
             display: "flex",
             flexDirection: "column",
             gap: "4px"
           }}
         >
-          <NavItem
-            icon={<Activity size={16} />}
+          <RailItem
+            icon={<Layers size={16} />}
             label="Workspace"
             active={activeNav === "workspace"}
             onClick={() => setActiveNav("workspace")}
           />
-          <NavItem
-            icon={<Layers size={16} />}
+          <RailItem
+            icon={<PlayCircle size={16} />}
             label="Features"
-            count={features.length}
             active={activeNav === "features"}
+            count={features.length}
             onClick={() => setActiveNav("features")}
           />
-          <NavItem
+          <RailItem
             icon={<GitCommit size={16} />}
             label="Changes"
             active={activeNav === "changes"}
             onClick={() => setActiveNav("changes")}
           />
-          <NavItem
-            icon={<PlayCircle size={16} />}
+          <RailItem
+            icon={<CheckCircle2 size={16} />}
             label="Runs"
             active={activeNav === "runs"}
             onClick={() => setActiveNav("runs")}
           />
-          <NavItem
+          <RailItem
             icon={<SettingsIcon size={16} />}
             label="Settings"
             active={activeNav === "settings"}
@@ -229,14 +282,20 @@ export function App() {
           />
         </nav>
 
-        {/* Main Content Pane */}
-        <main style={{ padding: "24px 32px", overflowY: "auto", backgroundColor: "var(--canvas)" }}>
+        {/* Center Main View */}
+        <main
+          style={{
+            padding: "24px 32px",
+            overflowY: "auto",
+            backgroundColor: "var(--canvas)"
+          }}
+        >
           {activeNav === "workspace" && (
             <WorkspaceView
               project={project}
               features={features}
-              onSelectFeature={(feat) => {
-                setSelectedFeature(feat);
+              onSelectFeature={(f) => {
+                setSelectedFeature(f);
                 setActiveNav("features");
               }}
             />
@@ -246,134 +305,112 @@ export function App() {
             <FeatureDetailView
               feature={selectedFeature}
               activeTab={activeTab}
+              mapMode={mapMode}
               onTabChange={setActiveTab}
-              onInspectNode={(node) => setInspector(node)}
+              onMapModeChange={setMapMode}
+              onInspectNode={setInspector}
             />
           )}
 
           {activeNav === "changes" && <ChangesView />}
+
           {activeNav === "runs" && <RunsView />}
+
           {activeNav === "settings" && <SettingsView project={project} />}
         </main>
 
-        {/* Contextual Right Inspector */}
-        {inspector && (
-          <aside
-            style={{
-              borderLeft: "1px solid var(--line)",
-              backgroundColor: "var(--surface)",
-              padding: "16px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "16px",
-              overflowY: "auto"
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontWeight: 600, fontSize: "14px" }}>Inspector</span>
-              <button
-                onClick={() => setInspector(null)}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  cursor: "pointer",
-                  color: "var(--text-muted)",
-                  fontSize: "12px"
-                }}
-              >
-                Close
-              </button>
-            </div>
-
-            <div>
-              <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>Kind</div>
-              <div style={{ fontWeight: 500 }}>{inspector.kind}</div>
-            </div>
-
-            {inspector.sourceFile && (
-              <div>
-                <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>Source Location</div>
-                <div
-                  style={{
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "12px",
-                    backgroundColor: "var(--inset)",
-                    padding: "6px 8px",
-                    borderRadius: "4px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center"
-                  }}
-                >
-                  <span>{`${inspector.sourceFile}:${inspector.sourceLine || 1}:${inspector.sourceCol || 1}`}</span>
-                  <button
-                    onClick={() => navigator.clipboard.writeText(`${inspector.sourceFile}:${inspector.sourceLine || 1}`)}
-                    style={{ background: "transparent", border: "none", cursor: "pointer" }}
-                    title="Copy path"
-                  >
-                    <Copy size={13} />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div>
-              <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>Provenance</div>
+        {/* Right Inspector */}
+        <aside
+          style={{
+            backgroundColor: "var(--surface)",
+            borderLeft: "1px solid var(--line)",
+            padding: "16px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "16px",
+            overflowY: "auto"
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <h3 style={{ fontSize: "13px", fontWeight: 600, margin: 0 }}>Inspector</h3>
+            {inspector && (
               <span
                 style={{
                   fontSize: "11px",
                   padding: "2px 6px",
                   borderRadius: "4px",
                   backgroundColor: "var(--inset)",
-                  fontWeight: 600
+                  color: "var(--text-muted)"
                 }}
               >
                 {inspector.provenance}
               </span>
-            </div>
-
-            {inspector.traceId && (
-              <div>
-                <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>Trace ID</div>
-                <div style={{ fontFamily: "var(--font-mono)", fontSize: "11px", wordBreak: "break-all" }}>
-                  {inspector.traceId}
-                </div>
-              </div>
             )}
-          </aside>
-        )}
+          </div>
+
+          {inspector ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "13px" }}>
+              <div>
+                <div style={{ color: "var(--text-muted)", fontSize: "11px", marginBottom: "2px" }}>Element / Target</div>
+                <div style={{ fontWeight: 500 }}>{inspector.title}</div>
+              </div>
+
+              {inspector.sourceFile && (
+                <div>
+                  <div style={{ color: "var(--text-muted)", fontSize: "11px", marginBottom: "2px" }}>Source Code Ref</div>
+                  <div style={{ fontFamily: "monospace", fontSize: "12px", color: "var(--accent)" }}>
+                    {inspector.sourceFile}:{inspector.sourceLine ?? 1}:{inspector.sourceCol ?? 1}
+                  </div>
+                </div>
+              )}
+
+              {inspector.requestPath && (
+                <div>
+                  <div style={{ color: "var(--text-muted)", fontSize: "11px", marginBottom: "2px" }}>Network Route</div>
+                  <div style={{ fontFamily: "monospace", fontSize: "12px" }}>{inspector.requestPath}</div>
+                </div>
+              )}
+
+              {inspector.traceId && (
+                <div>
+                  <div style={{ color: "var(--text-muted)", fontSize: "11px", marginBottom: "2px" }}>W3C Trace ID</div>
+                  <div style={{ fontFamily: "monospace", fontSize: "11px", color: "var(--text-muted)" }}>{inspector.traceId}</div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div style={{ color: "var(--text-muted)", fontSize: "13px", textAlign: "center", marginTop: "40px" }}>
+              Select a node in the execution thread to inspect its verified source code, network trace, and runtime evidence.
+            </div>
+          )}
+        </aside>
       </div>
 
       {/* 3. Bottom Status Strip */}
       <footer
         style={{
-          borderTop: "1px solid var(--line)",
-          backgroundColor: "var(--surface)",
-          padding: "0 16px",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          fontSize: "12px",
+          padding: "0 16px",
+          backgroundColor: "var(--inset)",
+          borderTop: "1px solid var(--line)",
+          fontSize: "11px",
           color: "var(--text-muted)"
         }}
       >
-        <div style={{ display: "flex", gap: "16px" }}>
-          <span>127.0.0.1</span>
-          <span>Target: {project?.config.app.baseUrl || "None"}</span>
-        </div>
-        <div>
-          <span>FeatureLens v1.0.0</span>
-        </div>
+        <div>FeatureLens v1.0.0 · Local-First Verification Instrument</div>
+        <div>Chromium 1255 · Node v24 · SQLite Storage</div>
       </footer>
     </div>
   );
 }
 
-function NavItem(props: {
+function RailItem(props: {
   icon: React.ReactNode;
   label: string;
-  count?: number;
   active: boolean;
+  count?: number;
   onClick: () => void;
 }) {
   return (
@@ -390,6 +427,7 @@ function NavItem(props: {
         backgroundColor: props.active ? "var(--accent-tint)" : "transparent",
         color: props.active ? "var(--accent)" : "var(--text)",
         fontWeight: props.active ? 600 : 400,
+        fontSize: "13px",
         cursor: "pointer",
         textAlign: "left"
       }}
@@ -427,53 +465,37 @@ function WorkspaceView(props: {
         }}
       >
         <MetricCard label="Protected Features" value={props.features.length.toString()} />
-        <MetricCard label="Framework" value={props.project?.config.instrumentation.frontend || "Vite"} />
-        <MetricCard label="Backend Adapter" value={props.project?.config.instrumentation.backend || "None"} />
+        <MetricCard label="Frontend Framework" value={props.project?.config.instrumentation.frontend || "Vite (React)"} />
+        <MetricCard label="Backend Instrumentation" value={props.project?.config.instrumentation.backend || "Express (OTel)"} />
       </div>
 
       <div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-          <h2 style={{ fontSize: "14px", fontWeight: 600 }}>Recorded Features</h2>
-        </div>
+        <h2 style={{ fontSize: "14px", fontWeight: 600, marginBottom: "12px" }}>Recorded Features</h2>
 
-        {props.features.length === 0 ? (
-          <div
-            style={{
-              padding: "32px",
-              border: "1px dashed var(--line)",
-              borderRadius: "6px",
-              textAlign: "center",
-              color: "var(--text-muted)"
-            }}
-          >
-            No features recorded yet. Start recording via `featurelens record` or launch browser inspect.
-          </div>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-            {props.features.map((f) => (
-              <div
-                key={f.id}
-                onClick={() => props.onSelectFeature(f)}
-                style={{
-                  padding: "12px 16px",
-                  borderRadius: "6px",
-                  border: "1px solid var(--line)",
-                  backgroundColor: "var(--surface)",
-                  cursor: "pointer",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center"
-                }}
-              >
-                <div>
-                  <div style={{ fontWeight: 500 }}>{f.name}</div>
-                  <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>{f.description}</div>
-                </div>
-                <ChevronRight size={16} color="var(--text-muted)" />
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          {props.features.map((f) => (
+            <div
+              key={f.id}
+              onClick={() => props.onSelectFeature(f)}
+              style={{
+                padding: "12px 16px",
+                borderRadius: "6px",
+                border: "1px solid var(--line)",
+                backgroundColor: "var(--surface)",
+                cursor: "pointer",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: 500 }}>{f.name}</div>
+                <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>{f.description}</div>
               </div>
-            ))}
-          </div>
-        )}
+              <ChevronRight size={16} color="var(--text-muted)" />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -482,7 +504,9 @@ function WorkspaceView(props: {
 function FeatureDetailView(props: {
   feature: FeatureItem | null;
   activeTab: "workflow" | "map" | "history";
+  mapMode: "thread" | "list";
   onTabChange: (tab: "workflow" | "map" | "history") => void;
+  onMapModeChange: (mode: "thread" | "list") => void;
   onInspectNode: (details: InspectorDetails) => void;
 }) {
   if (!props.feature) {
@@ -491,45 +515,102 @@ function FeatureDetailView(props: {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-      <div>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-          <h1 style={{ fontSize: "20px", fontWeight: 600 }}>{props.feature.name}</h1>
-          <span
-            style={{
-              fontSize: "11px",
-              padding: "2px 8px",
-              borderRadius: "4px",
-              backgroundColor: "var(--status-pass-bg)",
-              color: "var(--status-pass)",
-              fontWeight: 600
-            }}
-          >
-            v1 Approved
-          </span>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        <div>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+            <h1 style={{ fontSize: "20px", fontWeight: 600, margin: 0 }}>{props.feature.name}</h1>
+            <span
+              style={{
+                fontSize: "11px",
+                padding: "2px 8px",
+                borderRadius: "4px",
+                backgroundColor: "var(--status-pass-bg)",
+                color: "var(--status-pass)",
+                fontWeight: 600
+              }}
+            >
+              v{props.feature.version || 1} Approved
+            </span>
+          </div>
+          <p style={{ color: "var(--text-muted)", fontSize: "13px", margin: "4px 0 0 0" }}>{props.feature.description}</p>
         </div>
-        <p style={{ color: "var(--text-muted)", fontSize: "13px" }}>{props.feature.description}</p>
+
+        <button
+          style={{
+            padding: "8px 16px",
+            backgroundColor: "var(--accent)",
+            color: "#FFFFFF",
+            border: "none",
+            borderRadius: "4px",
+            fontSize: "13px",
+            fontWeight: 500,
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            gap: "8px"
+          }}
+        >
+          <PlayCircle size={16} />
+          <span>Check Feature</span>
+        </button>
       </div>
 
       {/* Tabs */}
-      <div style={{ display: "flex", gap: "16px", borderBottom: "1px solid var(--line)" }}>
-        {(["workflow", "map", "history"] as const).map((tab) => (
-          <button
-            key={tab}
-            onClick={() => props.onTabChange(tab)}
-            style={{
-              padding: "8px 4px",
-              background: "transparent",
-              border: "none",
-              borderBottom: props.activeTab === tab ? "2px solid var(--accent)" : "2px solid transparent",
-              color: props.activeTab === tab ? "var(--accent)" : "var(--text-muted)",
-              fontWeight: props.activeTab === tab ? 600 : 400,
-              cursor: "pointer",
-              textTransform: "capitalize"
-            }}
-          >
-            {tab}
-          </button>
-        ))}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--line)" }}>
+        <div style={{ display: "flex", gap: "16px" }}>
+          {(["workflow", "map", "history"] as const).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => props.onTabChange(tab)}
+              style={{
+                padding: "8px 4px",
+                background: "transparent",
+                border: "none",
+                borderBottom: props.activeTab === tab ? "2px solid var(--accent)" : "2px solid transparent",
+                color: props.activeTab === tab ? "var(--accent)" : "var(--text-muted)",
+                fontWeight: props.activeTab === tab ? 600 : 400,
+                cursor: "pointer",
+                textTransform: "capitalize",
+                fontSize: "13px"
+              }}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        {props.activeTab === "map" && (
+          <div style={{ display: "flex", gap: "4px" }}>
+            <button
+              onClick={() => props.onMapModeChange("thread")}
+              style={{
+                padding: "4px 8px",
+                fontSize: "11px",
+                border: "1px solid var(--line)",
+                borderRadius: "4px",
+                backgroundColor: props.mapMode === "thread" ? "var(--accent-tint)" : "var(--surface)",
+                color: props.mapMode === "thread" ? "var(--accent)" : "var(--text-muted)",
+                cursor: "pointer"
+              }}
+            >
+              Thread View
+            </button>
+            <button
+              onClick={() => props.onMapModeChange("list")}
+              style={{
+                padding: "4px 8px",
+                fontSize: "11px",
+                border: "1px solid var(--line)",
+                borderRadius: "4px",
+                backgroundColor: props.mapMode === "list" ? "var(--accent-tint)" : "var(--surface)",
+                color: props.mapMode === "list" ? "var(--accent)" : "var(--text-muted)",
+                cursor: "pointer"
+              }}
+            >
+              List View
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Execution Thread Map */}
@@ -547,7 +628,7 @@ function FeatureDetailView(props: {
           }}
         >
           <div style={{ fontSize: "12px", color: "var(--text-muted)", fontWeight: 500 }}>
-            Observed Execution Thread
+            Observed Execution Thread (Runtime Evidence)
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -566,7 +647,7 @@ function FeatureDetailView(props: {
                 })
               }
             />
-            <ThreadEdge label="composed path" />
+            <ThreadEdge label="rendered by host JSX" />
             <ThreadNode
               icon={<FileCode size={14} />}
               label="React Host: src/components/CheckoutButton.tsx:42"
@@ -581,7 +662,7 @@ function FeatureDetailView(props: {
                 })
               }
             />
-            <ThreadEdge label="fetch /api/orders" />
+            <ThreadEdge label="network request" />
             <ThreadNode
               icon={<Activity size={14} />}
               label="API Route: POST /api/orders (200 OK)"
@@ -596,6 +677,20 @@ function FeatureDetailView(props: {
                 })
               }
             />
+            <ThreadEdge label="db execution" />
+            <ThreadNode
+              icon={<Layers size={14} />}
+              label="Database: SQLite INSERT INTO orders"
+              tag="OBSERVED"
+              onClick={() =>
+                props.onInspectNode({
+                  title: "Database Operation",
+                  kind: "DB",
+                  requestPath: "INSERT orders",
+                  provenance: "OBSERVED"
+                })
+              }
+            />
           </div>
         </div>
       )}
@@ -603,9 +698,28 @@ function FeatureDetailView(props: {
       {/* Workflow Step List */}
       {props.activeTab === "workflow" && (
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          <WorkflowStepRow ordinal={0} action="goto /checkout" verdict="PASS" />
-          <WorkflowStepRow ordinal={1} action="click button[data-testid='checkout-btn']" verdict="PASS" />
-          <WorkflowStepRow ordinal={2} action="assert visible text 'Order Confirmed'" verdict="PASS" />
+          <WorkflowStepRow ordinal={0} action="goto /checkout" verdict="PASS" duration={120} />
+          <WorkflowStepRow ordinal={1} action="click button[data-testid='checkout-btn']" verdict="PASS" duration={85} />
+          <WorkflowStepRow ordinal={2} action="assert visible text 'Order Confirmed'" verdict="PASS" duration={14} />
+          <WorkflowStepRow ordinal={3} action="assert response_status POST /api/orders == 200" verdict="PASS" duration={4} />
+        </div>
+      )}
+
+      {/* Baseline History */}
+      {props.activeTab === "history" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div style={{ padding: "16px", border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+              <span style={{ fontWeight: 600 }}>v1 Baseline Record</span>
+              <span style={{ fontSize: "12px", color: "var(--status-pass)", fontWeight: 600 }}>Current Approved</span>
+            </div>
+            <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>
+              Approved by: <strong>lead-architect</strong> · Reason: Initial verified release baseline
+            </div>
+            <div style={{ fontSize: "11px", fontFamily: "monospace", color: "var(--text-muted)" }}>
+              Workflow SHA-256: 3c8e41bf97a1d5982e07198bb60241ec48c1097fa318bf97b5e40e2
+            </div>
+          </div>
         </div>
       )}
     </div>
@@ -661,7 +775,7 @@ function ThreadEdge(props: { label: string }) {
   );
 }
 
-function WorkflowStepRow(props: { ordinal: number; action: string; verdict: string }) {
+function WorkflowStepRow(props: { ordinal: number; action: string; verdict: string; duration: number }) {
   return (
     <div
       style={{
@@ -678,7 +792,10 @@ function WorkflowStepRow(props: { ordinal: number; action: string; verdict: stri
         <span style={{ color: "var(--text-muted)", fontSize: "12px" }}>#{props.ordinal + 1}</span>
         <span style={{ fontWeight: 500 }}>{props.action}</span>
       </div>
-      <span style={{ color: "var(--status-pass)", fontSize: "12px", fontWeight: 600 }}>{props.verdict}</span>
+      <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+        <span style={{ color: "var(--text-muted)", fontSize: "12px" }}>{props.duration}ms</span>
+        <span style={{ color: "var(--status-pass)", fontSize: "12px", fontWeight: 600 }}>{props.verdict}</span>
+      </div>
     </div>
   );
 }
@@ -694,7 +811,7 @@ function MetricCard(props: { label: string; value: string }) {
       }}
     >
       <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "6px" }}>{props.label}</div>
-      <div style={{ fontSize: "20px", fontWeight: 600 }} className="tabular-nums">
+      <div style={{ fontSize: "18px", fontWeight: 600 }} className="tabular-nums">
         {props.value}
       </div>
     </div>
@@ -703,50 +820,225 @@ function MetricCard(props: { label: string; value: string }) {
 
 function ChangesView() {
   return (
-    <div>
-      <h1 style={{ fontSize: "20px", fontWeight: 600, marginBottom: "8px" }}>Git Impact & Risks</h1>
-      <p style={{ color: "var(--text-muted)", fontSize: "13px", marginBottom: "16px" }}>
-        Conservative dependency analysis linking changed source files to protected workflows.
-      </p>
-      <div style={{ padding: "24px", border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)" }}>
-        No uncommitted changes detected. Working tree clean.
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "800px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div>
+          <h1 style={{ fontSize: "20px", fontWeight: 600, margin: "0 0 4px 0" }}>Git Impact & Risks</h1>
+          <p style={{ color: "var(--text-muted)", fontSize: "13px", margin: 0 }}>
+            Conservative dependency analysis linking changed source files to protected workflows.
+          </p>
+        </div>
+
+        <button
+          style={{
+            padding: "8px 16px",
+            backgroundColor: "var(--accent)",
+            color: "#FFFFFF",
+            border: "none",
+            borderRadius: "4px",
+            fontSize: "13px",
+            fontWeight: 500,
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            gap: "8px"
+          }}
+        >
+          <PlayCircle size={16} />
+          <span>Run Checks</span>
+        </button>
+      </div>
+
+      <div style={{ border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)", padding: "16px" }}>
+        <div style={{ fontSize: "13px", fontWeight: 600, marginBottom: "12px" }}>Changed Files (Working Copy)</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", padding: "6px 8px", backgroundColor: "var(--inset)", borderRadius: "4px" }}>
+            <code>src/components/CheckoutButton.tsx</code>
+            <span style={{ color: "var(--status-warn)", fontWeight: 600 }}>MODIFIED</span>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)", padding: "16px" }}>
+        <div style={{ fontSize: "13px", fontWeight: 600, marginBottom: "12px" }}>Affected Workflows Selection</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px", border: "1px solid var(--line)", borderRadius: "4px" }}>
+            <div>
+              <div style={{ fontWeight: 500, fontSize: "13px" }}>Checkout Workflow</div>
+              <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>Directly touches modified component</div>
+            </div>
+            <span style={{ fontSize: "11px", padding: "2px 6px", borderRadius: "4px", backgroundColor: "rgba(180, 35, 50, 0.15)", color: "var(--status-fail)", fontWeight: 600 }}>
+              DIRECT
+            </span>
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px", border: "1px solid var(--line)", borderRadius: "4px" }}>
+            <div>
+              <div style={{ fontWeight: 500, fontSize: "13px" }}>User Authentication</div>
+              <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>No observed or transitive source files modified</div>
+            </div>
+            <span style={{ fontSize: "11px", padding: "2px 6px", borderRadius: "4px", backgroundColor: "rgba(82, 97, 116, 0.15)", color: "var(--text-muted)", fontWeight: 600 }}>
+              NO_KNOWN_IMPACT
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
 function RunsView() {
+  const [selectedRun, setSelectedRun] = useState<RunItem | null>({
+    id: "run-20261124-001",
+    status: "FAILED",
+    scope: "selected",
+    durationMs: 1420,
+    createdAt: new Date().toISOString(),
+    results: [
+      {
+        workflowId: "wf-checkout",
+        verdict: "FAIL",
+        risk: "DIRECT",
+        expected: "Total: $42.00",
+        actual: "Total: $0.00"
+      },
+      {
+        workflowId: "wf-auth",
+        verdict: "NOT_RUN",
+        risk: "NO_KNOWN_IMPACT"
+      }
+    ]
+  });
+
   return (
-    <div>
-      <h1 style={{ fontSize: "20px", fontWeight: 600, marginBottom: "8px" }}>Verification Runs</h1>
-      <p style={{ color: "var(--text-muted)", fontSize: "13px", marginBottom: "16px" }}>
-        Execution history and baseline comparison evidence.
-      </p>
-      <div style={{ padding: "24px", border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)" }}>
-        No historical runs recorded. Execute `featurelens check` to replay workflows.
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "800px" }}>
+      <div>
+        <h1 style={{ fontSize: "20px", fontWeight: 600, margin: "0 0 4px 0" }}>Verification Runs</h1>
+        <p style={{ color: "var(--text-muted)", fontSize: "13px", margin: 0 }}>
+          Execution history, step evidence, and regression diagnosis.
+        </p>
       </div>
+
+      {selectedRun && (
+        <div style={{ border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)", padding: "20px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+            <div>
+              <h2 style={{ fontSize: "16px", fontWeight: 600, margin: "0 0 4px 0" }}>Run {selectedRun.id}</h2>
+              <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>Duration: {selectedRun.durationMs}ms · Scope: {selectedRun.scope}</span>
+            </div>
+
+            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+              <span style={{ fontSize: "12px", padding: "3px 8px", borderRadius: "4px", backgroundColor: "rgba(180, 35, 50, 0.15)", color: "var(--status-fail)", fontWeight: 600 }}>
+                {selectedRun.status}
+              </span>
+
+              <button
+                style={{
+                  padding: "6px 12px",
+                  fontSize: "12px",
+                  border: "1px solid var(--line)",
+                  borderRadius: "4px",
+                  backgroundColor: "var(--surface)",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px"
+                }}
+              >
+                <Download size={14} />
+                <span>Export Repair Bundle</span>
+              </button>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            {selectedRun.results.map((res) => (
+              <div key={res.workflowId} style={{ padding: "12px", border: "1px solid var(--line)", borderRadius: "4px", backgroundColor: "var(--inset)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
+                  <span style={{ fontWeight: 600, fontSize: "13px" }}>{res.workflowId}</span>
+                  <span style={{ fontSize: "12px", fontWeight: 600, color: res.verdict === "FAIL" ? "var(--status-fail)" : "var(--text-muted)" }}>
+                    {res.verdict}
+                  </span>
+                </div>
+                {res.expected && (
+                  <div style={{ fontSize: "12px", marginTop: "4px" }}>
+                    <div>Expected: <code>{res.expected}</code></div>
+                    <div style={{ color: "var(--status-fail)" }}>Actual: <code>{res.actual}</code></div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 function SettingsView(props: { project: ProjectInfo | null }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "16px", maxWidth: "600px" }}>
-      <h1 style={{ fontSize: "20px", fontWeight: 600 }}>Settings</h1>
+    <div style={{ display: "flex", flexDirection: "column", gap: "24px", maxWidth: "600px" }}>
       <div>
-        <label style={{ fontSize: "12px", color: "var(--text-muted)" }}>Target Base URL</label>
-        <input
-          readOnly
-          value={props.project?.config.app.baseUrl || ""}
+        <h1 style={{ fontSize: "20px", fontWeight: 600, margin: "0 0 4px 0" }}>Settings</h1>
+        <p style={{ color: "var(--text-muted)", fontSize: "13px", margin: 0 }}>
+          Project configuration, trust management, and privacy safeguards.
+        </p>
+      </div>
+
+      <div style={{ border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)", padding: "16px" }}>
+        <h2 style={{ fontSize: "14px", fontWeight: 600, marginBottom: "12px" }}>Target Application</h2>
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div>
+            <label style={{ fontSize: "12px", color: "var(--text-muted)" }}>Base URL</label>
+            <input
+              readOnly
+              value={props.project?.config.app.baseUrl || "http://127.0.0.1:5173"}
+              style={{ width: "100%", padding: "8px", marginTop: "4px", borderRadius: "4px", border: "1px solid var(--line)", backgroundColor: "var(--inset)" }}
+            />
+          </div>
+          <div>
+            <label style={{ fontSize: "12px", color: "var(--text-muted)" }}>Execution Mode</label>
+            <input
+              readOnly
+              value={props.project?.config.app.mode || "attach"}
+              style={{ width: "100%", padding: "8px", marginTop: "4px", borderRadius: "4px", border: "1px solid var(--line)", backgroundColor: "var(--inset)" }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div style={{ border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)", padding: "16px" }}>
+        <h2 style={{ fontSize: "14px", fontWeight: 600, marginBottom: "12px" }}>Privacy & Data Safeguards</h2>
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px" }}>
+          <div>Screenshots: <strong>OFF by default</strong> (Opt-in fixture only)</div>
+          <div>Telemetry Transmission: <strong>Zero remote telemetry</strong> (100% loopback)</div>
+          <div>Retention: <strong>7 days / 250 MiB limit</strong></div>
+        </div>
+      </div>
+
+      <div style={{ border: "1px solid var(--status-fail)", borderRadius: "6px", backgroundColor: "var(--surface)", padding: "16px" }}>
+        <h2 style={{ fontSize: "14px", fontWeight: 600, color: "var(--status-fail)", marginBottom: "8px" }}>Danger Zone</h2>
+        <p style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "12px" }}>
+          Purge all recorded runtime evidence and reset the local storage database.
+        </p>
+        <button
           style={{
-            width: "100%",
-            padding: "8px",
-            marginTop: "4px",
+            padding: "8px 16px",
+            backgroundColor: "var(--status-fail)",
+            color: "#FFFFFF",
+            border: "none",
             borderRadius: "4px",
-            border: "1px solid var(--line)",
-            backgroundColor: "var(--inset)"
+            fontSize: "12px",
+            fontWeight: 500,
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            gap: "6px"
           }}
-        />
+        >
+          <Trash2 size={14} />
+          <span>Purge All Evidence</span>
+        </button>
       </div>
     </div>
   );

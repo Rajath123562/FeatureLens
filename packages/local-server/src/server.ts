@@ -1,6 +1,7 @@
 import http from "node:http";
 import path from "node:path";
 import fs from "node:fs";
+import crypto from "node:crypto";
 import { ServerTokens, generateServerTokens, validateBearerToken } from "./auth.js";
 import { DatabaseManager, ProjectRepository, FeatureRepository, WorkflowRepository, SessionRepository, RunRepository, JobRepository, ArtifactStore } from "@featurelens/storage";
 import { FeatureLensConfig, redactHeaders } from "@featurelens/core";
@@ -142,7 +143,9 @@ export class LocalServer {
     // Authenticated SSE events endpoint
     if (pathname === "/api/v1/events" && req.method === "GET") {
       const token = parsedUrl.searchParams.get("token") || req.headers.authorization?.replace(/^Bearer\s+/i, "");
-      if (!token || !crypto.timingSafeEqual(Buffer.from(token), Buffer.from(this.tokens.sessionToken))) {
+      const tokenBuf = Buffer.from(token || "");
+      const expectedBuf = Buffer.from(this.tokens.sessionToken);
+      if (tokenBuf.length === 0 || tokenBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(tokenBuf, expectedBuf)) {
         res.writeHead(401, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ schemaVersion: 1, error: { code: "UNAUTHORIZED", message: "Invalid session token" } }));
         return;

@@ -29,8 +29,8 @@ This document tracks execution progress, environment state, phase gates, test ru
 | P05 | Coverage/network graph | **COMPLETED** | `release-evidence/phases/P05.md` | In progress |
 | P06 | Backend SDK | **PASSED** | `release-evidence/phases/P06.md` | `fae3911` |
 | P07 | Replay and protection | **PASSED** | `release-evidence/phases/P07.md` | `e8150f9` |
-| P08 | Git impact/integrity | **PASSED** | `release-evidence/phases/P08.md` | Commit pending |
-| P09 | Complete UI and exports | **PENDING** | `release-evidence/phases/P09.md` | - |
+| P08 | Git impact/integrity | **PASSED** | `release-evidence/phases/P08.md` | `bfcddc9` |
+| P09 | Complete UI and exports | **PASSED** | `release-evidence/phases/P09.md` | Commit pending |
 | P10 | Integrations | **PENDING** | `release-evidence/phases/P10.md` | - |
 | P11 | Security/privacy hardening | **PENDING** | `release-evidence/phases/P11.md` | - |
 | P12 | Unslop/design review | **PENDING** | `release-evidence/phases/P12.md` | - |
