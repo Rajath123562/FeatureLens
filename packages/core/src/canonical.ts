@@ -29,3 +29,6 @@ export function computeCanonicalHash(value: unknown): string {
   const serialized = canonicalJsonStringify(value);
   return crypto.createHash("sha256").update(serialized, "utf8").digest("hex");
 }
+
+export const canonicalWorkflowHash = computeCanonicalHash;
+

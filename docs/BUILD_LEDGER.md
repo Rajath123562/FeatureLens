@@ -27,8 +27,8 @@ This document tracks execution progress, environment state, phase gates, test ru
 | P03 | Workbench API/shell | **COMPLETED** | `release-evidence/phases/P03.md` | `e5f00d0` |
 | P04 | Recorder and source inspection | **COMPLETED** | `release-evidence/phases/P04.md` | `a8358d2` |
 | P05 | Coverage/network graph | **COMPLETED** | `release-evidence/phases/P05.md` | In progress |
-| P06 | Backend SDK | **PASSED** | `release-evidence/phases/P06.md` | Commit pending |
-| P07 | Replay and protection | **PENDING** | `release-evidence/phases/P07.md` | - |
+| P06 | Backend SDK | **PASSED** | `release-evidence/phases/P06.md` | `fae3911` |
+| P07 | Replay and protection | **PASSED** | `release-evidence/phases/P07.md` | Commit pending |
 | P08 | Git impact/integrity | **PENDING** | `release-evidence/phases/P08.md` | - |
 | P09 | Complete UI and exports | **PENDING** | `release-evidence/phases/P09.md` | - |
 | P10 | Integrations | **PENDING** | `release-evidence/phases/P10.md` | - |
