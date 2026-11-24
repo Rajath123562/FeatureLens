@@ -45,6 +45,10 @@ export class ArtifactStore {
     return targetPath;
   }
 
+  public resolvePath(relativePath: string): string {
+    return this.resolveSafePath(relativePath);
+  }
+
   public saveArtifact(options: SaveArtifactOptions): StoredArtifactInfo {
     const targetPath = this.resolveSafePath(options.relativePath);
     const targetDir = path.dirname(targetPath);

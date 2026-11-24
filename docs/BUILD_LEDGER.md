@@ -31,8 +31,8 @@ This document tracks execution progress, environment state, phase gates, test ru
 | P07 | Replay and protection | **PASSED** | `release-evidence/phases/P07.md` | `e8150f9` |
 | P08 | Git impact/integrity | **PASSED** | `release-evidence/phases/P08.md` | `bfcddc9` |
 | P09 | Complete UI and exports | **PASSED** | `release-evidence/phases/P09.md` | `a1ebf4d` |
-| P10 | Integrations | **PASSED** | `release-evidence/phases/P10.md` | Commit pending |
-| P11 | Security/privacy hardening | **PENDING** | `release-evidence/phases/P11.md` | - |
+| P10 | Integrations | **PASSED** | `release-evidence/phases/P10.md` | `1db8557` |
+| P11 | Security/privacy hardening | **PASSED** | `release-evidence/phases/P11.md` | Commit pending |
 | P12 | Unslop/design review | **PENDING** | `release-evidence/phases/P12.md` | - |
 | P13 | Benchmark and cross-platform | **PENDING** | `release-evidence/phases/P13.md` | - |
 | P14 | Package and documentation | **PENDING** | `release-evidence/phases/P14.md` | - |

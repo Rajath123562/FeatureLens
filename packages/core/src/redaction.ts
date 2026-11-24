@@ -52,6 +52,9 @@ export function sanitizeUrl(urlStr: string): string {
   }
 }
 
+export const redactUrl = sanitizeUrl;
+export const redactSensitiveData = redactObject;
+
 /**
  * Recursively redacts an arbitrary object or array, protecting against
  * credential leaks, deeply nested traversal, and prototype pollution.

@@ -15,9 +15,26 @@ export class ProcessSupervisor {
   private childProcess: ChildProcess | null = null;
   private isTrusted: boolean;
 
-  constructor(config: FeatureLensConfig, isTrusted: boolean) {
-    this.config = config;
-    this.isTrusted = isTrusted;
+  constructor(configOrOptions: any, maybeTrusted?: boolean) {
+    if (configOrOptions.config) {
+      this.config = configOrOptions.config;
+      this.isTrusted = configOrOptions.isTrusted ?? false;
+    } else {
+      this.config = configOrOptions;
+      this.isTrusted = maybeTrusted ?? false;
+    }
+  }
+
+  public async startApp(): Promise<SupervisorStatus> {
+    return this.start();
+  }
+
+  public async stopApp(): Promise<void> {
+    this.stop();
+  }
+
+  public isRunning(): boolean {
+    return this.childProcess !== null && !this.childProcess.killed;
   }
 
   public async start(): Promise<SupervisorStatus> {
