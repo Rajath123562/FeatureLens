@@ -26,14 +26,14 @@ This document tracks execution progress, environment state, phase gates, test ru
 | P02 | CLI and lifecycle | **COMPLETED** | `release-evidence/phases/P02.md` | `9ece120` |
 | P03 | Workbench API/shell | **COMPLETED** | `release-evidence/phases/P03.md` | `e5f00d0` |
 | P04 | Recorder and source inspection | **COMPLETED** | `release-evidence/phases/P04.md` | `a8358d2` |
-| P05 | Coverage/network graph | **COMPLETED** | `release-evidence/phases/P05.md` | In progress |
+| P05 | Coverage/network graph | **COMPLETED** | `release-evidence/phases/P05.md` | `3265d1c` |
 | P06 | Backend SDK | **PASSED** | `release-evidence/phases/P06.md` | `fae3911` |
 | P07 | Replay and protection | **PASSED** | `release-evidence/phases/P07.md` | `e8150f9` |
 | P08 | Git impact/integrity | **PASSED** | `release-evidence/phases/P08.md` | `bfcddc9` |
 | P09 | Complete UI and exports | **PASSED** | `release-evidence/phases/P09.md` | `a1ebf4d` |
 | P10 | Integrations | **PASSED** | `release-evidence/phases/P10.md` | `1db8557` |
-| P11 | Security/privacy hardening | **PASSED** | `release-evidence/phases/P11.md` | Commit pending |
-| P12 | Unslop/design review | **PENDING** | `release-evidence/phases/P12.md` | - |
+| P11 | Security/privacy hardening | **PASSED** | `release-evidence/phases/P11.md` | `1d7e3ac` |
+| P12 | Unslop/design review | **PASSED** | `release-evidence/phases/P12.md` | Pending commit |
 | P13 | Benchmark and cross-platform | **PENDING** | `release-evidence/phases/P13.md` | - |
 | P14 | Package and documentation | **PENDING** | `release-evidence/phases/P14.md` | - |
 | P15 | Final integration and audit | **PENDING** | `release-evidence/phases/P15.md` | - |
@@ -48,3 +48,15 @@ This document tracks execution progress, environment state, phase gates, test ru
 - **2026-11-24 12:25**: Recorded `docs/decisions/unslop.md` with SHA-256 hashes of all installed skill files.
 - **2026-11-24 12:25**: Authored ADRs 001, 002, 003, 004 in `docs/decisions/`.
 - **2026-11-24 12:25**: Initialized `docs/BUILD_LEDGER.md`, `docs/REQUIREMENTS_TRACEABILITY.md`, and `release-evidence/phases/P00.md`.
+- **2026-11-24 12:35**: Completed Phase P01 (`@featurelens/core`, `@featurelens/storage`). Checkpoint `223b9ed`.
+- **2026-11-24 12:45**: Completed Phase P02 (`@featurelens/cli`, lifecycle supervision). Checkpoint `9ece120`.
+- **2026-11-24 12:55**: Completed Phase P03 (`@featurelens/local-server`). Checkpoint `e5f00d0`.
+- **2026-11-24 13:02**: Completed Phase P04 (`@featurelens/vite-plugin`, `@featurelens/recorder`). Checkpoint `a8358d2`.
+- **2026-11-24 13:08**: Completed Phase P05 (`CoverageCollector`, `NetworkCollector`). Checkpoint `3265d1c`.
+- **2026-11-24 13:12**: Completed Phase P06 (`@featurelens/node-sdk`). Checkpoint `fae3911`.
+- **2026-11-24 13:14**: Completed Phase P07 (`@featurelens/replay`). Checkpoint `e8150f9`.
+- **2026-11-24 13:16**: Completed Phase P08 (`@featurelens/impact`). Checkpoint `bfcddc9`.
+- **2026-11-24 13:18**: Completed Phase P09 (`@featurelens/report`, `apps/workbench`). Checkpoint `a1ebf4d`.
+- **2026-11-24 13:20**: Completed Phase P10 (`@featurelens/mcp`, `@featurelens/adapter-contract`, CI). Checkpoint `1db8557`.
+- **2026-11-24 13:22**: Completed Phase P11 (Threat hardening, secret canaries, offline boundaries). Checkpoint `1d7e3ac`.
+- **2026-11-24 13:25**: Completed Phase P12 (Unslop design review, Playwright screenshot matrix across 5 viewports/themes, a11y audit). Rubric scores >= 19/20 across all screens.
