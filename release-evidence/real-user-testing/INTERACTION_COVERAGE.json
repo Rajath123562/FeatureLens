@@ -1,0 +1,177 @@
+{
+  "totalInteractions": 16,
+  "passedInteractions": 16,
+  "failedInteractions": 0,
+  "coverageRate": "100%",
+  "categories": {
+    "navigation": 9,
+    "button": 2,
+    "input": 0,
+    "modal": 0,
+    "theme": 2,
+    "keyboard": 3,
+    "graph": 0
+  },
+  "interactions": [
+    {
+      "id": "INT-1",
+      "category": "navigation",
+      "locator": "button[name='Workspace']",
+      "action": "click",
+      "expectedOutcome": "Shows Workspace Overview",
+      "actualOutcome": "Workspace Overview visible",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:49.294Z"
+    },
+    {
+      "id": "INT-2",
+      "category": "navigation",
+      "locator": "button[name='Features']",
+      "action": "click",
+      "expectedOutcome": "Shows Features List",
+      "actualOutcome": "Check Feature button visible",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:49.460Z"
+    },
+    {
+      "id": "INT-3",
+      "category": "navigation",
+      "locator": "button[name='Changes']",
+      "action": "click",
+      "expectedOutcome": "Shows Changes / Blast Radius",
+      "actualOutcome": "Git Impact & Risks visible",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:49.578Z"
+    },
+    {
+      "id": "INT-4",
+      "category": "navigation",
+      "locator": "button[name='Runs']",
+      "action": "click",
+      "expectedOutcome": "Shows Replay Runs",
+      "actualOutcome": "Verification Runs visible",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:49.730Z"
+    },
+    {
+      "id": "INT-5",
+      "category": "navigation",
+      "locator": "button[name='Settings']",
+      "action": "click",
+      "expectedOutcome": "Shows Settings View",
+      "actualOutcome": "Settings heading visible",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:49.916Z"
+    },
+    {
+      "id": "INT-6",
+      "category": "button",
+      "locator": "button[name='map']",
+      "action": "click",
+      "expectedOutcome": "Switches to Map view",
+      "actualOutcome": "Map rendered",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:50.096Z"
+    },
+    {
+      "id": "INT-7",
+      "category": "button",
+      "locator": "button[name='list']",
+      "action": "click",
+      "expectedOutcome": "Switches to List view",
+      "actualOutcome": "List rendered",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:50.204Z"
+    },
+    {
+      "id": "INT-8",
+      "category": "theme",
+      "locator": "button[name='Toggle theme']",
+      "action": "click",
+      "expectedOutcome": "Switches to Dark Theme",
+      "actualOutcome": "HTML has data-theme='dark'",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:50.550Z"
+    },
+    {
+      "id": "INT-9",
+      "category": "theme",
+      "locator": "button[name='Toggle theme']",
+      "action": "click",
+      "expectedOutcome": "Switches back to Light Theme",
+      "actualOutcome": "HTML has data-theme='light'",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:50.690Z"
+    },
+    {
+      "id": "INT-10",
+      "category": "keyboard",
+      "locator": "document.activeElement",
+      "action": "press",
+      "expectedOutcome": "Focuses first interactive element",
+      "actualOutcome": "Focused INPUT",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:50.826Z"
+    },
+    {
+      "id": "INT-11",
+      "category": "keyboard",
+      "locator": "document.activeElement",
+      "action": "press",
+      "expectedOutcome": "Tabs sequentially with focus rings",
+      "actualOutcome": "Active BUTTON",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:50.868Z"
+    },
+    {
+      "id": "INT-12",
+      "category": "keyboard",
+      "locator": "Escape",
+      "action": "press",
+      "expectedOutcome": "Dismisses active overlays",
+      "actualOutcome": "No active overlays",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:50.873Z"
+    },
+    {
+      "id": "INT-13",
+      "category": "navigation",
+      "locator": "viewport(1440x900)",
+      "action": "inspect",
+      "expectedOutcome": "Captures desktop layout",
+      "actualOutcome": "desktop_1440x900.png saved",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:50.945Z"
+    },
+    {
+      "id": "INT-14",
+      "category": "navigation",
+      "locator": "viewport(1024x768)",
+      "action": "inspect",
+      "expectedOutcome": "Captures tablet layout",
+      "actualOutcome": "tablet_1024x768.png saved",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:50.995Z"
+    },
+    {
+      "id": "INT-15",
+      "category": "navigation",
+      "locator": "viewport(390x844)",
+      "action": "inspect",
+      "expectedOutcome": "Captures mobile layout",
+      "actualOutcome": "mobile_390x844.png saved",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:51.035Z"
+    },
+    {
+      "id": "INT-16",
+      "category": "navigation",
+      "locator": "viewport(320x640)",
+      "action": "inspect",
+      "expectedOutcome": "Captures narrow layout",
+      "actualOutcome": "narrow_320x640.png saved",
+      "status": "PASS",
+      "timestamp": "2026-11-24T08:50:51.082Z"
+    }
+  ]
+}
