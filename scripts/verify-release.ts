@@ -80,15 +80,19 @@ async function main() {
   execSync("npm run test:security", { stdio: "inherit" });
 
   // 5. Workbench UI & Unslop A11y Tests
-  console.log("\n[5/7] Running workbench UI and Unslop A11y tests...");
+  console.log("\n[5/8] Running workbench UI and Unslop A11y tests...");
   execSync("npm run test:e2e", { stdio: "inherit" });
 
-  // 6. Packaging & Tarball Tests
-  console.log("\n[6/7] Running package tarball and isolated install tests...");
+  // 6. Real-User Black-box, Persona, Exploratory, Stress & Mutation Tests
+  console.log("\n[6/8] Running real-user customer journey and hardening test suite...");
+  execSync("npm run test:real-user", { stdio: "inherit" });
+
+  // 7. Packaging & Tarball Tests
+  console.log("\n[7/8] Running package tarball and isolated install tests...");
   execSync("npm run test:package", { stdio: "inherit" });
 
-  // 7. Benchmark Verification
-  console.log("\n[7/7] Running frozen benchmark evaluation protocol...");
+  // 8. Benchmark Verification
+  console.log("\n[8/8] Running frozen benchmark evaluation protocol...");
   execSync("npm run benchmark", { stdio: "inherit" });
 
   const endUtc = new Date().toISOString();

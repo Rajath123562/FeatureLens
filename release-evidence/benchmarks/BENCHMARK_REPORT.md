@@ -1,6 +1,6 @@
 # FeatureLens Benchmark & Evaluation Report (FL-30, FL-33, FL-34)
 
-- **Date**: 2026-11-24T08:35:36.515Z
+- **Date**: 2026-11-24T13:15:20.599Z
 - **Machine**: Windows_NT x64 (12 CPUs, 11996 MiB RAM)
 - **Node.js**: v24.18.0
 - **Reference Specifications**: `specs/14-testing.md`, `specs/15-performance.md`, `specs/20-audit-hardening.md`
@@ -15,9 +15,9 @@
 | **Regression Detection Rate** | >= 90.0% | **100.00%** | **PASS** |
 | **Clean False Positive Rate** | <= 5.0% | **0.00%** | **PASS** |
 | **Selection Reduction** | >= 25.0% | **60.00%** | **PASS** |
-| **Impact Calculation Latency (p95)** | <= 2000 ms | **0.27 ms** | **PASS** |
-| **Report Generation Latency (p95)** | <= 3000 ms | **12.42 ms** | **PASS** |
-| **Node RSS Memory Usage** | <= 180 MiB | **160 MiB** | **PASS** |
+| **Impact Calculation Latency (p95)** | <= 2000 ms | **0.16 ms** | **PASS** |
+| **Report Generation Latency (p95)** | <= 3000 ms | **5.24 ms** | **PASS** |
+| **Node RSS Memory Usage** | <= 180 MiB | **158 MiB** | **PASS** |
 
 ---
 
@@ -31,13 +31,13 @@
 
 ## 3. Latency & Resource Consumption
 - **Impact Calculation**:
-  - p50: 0.06 ms
-  - p95: 0.27 ms
+  - p50: 0.02 ms
+  - p95: 0.16 ms
 - **Report Generation (JSON + HTML + Markdown)**:
-  - p50: 0.11 ms
-  - p95: 12.42 ms
+  - p50: 0.04 ms
+  - p95: 5.24 ms
 - **Process Memory Profile**:
-  - RSS: 160 MiB
+  - RSS: 158 MiB
   - Heap Used: 45 MiB
 
 ---

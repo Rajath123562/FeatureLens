@@ -21,6 +21,7 @@
     "test:security": "vitest run tests/security",
     "test:a11y": "vitest run tests/a11y",
     "test:package": "vitest run tests/package",
+    "test:real-user": "vitest run tests/real-user",
     "benchmark": "tsx benchmarks/run-benchmarks.ts",
     "build": "tsc -b",
     "verify": "npm run typecheck && npm run test:unit && npm run test:integration && npm run test:security",

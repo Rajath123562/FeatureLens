@@ -21,7 +21,7 @@
       "expectedOutcome": "Shows Workspace Overview",
       "actualOutcome": "Workspace Overview visible",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:48.114Z"
+      "timestamp": "2026-11-24T13:15:10.447Z"
     },
     {
       "id": "INT-2",
@@ -31,7 +31,7 @@
       "expectedOutcome": "Shows Features List",
       "actualOutcome": "Check Feature button visible",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:48.278Z"
+      "timestamp": "2026-11-24T13:15:10.546Z"
     },
     {
       "id": "INT-3",
@@ -41,7 +41,7 @@
       "expectedOutcome": "Shows Changes / Blast Radius",
       "actualOutcome": "Git Impact & Risks visible",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:48.429Z"
+      "timestamp": "2026-11-24T13:15:10.645Z"
     },
     {
       "id": "INT-4",
@@ -51,7 +51,7 @@
       "expectedOutcome": "Shows Replay Runs",
       "actualOutcome": "Verification Runs visible",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:48.549Z"
+      "timestamp": "2026-11-24T13:15:10.737Z"
     },
     {
       "id": "INT-5",
@@ -61,7 +61,7 @@
       "expectedOutcome": "Shows Settings View",
       "actualOutcome": "Settings heading visible",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:48.682Z"
+      "timestamp": "2026-11-24T13:15:10.848Z"
     },
     {
       "id": "INT-6",
@@ -71,7 +71,7 @@
       "expectedOutcome": "Switches to Map view",
       "actualOutcome": "Map rendered",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:48.850Z"
+      "timestamp": "2026-11-24T13:15:10.975Z"
     },
     {
       "id": "INT-7",
@@ -81,7 +81,7 @@
       "expectedOutcome": "Switches to List view",
       "actualOutcome": "List rendered",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:48.965Z"
+      "timestamp": "2026-11-24T13:15:11.052Z"
     },
     {
       "id": "INT-8",
@@ -91,7 +91,7 @@
       "expectedOutcome": "Switches to Dark Theme",
       "actualOutcome": "HTML has data-theme='dark'",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:49.377Z"
+      "timestamp": "2026-11-24T13:15:11.362Z"
     },
     {
       "id": "INT-9",
@@ -101,7 +101,7 @@
       "expectedOutcome": "Switches back to Light Theme",
       "actualOutcome": "HTML has data-theme='light'",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:49.560Z"
+      "timestamp": "2026-11-24T13:15:11.492Z"
     },
     {
       "id": "INT-10",
@@ -111,7 +111,7 @@
       "expectedOutcome": "Focuses first interactive element",
       "actualOutcome": "Focused INPUT",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:49.759Z"
+      "timestamp": "2026-11-24T13:15:11.595Z"
     },
     {
       "id": "INT-11",
@@ -121,7 +121,7 @@
       "expectedOutcome": "Tabs sequentially with focus rings",
       "actualOutcome": "Active BUTTON",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:49.822Z"
+      "timestamp": "2026-11-24T13:15:11.608Z"
     },
     {
       "id": "INT-12",
@@ -131,7 +131,7 @@
       "expectedOutcome": "Dismisses active overlays",
       "actualOutcome": "No active overlays",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:49.833Z"
+      "timestamp": "2026-11-24T13:15:11.610Z"
     },
     {
       "id": "INT-13",
@@ -141,7 +141,7 @@
       "expectedOutcome": "Captures desktop layout",
       "actualOutcome": "desktop_1440x900.png saved",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:49.916Z"
+      "timestamp": "2026-11-24T13:15:11.657Z"
     },
     {
       "id": "INT-14",
@@ -151,7 +151,7 @@
       "expectedOutcome": "Captures tablet layout",
       "actualOutcome": "tablet_1024x768.png saved",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:50.007Z"
+      "timestamp": "2026-11-24T13:15:11.697Z"
     },
     {
       "id": "INT-15",
@@ -161,7 +161,7 @@
       "expectedOutcome": "Captures mobile layout",
       "actualOutcome": "mobile_390x844.png saved",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:50.070Z"
+      "timestamp": "2026-11-24T13:15:11.737Z"
     },
     {
       "id": "INT-16",
@@ -171,7 +171,7 @@
       "expectedOutcome": "Captures narrow layout",
       "actualOutcome": "narrow_320x640.png saved",
       "status": "PASS",
-      "timestamp": "2026-11-24T13:11:50.134Z"
+      "timestamp": "2026-11-24T13:15:11.770Z"
     }
   ]
 }
