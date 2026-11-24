@@ -1,0 +1,10 @@
+FeatureLens
+Copyright 2026 The FeatureLens Authors
+
+This product includes software developed as part of FeatureLens under the Apache License 2.0.
+
+Third-Party Notices:
+- Unslop Skill (.agents/skills/unslop/):
+  Copyright (c) 2024 Damir Sokolovsky
+  Licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+  Source: https://github.com/heydamir/unslop
