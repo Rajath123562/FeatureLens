@@ -35,8 +35,8 @@ This document tracks execution progress, environment state, phase gates, test ru
 | P11 | Security/privacy hardening | **PASSED** | `release-evidence/phases/P11.md` | `1d7e3ac` |
 | P12 | Unslop/design review | **PASSED** | `release-evidence/phases/P12.md` | `5e7e74f` |
 | P13 | Benchmark and cross-platform | **PASSED** | `release-evidence/phases/P13.md` | `0ff6b68` |
-| P14 | Package and documentation | **PASSED** | `release-evidence/phases/P14.md` | Pending commit |
-| P15 | Final integration and audit | **PENDING** | `release-evidence/phases/P15.md` | - |
+| P14 | Package and documentation | **PASSED** | `release-evidence/phases/P14.md` | `a913715` |
+| P15 | Final integration and audit | **COMPLETED** | `release-evidence/phases/P15.md` | Final commit |
 
 ## Log of Operations
 - **2026-11-24 12:21**: Workspace inspected. `FeatureLens_Master_Build_v1.1` identified.
@@ -61,4 +61,5 @@ This document tracks execution progress, environment state, phase gates, test ru
 - **2026-11-24 13:22**: Completed Phase P11 (Threat hardening, secret canaries, offline boundaries). Checkpoint `1d7e3ac`.
 - **2026-11-24 13:25**: Completed Phase P12 (Unslop design review, Playwright screenshot matrix across 5 viewports/themes, a11y audit). Rubric scores >= 19/20 across all screens. Checkpoint `5e7e74f`.
 - **2026-11-24 13:32**: Completed Phase P13 (Real fixture apps `examples/{shop,notes,teams}`, frozen benchmark harness with 20 apps / 100 mutants / 100 controls; 100% impact recall, 100% regression detection, 0% clean false positives, 60% selection reduction; cross-platform matrix documented). Checkpoint `0ff6b68`.
-- **2026-11-24 13:38**: Completed Phase P14 (Distribution package `featurelens-1.0.0.tgz`, tarball clean install and isolated unpack tests, SHA-256 checksums, full documentation suite across root and `docs/`).
+- **2026-11-24 13:38**: Completed Phase P14 (Distribution package `featurelens-1.0.0.tgz`, tarball clean install and isolated unpack tests, SHA-256 checksums, full documentation suite across root and `docs/`). Checkpoint `a913715`.
+- **2026-11-24 13:42**: Completed Phase P15 (Master release verification `npm run verify:release`, 108/108 tests passing across 16 suites, `GATE_RESULTS.json` generated for all 38 acceptance criteria, `FINAL_VERDICT.md` written with overall status READY).

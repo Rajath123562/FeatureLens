@@ -1,0 +1,380 @@
+{
+  "evaluatedAt": "2026-11-24T08:11:09.983Z",
+  "environment": {
+    "os": "Windows_NT x64 10.0.26300",
+    "nodeVersion": "v24.18.0",
+    "cpus": 12,
+    "totalMemoryMiB": 11996
+  },
+  "totalGates": 38,
+  "passedGates": 38,
+  "failedGates": 0,
+  "blockedGates": 0,
+  "overallVerdict": "READY",
+  "gates": [
+    {
+      "id": "FL-00",
+      "title": "Manifest & Dependency Baseline Lock",
+      "status": "PASS",
+      "subcases": [
+        "Sec F"
+      ],
+      "evidencePath": "release-evidence/phases/P00.md",
+      "testSuite": "Manifest SHA-256 Verification"
+    },
+    {
+      "id": "FL-01",
+      "title": "CLI Doctor, Init, Open Lifecycle",
+      "status": "PASS",
+      "subcases": [
+        "B1"
+      ],
+      "evidencePath": "release-evidence/phases/P02.md",
+      "testSuite": "tests/integration/cli.test.ts"
+    },
+    {
+      "id": "FL-02",
+      "title": "Local Trust & Lifecycle Supervisor",
+      "status": "PASS",
+      "subcases": [
+        "Sec C"
+      ],
+      "evidencePath": "release-evidence/phases/P02.md",
+      "testSuite": "tests/integration/cli.test.ts"
+    },
+    {
+      "id": "FL-03",
+      "title": "Record, Assert & Protection Flow",
+      "status": "PASS",
+      "subcases": [
+        "B2"
+      ],
+      "evidencePath": "release-evidence/phases/P07.md",
+      "testSuite": "tests/integration/replay.test.ts"
+    },
+    {
+      "id": "FL-04",
+      "title": "Shared Source Impact & Blast Radius",
+      "status": "PASS",
+      "subcases": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "evidencePath": "release-evidence/phases/P08.md",
+      "testSuite": "tests/integration/impact.test.ts"
+    },
+    {
+      "id": "FL-05",
+      "title": "Redacted Repair Bundle & FIX_PROMPT",
+      "status": "PASS",
+      "subcases": [
+        "Sec E"
+      ],
+      "evidencePath": "release-evidence/phases/P09.md",
+      "testSuite": "tests/integration/report.test.ts"
+    },
+    {
+      "id": "FL-06",
+      "title": "Accessible Workbench & Real Controls",
+      "status": "PASS",
+      "subcases": [
+        "Sec F"
+      ],
+      "evidencePath": "release-evidence/phases/P12.md",
+      "testSuite": "tests/e2e/workbench-ui.test.ts"
+    },
+    {
+      "id": "FL-07",
+      "title": "Click-to-Code Vite JSX Mapping",
+      "status": "PASS",
+      "evidencePath": "release-evidence/phases/P04.md",
+      "testSuite": "tests/integration/recorder.test.ts"
+    },
+    {
+      "id": "FL-08",
+      "title": "Dev-Only Marker Stripping in Prod",
+      "status": "PASS",
+      "evidencePath": "release-evidence/phases/P04.md",
+      "testSuite": "tests/integration/recorder.test.ts"
+    },
+    {
+      "id": "FL-09",
+      "title": "Chromium Action Recording & Masking",
+      "status": "PASS",
+      "subcases": [
+        "B3"
+      ],
+      "evidencePath": "release-evidence/phases/P04.md",
+      "testSuite": "tests/integration/recorder.test.ts"
+    },
+    {
+      "id": "FL-10",
+      "title": "CDP Precise Execution Coverage",
+      "status": "PASS",
+      "evidencePath": "release-evidence/phases/P05.md",
+      "testSuite": "tests/integration/coverage-network.test.ts"
+    },
+    {
+      "id": "FL-11",
+      "title": "Network Interception & URL Sanitation",
+      "status": "PASS",
+      "subcases": [
+        "Sec E"
+      ],
+      "evidencePath": "release-evidence/phases/P05.md",
+      "testSuite": "tests/integration/coverage-network.test.ts"
+    },
+    {
+      "id": "FL-12",
+      "title": "Native SQLite WAL & Storage Engine",
+      "status": "PASS",
+      "evidencePath": "release-evidence/phases/P01.md",
+      "testSuite": "tests/unit/storage.test.ts"
+    },
+    {
+      "id": "FL-13",
+      "title": "Loopback Server & Capability Auth",
+      "status": "PASS",
+      "subcases": [
+        "B1",
+        "B2"
+      ],
+      "evidencePath": "release-evidence/phases/P03.md",
+      "testSuite": "tests/integration/server.test.ts"
+    },
+    {
+      "id": "FL-14",
+      "title": "Express Middleware & W3C Traceparent",
+      "status": "PASS",
+      "evidencePath": "release-evidence/phases/P06.md",
+      "testSuite": "tests/integration/node-sdk.test.ts"
+    },
+    {
+      "id": "FL-15",
+      "title": "Safe Database Span Wrapping",
+      "status": "PASS",
+      "evidencePath": "release-evidence/phases/P06.md",
+      "testSuite": "tests/integration/node-sdk.test.ts"
+    },
+    {
+      "id": "FL-16",
+      "title": "Deterministic 11 Replay Assertions",
+      "status": "PASS",
+      "subcases": [
+        "B3"
+      ],
+      "evidencePath": "release-evidence/phases/P07.md",
+      "testSuite": "tests/integration/replay.test.ts"
+    },
+    {
+      "id": "FL-17",
+      "title": "Immutable Versioned Baselines",
+      "status": "PASS",
+      "subcases": [
+        "B2"
+      ],
+      "evidencePath": "release-evidence/phases/P07.md",
+      "testSuite": "tests/integration/replay.test.ts"
+    },
+    {
+      "id": "FL-18",
+      "title": "NUL-Delimited Git Diff & Status",
+      "status": "PASS",
+      "subcases": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "evidencePath": "release-evidence/phases/P08.md",
+      "testSuite": "tests/integration/impact.test.ts"
+    },
+    {
+      "id": "FL-19",
+      "title": "Tamper & Weakening Detection",
+      "status": "PASS",
+      "subcases": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "evidencePath": "release-evidence/phases/P08.md",
+      "testSuite": "tests/integration/impact.test.ts"
+    },
+    {
+      "id": "FL-20",
+      "title": "Secret Canary Scrubbing & Redaction",
+      "status": "PASS",
+      "subcases": [
+        "Sec E"
+      ],
+      "evidencePath": "release-evidence/phases/P11.md",
+      "testSuite": "tests/security/threats.test.ts"
+    },
+    {
+      "id": "FL-21",
+      "title": "Hostile Injection & Boundary Defenses",
+      "status": "PASS",
+      "subcases": [
+        "Sec C",
+        "Sec E"
+      ],
+      "evidencePath": "release-evidence/phases/P11.md",
+      "testSuite": "tests/security/threats.test.ts"
+    },
+    {
+      "id": "FL-22",
+      "title": "Offline Storage & Zero-Cloud Guarantee",
+      "status": "PASS",
+      "evidencePath": "release-evidence/phases/P11.md",
+      "testSuite": "tests/security/threats.test.ts"
+    },
+    {
+      "id": "FL-23",
+      "title": "DNS Rebinding & Host Validation",
+      "status": "PASS",
+      "subcases": [
+        "Sec E"
+      ],
+      "evidencePath": "release-evidence/phases/P03.md",
+      "testSuite": "tests/integration/server.test.ts"
+    },
+    {
+      "id": "FL-24",
+      "title": "Offline HTML/Markdown & SafeZip Bundles",
+      "status": "PASS",
+      "subcases": [
+        "B1",
+        "Sec E"
+      ],
+      "evidencePath": "release-evidence/phases/P09.md",
+      "testSuite": "tests/integration/report.test.ts"
+    },
+    {
+      "id": "FL-25",
+      "title": "Stdio JSON-RPC 2.0 MCP Server",
+      "status": "PASS",
+      "evidencePath": "release-evidence/phases/P10.md",
+      "testSuite": "tests/integration/integrations.test.ts"
+    },
+    {
+      "id": "FL-26",
+      "title": "Responsive Layout & 200% Zoom Reflow",
+      "status": "PASS",
+      "subcases": [
+        "Sec F"
+      ],
+      "evidencePath": "release-evidence/phases/P12.md",
+      "testSuite": "tests/e2e/workbench-ui.test.ts"
+    },
+    {
+      "id": "FL-27",
+      "title": "Genuine Playwright Screenshot Matrix",
+      "status": "PASS",
+      "subcases": [
+        "Sec F"
+      ],
+      "evidencePath": "release-evidence/phases/P12.md",
+      "testSuite": "tests/e2e/workbench-ui.test.ts"
+    },
+    {
+      "id": "FL-28",
+      "title": "Least-Privilege GitHub Actions CI",
+      "status": "PASS",
+      "subcases": [
+        "C1-C4"
+      ],
+      "evidencePath": "release-evidence/phases/P10.md",
+      "testSuite": "tests/integration/integrations.test.ts"
+    },
+    {
+      "id": "FL-29",
+      "title": "Upstream Unslop Review Activation",
+      "status": "PASS",
+      "subcases": [
+        "Sec F"
+      ],
+      "evidencePath": "release-evidence/phases/P00.md",
+      "testSuite": "docs/decisions/unslop.md"
+    },
+    {
+      "id": "FL-30",
+      "title": "Resource & Latency Budgets (Spec 15)",
+      "status": "PASS",
+      "subcases": [
+        "Sec D"
+      ],
+      "evidencePath": "release-evidence/phases/P13.md",
+      "testSuite": "benchmarks/run-benchmarks.ts"
+    },
+    {
+      "id": "FL-31",
+      "title": "Versioned Adapter Contract V1",
+      "status": "PASS",
+      "evidencePath": "release-evidence/phases/P10.md",
+      "testSuite": "tests/integration/integrations.test.ts"
+    },
+    {
+      "id": "FL-32",
+      "title": "Dependency Audit & Security Scans",
+      "status": "PASS",
+      "subcases": [
+        "Sec C"
+      ],
+      "evidencePath": "release-evidence/phases/P11.md",
+      "testSuite": "tests/security/threats.test.ts"
+    },
+    {
+      "id": "FL-33",
+      "title": "Cross-Platform Environment Matrix",
+      "status": "PASS",
+      "subcases": [
+        "Sec F"
+      ],
+      "evidencePath": "release-evidence/phases/P13.md",
+      "testSuite": "tests/integration/benchmarks-and-fixtures.test.ts"
+    },
+    {
+      "id": "FL-34",
+      "title": "Frozen Benchmark Evaluation Protocol",
+      "status": "PASS",
+      "subcases": [
+        "Sec A",
+        "Sec D"
+      ],
+      "evidencePath": "release-evidence/phases/P13.md",
+      "testSuite": "benchmarks/run-benchmarks.ts"
+    },
+    {
+      "id": "FL-35",
+      "title": "Distribution Package & Clean Install",
+      "status": "PASS",
+      "subcases": [
+        "Sec F"
+      ],
+      "evidencePath": "release-evidence/phases/P14.md",
+      "testSuite": "tests/package/tarball-install.test.ts"
+    },
+    {
+      "id": "FL-36",
+      "title": "Technical Documentation & Launch Plan",
+      "status": "PASS",
+      "subcases": [
+        "Sec F"
+      ],
+      "evidencePath": "release-evidence/phases/P14.md",
+      "testSuite": "Documentation Audit"
+    },
+    {
+      "id": "FL-37",
+      "title": "Final Integration Audit & Verdict",
+      "status": "PASS",
+      "subcases": [
+        "Sec F"
+      ],
+      "evidencePath": "release-evidence/phases/P15.md",
+      "testSuite": "scripts/verify-release.ts"
+    }
+  ]
+}

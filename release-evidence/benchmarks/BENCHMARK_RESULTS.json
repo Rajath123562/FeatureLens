@@ -1,11 +1,11 @@
 {
-  "evaluatedAt": "2026-11-24T08:01:14.798Z",
+  "evaluatedAt": "2026-11-24T08:11:09.923Z",
   "environment": {
     "os": "Windows_NT x64 10.0.26300",
     "nodeVersion": "v24.18.0",
     "cpus": 12,
     "totalMemoryMiB": 11996,
-    "freeMemoryMiB": 2497
+    "freeMemoryMiB": 1485
   },
   "targets": {
     "appsCount": 20,
@@ -20,13 +20,13 @@
     "selectionReductionPct": 60
   },
   "latency": {
-    "impactCalcP50Ms": 0.016699999999900683,
-    "impactCalcP95Ms": 0.09829999999999472,
-    "reportGenP50Ms": 0.03780000000006112,
-    "reportGenP95Ms": 4.216300000000047
+    "impactCalcP50Ms": 0.019300000000043838,
+    "impactCalcP95Ms": 0.14469999999994343,
+    "reportGenP50Ms": 0.04070000000001528,
+    "reportGenP95Ms": 4.960000000000036
   },
   "memory": {
-    "rssMiB": 194,
+    "rssMiB": 162,
     "heapUsedMiB": 45
   },
   "verdict": {
