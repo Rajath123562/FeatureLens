@@ -22,8 +22,8 @@ This document tracks execution progress, environment state, phase gates, test ru
 | Phase | Description | Status | Evidence | Checkpoint Commit |
 |---|---|---|---|---|
 | P00 | Discovery and foundation | **COMPLETED** | `release-evidence/phases/P00.md` | `8624b31` |
-| P01 | Core and storage | **COMPLETED** | `release-evidence/phases/P01.md` | In progress |
-| P02 | CLI and lifecycle | **PENDING** | `release-evidence/phases/P02.md` | - |
+| P01 | Core and storage | **COMPLETED** | `release-evidence/phases/P01.md` | `223b9ed` |
+| P02 | CLI and lifecycle | **COMPLETED** | `release-evidence/phases/P02.md` | In progress |
 | P03 | Workbench API/shell | **PENDING** | `release-evidence/phases/P03.md` | - |
 | P04 | Recorder and source inspection | **PENDING** | `release-evidence/phases/P04.md` | - |
 | P05 | Coverage/network graph | **PENDING** | `release-evidence/phases/P05.md` | - |
