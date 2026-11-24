@@ -1,0 +1,103 @@
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+
+  /* Spacing Grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Transitions */
+  --transition-fast: 120ms ease;
+  --transition-normal: 180ms ease;
+}
+
+/* Light Theme (Default) */
+:root, [data-theme="light"] {
+  --canvas: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-raised: #FFFFFF;
+  --inset: #F0F2F5;
+  --text: #17212E;
+  --text-muted: #526174;
+  --line: #D9DFE7;
+  --accent: #1758B6;
+  --accent-tint: #EAF1FC;
+  --accent-contrast: #FFFFFF;
+
+  --status-pass: #176B48;
+  --status-pass-bg: #E8F5E9;
+  --status-fail: #B42332;
+  --status-fail-bg: #FFEBEE;
+  --status-warn: #855B0A;
+  --status-warn-bg: #FFF8E1;
+  --status-unknown: #526174;
+  --status-unknown-bg: #ECEFF1;
+
+  --focus-ring: #1758B6;
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+  --canvas: #11161D;
+  --surface: #171E27;
+  --surface-raised: #202933;
+  --inset: #0D1218;
+  --text: #E8EDF4;
+  --text-muted: #A6B2C3;
+  --line: #343E4B;
+  --accent: #81ADFF;
+  --accent-tint: #243A59;
+  --accent-contrast: #0D1218;
+
+  --status-pass: #7DD4A6;
+  --status-pass-bg: #132E22;
+  --status-fail: #FF9DA7;
+  --status-fail-bg: #3B1B20;
+  --status-warn: #F5C978;
+  --status-warn-bg: #382C13;
+  --status-unknown: #A6B2C3;
+  --status-unknown-bg: #1F2732;
+
+  --focus-ring: #81ADFF;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--canvas);
+  color: var(--text);
+  line-height: 1.45;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}

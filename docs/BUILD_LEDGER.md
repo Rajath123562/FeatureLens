@@ -23,8 +23,8 @@ This document tracks execution progress, environment state, phase gates, test ru
 |---|---|---|---|---|
 | P00 | Discovery and foundation | **COMPLETED** | `release-evidence/phases/P00.md` | `8624b31` |
 | P01 | Core and storage | **COMPLETED** | `release-evidence/phases/P01.md` | `223b9ed` |
-| P02 | CLI and lifecycle | **COMPLETED** | `release-evidence/phases/P02.md` | In progress |
-| P03 | Workbench API/shell | **PENDING** | `release-evidence/phases/P03.md` | - |
+| P02 | CLI and lifecycle | **COMPLETED** | `release-evidence/phases/P02.md` | `9ece120` |
+| P03 | Workbench API/shell | **COMPLETED** | `release-evidence/phases/P03.md` | In progress |
 | P04 | Recorder and source inspection | **PENDING** | `release-evidence/phases/P04.md` | - |
 | P05 | Coverage/network graph | **PENDING** | `release-evidence/phases/P05.md` | - |
 | P06 | Backend SDK | **PENDING** | `release-evidence/phases/P06.md` | - |
