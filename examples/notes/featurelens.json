@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "app": {
+    "name": "Example Notes",
+    "framework": "react",
+    "bundler": "vite",
+    "baseUrl": "http://127.0.0.1:5174",
+    "mode": "generic",
+    "entry": "src/App.tsx"
+  },
+  "instrumentation": {
+    "frontend": "vite-plugin",
+    "backend": "none"
+  },
+  "privacy": {
+    "retentionDays": 7,
+    "maxEvidenceMiB": 100,
+    "screenshots": "redacted_only"
+  }
+}

@@ -33,8 +33,8 @@ This document tracks execution progress, environment state, phase gates, test ru
 | P09 | Complete UI and exports | **PASSED** | `release-evidence/phases/P09.md` | `a1ebf4d` |
 | P10 | Integrations | **PASSED** | `release-evidence/phases/P10.md` | `1db8557` |
 | P11 | Security/privacy hardening | **PASSED** | `release-evidence/phases/P11.md` | `1d7e3ac` |
-| P12 | Unslop/design review | **PASSED** | `release-evidence/phases/P12.md` | Pending commit |
-| P13 | Benchmark and cross-platform | **PENDING** | `release-evidence/phases/P13.md` | - |
+| P12 | Unslop/design review | **PASSED** | `release-evidence/phases/P12.md` | `5e7e74f` |
+| P13 | Benchmark and cross-platform | **PASSED** | `release-evidence/phases/P13.md` | Pending commit |
 | P14 | Package and documentation | **PENDING** | `release-evidence/phases/P14.md` | - |
 | P15 | Final integration and audit | **PENDING** | `release-evidence/phases/P15.md` | - |
 
@@ -59,4 +59,5 @@ This document tracks execution progress, environment state, phase gates, test ru
 - **2026-11-24 13:18**: Completed Phase P09 (`@featurelens/report`, `apps/workbench`). Checkpoint `a1ebf4d`.
 - **2026-11-24 13:20**: Completed Phase P10 (`@featurelens/mcp`, `@featurelens/adapter-contract`, CI). Checkpoint `1db8557`.
 - **2026-11-24 13:22**: Completed Phase P11 (Threat hardening, secret canaries, offline boundaries). Checkpoint `1d7e3ac`.
-- **2026-11-24 13:25**: Completed Phase P12 (Unslop design review, Playwright screenshot matrix across 5 viewports/themes, a11y audit). Rubric scores >= 19/20 across all screens.
+- **2026-11-24 13:25**: Completed Phase P12 (Unslop design review, Playwright screenshot matrix across 5 viewports/themes, a11y audit). Rubric scores >= 19/20 across all screens. Checkpoint `5e7e74f`.
+- **2026-11-24 13:32**: Completed Phase P13 (Real fixture apps `examples/{shop,notes,teams}`, frozen benchmark harness with 20 apps / 100 mutants / 100 controls; 100% impact recall, 100% regression detection, 0% clean false positives, 60% selection reduction; cross-platform matrix documented).

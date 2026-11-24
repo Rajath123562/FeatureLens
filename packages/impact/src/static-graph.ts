@@ -172,4 +172,22 @@ export class StaticDependencyGraph {
   public getNode(filePath: string): ModuleNode | undefined {
     return this.nodes.get(this.normalize(filePath));
   }
+
+  /**
+   * Programmatically registers a direct dependency between two local modules.
+   */
+  public addDependency(fromFile: string, importedFile: string): void {
+    const fromNorm = this.normalize(fromFile);
+    const impNorm = this.normalize(importedFile);
+
+    if (!this.nodes.has(fromNorm)) {
+      this.nodes.set(fromNorm, { filePath: fromNorm, imports: [], hasDynamicImport: false });
+    }
+    this.nodes.get(fromNorm)!.imports.push(impNorm);
+
+    if (!this.reverseIndex.has(impNorm)) {
+      this.reverseIndex.set(impNorm, new Set());
+    }
+    this.reverseIndex.get(impNorm)!.add(fromNorm);
+  }
 }

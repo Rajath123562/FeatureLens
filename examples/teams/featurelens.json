@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0.0",
+  "app": {
+    "name": "Example Teams",
+    "framework": "react",
+    "bundler": "vite",
+    "baseUrl": "http://127.0.0.1:5175",
+    "mode": "managed",
+    "entry": "src/App.tsx"
+  },
+  "instrumentation": {
+    "frontend": "vite-plugin",
+    "backend": "node-sdk",
+    "backendUrl": "http://127.0.0.1:3002"
+  },
+  "privacy": {
+    "retentionDays": 14,
+    "maxEvidenceMiB": 250,
+    "screenshots": "redacted_only"
+  }
+}
