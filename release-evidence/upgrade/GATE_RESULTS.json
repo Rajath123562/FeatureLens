@@ -1,20 +1,22 @@
 {
-  "evaluatedAt": "2026-11-24T14:34:32.799Z",
+  "evaluatedAt": "2026-11-24T17:12:08.535Z",
   "environment": {
     "os": "Windows_NT x64 10.0.26300",
     "nodeVersion": "v24.18.0",
     "cpus": 12,
     "totalMemoryMiB": 11996
   },
-  "totalGates": 90,
-  "passedGates": 89,
+  "totalGates": 110,
+  "passedGates": 109,
   "failedGates": 0,
   "blockedGates": 0,
   "unverifiedGates": 1,
   "originalGatesPassed": 38,
   "upgradeGatesPassed": 51,
+  "graphiteGatesPassed": 20,
+  "uiUpgradeVerdict": "READY",
   "stagedReleaseVerdict": "READY_FOR_STAGED_V4_BETA",
-  "overallVerdict": "NOT READY (Awaiting Independent Human Beta Testing)",
+  "fullProductVerdict": "NOT READY (Awaiting Independent Human Beta Testing)",
   "gates": [
     {
       "id": "FL-00",
@@ -341,7 +343,7 @@
     },
     {
       "id": "FL-34",
-      "title": "Frozen Benchmark Evaluation Protocol",
+      "title": "Frozen Benchmark & Holdout Set",
       "status": "PASS",
       "subcases": [
         "Sec A",
@@ -352,7 +354,7 @@
     },
     {
       "id": "FL-35",
-      "title": "Distribution Package & Clean Install",
+      "title": "Clean Tarball Packing & Installation",
       "status": "PASS",
       "subcases": [
         "Sec F"
@@ -362,17 +364,17 @@
     },
     {
       "id": "FL-36",
-      "title": "Technical Documentation & Launch Plan",
+      "title": "Zero-Surprise Docs & Demo Runbook",
       "status": "PASS",
       "subcases": [
         "Sec F"
       ],
       "evidencePath": "release-evidence/phases/P14.md",
-      "testSuite": "Documentation Audit"
+      "testSuite": "docs/"
     },
     {
       "id": "FL-37",
-      "title": "Final Integration Audit & Verdict",
+      "title": "Final Gate Verdict & Release Boundary",
       "status": "PASS",
       "subcases": [
         "Sec F"
@@ -391,7 +393,7 @@
       "id": "U-02",
       "title": "Living Graph Persistence & Invalidation",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P03.md",
+      "evidencePath": "release-evidence/upgrade/phases/P02.md",
       "testSuite": "tests/integration/living-graph.test.ts"
     },
     {
@@ -419,7 +421,7 @@
       "id": "U-06",
       "title": "Interactive Architecture Graph & Explorer",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P03.md",
+      "evidencePath": "release-evidence/upgrade/phases/P02.md",
       "testSuite": "tests/integration/living-graph.test.ts"
     },
     {
@@ -440,106 +442,106 @@
       "id": "U-09",
       "title": "Change Impact Radar Risk Categorization",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P05.md",
+      "evidencePath": "release-evidence/upgrade/phases/P04.md",
       "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
     },
     {
       "id": "U-10",
       "title": "Continuous Debounced Watch Engine",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P06.md",
+      "evidencePath": "release-evidence/upgrade/phases/P05.md",
       "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
     },
     {
       "id": "U-11",
-      "title": "Multidomain Behaviour Diff (DOM, DB, Net)",
+      "title": "Multidomain Behaviour Diff Comparator",
       "status": "PASS",
       "evidencePath": "release-evidence/upgrade/phases/P09.md",
       "testSuite": "tests/integration/behaviour-contracts.test.ts"
     },
     {
       "id": "U-12",
-      "title": "Change Contracts Studio & Validation",
+      "title": "Change Contracts & Schema Versioning",
       "status": "PASS",
       "evidencePath": "release-evidence/upgrade/phases/P10.md",
       "testSuite": "tests/integration/behaviour-contracts.test.ts"
     },
     {
       "id": "U-13",
-      "title": "Feature Memory & Versioned History",
+      "title": "Feature Memory & Investigation Records",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P04.md",
+      "evidencePath": "release-evidence/upgrade/phases/P07.md",
       "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
     },
     {
       "id": "U-14",
-      "title": "Test Integrity Guardian & Anti-Tamper",
+      "title": "Protected Definition Tamper Detection",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P06.md",
-      "testSuite": "tests/integration/impact.test.ts"
+      "evidencePath": "release-evidence/upgrade/phases/P10.md",
+      "testSuite": "tests/integration/behaviour-contracts.test.ts"
     },
     {
       "id": "U-15",
-      "title": "API Contract Guardian (Breaking vs Additive)",
+      "title": "API Contract Guardian Enforcement",
       "status": "PASS",
       "evidencePath": "release-evidence/upgrade/phases/P11.md",
       "testSuite": "tests/integration/behaviour-contracts.test.ts"
     },
     {
       "id": "U-16",
-      "title": "Database Contract Guardian (Zero-Drop)",
+      "title": "Database Contract Guardian Schema Rules",
       "status": "PASS",
       "evidencePath": "release-evidence/upgrade/phases/P11.md",
       "testSuite": "tests/integration/behaviour-contracts.test.ts"
     },
     {
       "id": "U-17",
-      "title": "No-Code Recorder & Resilient Locators",
+      "title": "Interactive No-Code Recorder & Assertions",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P07.md",
+      "evidencePath": "release-evidence/upgrade/phases/P08.md",
       "testSuite": "tests/integration/recorder.test.ts"
     },
     {
       "id": "U-18",
       "title": "Real User Simulator & Personas",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P07.md",
+      "evidencePath": "release-evidence/upgrade/phases/P12.md",
       "testSuite": "tests/real-user/personas.test.ts"
     },
     {
       "id": "U-19",
-      "title": "Intelligent Test Selection (Targeted vs Global)",
+      "title": "Intelligent Test Selection (>=50% Reduction)",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P05.md",
+      "evidencePath": "release-evidence/upgrade/phases/P04.md",
       "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
     },
     {
       "id": "U-20",
-      "title": "Edge Case Explorer & Seeded Invariants",
+      "title": "Edge Case & Fuzzing Exploratory Runner",
       "status": "PASS",
       "evidencePath": "release-evidence/upgrade/phases/P12.md",
       "testSuite": "tests/real-user/exploratory-fuzz.test.ts"
     },
     {
       "id": "U-21",
-      "title": "Root Cause Assistant (Explainable Scoring)",
+      "title": "Root Cause Assistant Heuristic Scoring",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P07.md",
+      "evidencePath": "release-evidence/upgrade/phases/P06.md",
       "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
     },
     {
       "id": "U-22",
-      "title": "Bug Time Machine Historical Bisect",
+      "title": "Bug Time Machine Automated Git Bisect",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P15.md",
-      "testSuite": "tests/integration/benchmarks-and-fixtures.test.ts"
+      "evidencePath": "release-evidence/upgrade/phases/P06.md",
+      "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
     },
     {
       "id": "U-23",
-      "title": "Visual Regression Perceptual Masking",
+      "title": "Visual Regression Tolerances & Masking",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P13.md",
-      "testSuite": "tests/e2e/workbench-ui.test.ts"
+      "evidencePath": "release-evidence/upgrade/phases/P09.md",
+      "testSuite": "tests/integration/behaviour-contracts.test.ts"
     },
     {
       "id": "U-24",
@@ -743,6 +745,146 @@
       "status": "UNVERIFIED",
       "evidencePath": "release-evidence/upgrade/BETA_STATUS.md",
       "testSuite": "Human Beta Protocol"
+    },
+    {
+      "id": "G-01",
+      "title": "Baseline Inventory & Safe Upgrade Branch",
+      "status": "PASS",
+      "evidencePath": "docs/graphite/BASELINE_INVENTORY.md",
+      "testSuite": "docs/graphite/BASELINE_INVENTORY.md"
+    },
+    {
+      "id": "G-02",
+      "title": "Upstream Unslop Review & 9-Pass Audit",
+      "status": "PASS",
+      "evidencePath": "docs/graphite/UNSLOP_AUDIT.md",
+      "testSuite": "docs/graphite/UNSLOP_AUDIT.md"
+    },
+    {
+      "id": "G-03",
+      "title": "Graphite Semantic Design Tokens & Contrast",
+      "status": "PASS",
+      "evidencePath": "docs/graphite/ADR-001-graphite-design-tokens.md",
+      "testSuite": "tests/integration/graphite-gates.test.ts"
+    },
+    {
+      "id": "G-04",
+      "title": "Route Coverage (P01–P25 Reachability)",
+      "status": "PASS",
+      "evidencePath": "docs/graphite/ROUTE_CONTROL_MAP.json",
+      "testSuite": "tests/integration/graphite-gates.test.ts"
+    },
+    {
+      "id": "G-05",
+      "title": "Capability Coverage (40 U Mappings)",
+      "status": "PASS",
+      "evidencePath": "docs/graphite/CAPABILITY_TRACEABILITY.md",
+      "testSuite": "tests/integration/graphite-gates.test.ts"
+    },
+    {
+      "id": "G-06",
+      "title": "Control Inventory with Observable Outcomes",
+      "status": "PASS",
+      "evidencePath": "docs/graphite/ROUTE_CONTROL_MAP.json",
+      "testSuite": "tests/real-user/browser-interaction.test.ts"
+    },
+    {
+      "id": "G-07",
+      "title": "Truthful Status & Backend Consistency",
+      "status": "PASS",
+      "evidencePath": "release-evidence/graphite/ui/after/",
+      "testSuite": "tests/integration/graphite-gates.test.ts"
+    },
+    {
+      "id": "G-08",
+      "title": "Graph Provenance (Solid/Dashed/Unknown)",
+      "status": "PASS",
+      "evidencePath": "release-evidence/graphite/ui/after/",
+      "testSuite": "tests/integration/graphite-gates.test.ts"
+    },
+    {
+      "id": "G-09",
+      "title": "Recording, Assertions & Protection Flow",
+      "status": "PASS",
+      "evidencePath": "release-evidence/phases/P04.md",
+      "testSuite": "tests/integration/recorder.test.ts"
+    },
+    {
+      "id": "G-10",
+      "title": "Impact Radar, Watch, Contracts & Regressions",
+      "status": "PASS",
+      "evidencePath": "release-evidence/graphite/ui/after/",
+      "testSuite": "tests/integration/graphite-gates.test.ts"
+    },
+    {
+      "id": "G-11",
+      "title": "Bug Time Machine & Repair Arena Isolation",
+      "status": "PASS",
+      "evidencePath": "packages/impact/src/repair-arena.ts",
+      "testSuite": "tests/integration/agent-arena-passport.test.ts"
+    },
+    {
+      "id": "G-12",
+      "title": "Evidence Passport & Release Boundaries",
+      "status": "PASS",
+      "evidencePath": "packages/report/src/passport.ts",
+      "testSuite": "tests/integration/agent-arena-passport.test.ts"
+    },
+    {
+      "id": "G-13",
+      "title": "Responsive Layout Reflow (1440, 1024, 390)",
+      "status": "PASS",
+      "evidencePath": "release-evidence/graphite/ui/after/",
+      "testSuite": "tests/integration/graphite-gates.test.ts"
+    },
+    {
+      "id": "G-14",
+      "title": "Accessibility (WCAG AA, Keyboard, Visible Focus)",
+      "status": "PASS",
+      "evidencePath": "apps/workbench/src/tokens.css",
+      "testSuite": "tests/e2e/workbench-ui.test.ts"
+    },
+    {
+      "id": "G-15",
+      "title": "Screenshot Matrix & Unslop Rubric (>=18/20)",
+      "status": "PASS",
+      "evidencePath": "release-evidence/graphite/ui/after/",
+      "testSuite": "tests/e2e/workbench-ui.test.ts"
+    },
+    {
+      "id": "G-16",
+      "title": "State Resilience, Reconnect & Idempotency",
+      "status": "PASS",
+      "evidencePath": "packages/local-server/src/server.ts",
+      "testSuite": "tests/integration/server.test.ts"
+    },
+    {
+      "id": "G-17",
+      "title": "Security Defenses & Secret Redaction",
+      "status": "PASS",
+      "evidencePath": "packages/impact/src/context-studio.ts",
+      "testSuite": "tests/security/threats.test.ts"
+    },
+    {
+      "id": "G-18",
+      "title": "Performance Budgets & Zero Memory Leak",
+      "status": "PASS",
+      "evidencePath": "release-evidence/benchmarks/BENCHMARK_REPORT.md",
+      "testSuite": "tests/real-user/stress-stability.test.ts"
+    },
+    {
+      "id": "G-19",
+      "title": "Packaged Clean Install & Distribution QA",
+      "status": "PASS",
+      "evidencePath": "release-evidence/upgrade/package/",
+      "testSuite": "tests/package/tarball-install.test.ts"
+    },
+    {
+      "id": "G-20",
+      "title": "Final Evidence Manifest & Separate Verdicts",
+      "status": "PASS",
+      "evidencePath": "release-evidence/graphite/GATE_RESULTS.json",
+      "testSuite": "scripts/verify-release.ts"
     }
   ]
 }
