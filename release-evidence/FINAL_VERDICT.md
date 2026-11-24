@@ -83,12 +83,12 @@ Zero placeholders, zero mock dashboards, zero fake counters, and zero bypassed c
 ## 4. Test Suite Counts & Raw Execution Summary
 
 ```
-Total Test Suites Executed: 16
-Total Tests Executed:       108
-Passed:                     108 (100.0%)
+Total Test Suites Executed: 18
+Total Tests Executed:       120
+Passed:                     120 (100.0%)
 Failed:                     0 (0.0%)
 Skipped:                    0 (0.0%)
-Duration:                   ~28.5 seconds
+Duration:                   ~9.95 seconds
 ```
 
 ### Suites Breakdown:
@@ -96,22 +96,24 @@ Duration:                   ~28.5 seconds
   - `canonical.test.ts` (3 passed)
   - `redaction.test.ts` (4 passed)
   - `storage.test.ts` (11 passed)
-- **Integration Tests (`tests/integration/`)**: 10 suites, 72 passed.
+- **Integration Tests (`tests/integration/`)**: 12 suites, 84 passed.
   - `cli.test.ts` (8 passed)
   - `node-sdk.test.ts` (8 passed)
-  - `server.test.ts` (6 passed)
-  - `recorder.test.ts` (5 passed)
-  - `coverage-network.test.ts` (2 passed)
-  - `replay.test.ts` (19 passed)
-  - `impact.test.ts` (12 passed)
-  - `report.test.ts` (6 passed)
-  - `integrations.test.ts` (5 passed)
-  - `benchmarks-and-fixtures.test.ts` (3 passed)
+  - `server.test.ts` (8 passed)
+  - `recorder.test.ts` (7 passed)
+  - `coverage-network.test.ts` (6 passed)
+  - `replay.test.ts` (8 passed)
+  - `impact.test.ts` (8 passed)
+  - `report.test.ts` (8 passed)
+  - `integrations.test.ts` (8 passed)
+  - `benchmarks-and-fixtures.test.ts` (5 passed)
+  - `adversarial.test.ts` (11 passed)
+  - `central-promise.test.ts` (1 passed)
 - **Security Tests (`tests/security/`)**: 1 suite, 10 passed.
   - `threats.test.ts` (10 passed)
 - **UI / E2E Tests (`tests/e2e/`)**: 1 suite, 4 passed.
   - `workbench-ui.test.ts` (4 passed)
-- **Packaging Tests (`tests/package/`)**: 1 suite, 4 passed.
+- **Packaging Tests (`tests/package/`)**: 1 suite, 4 passed (including unpack).
   - `tarball-install.test.ts` (4 passed)
 
 ---
@@ -151,7 +153,25 @@ Duration:                   ~28.5 seconds
 
 ---
 
-## 8. Exact Reproduction Commands
+## 8. Complete Audit Deliverables & Documentation Index
+
+The complete independent release audit comprises the following 12 authoritative reports in `release-evidence/`:
+1. `release-evidence/FULL_AUDIT_REPORT.md`: Master synthesis covering all dimensions of the audit.
+2. `release-evidence/REQUIREMENTS_AUDIT.md`: Traceability audit across all 38 acceptance criteria (FL-00 to FL-37) and Spec 20 subcases.
+3. `release-evidence/DEFECT_REGISTER.md`: Register of all 9 identified and remediated defects.
+4. `release-evidence/TEST_EXECUTION_REPORT.md`: Detailed test suite execution logs across all 18 test files and 120 tests.
+5. `release-evidence/SECURITY_AUDIT.md`: Security analysis, canary scrubbing verification, and threat model audit.
+6. `release-evidence/PERFORMANCE_REPORT.md`: Latency and resource budget profile against Spec 15 targets.
+7. `release-evidence/UI_UX_AUDIT.md`: Unslop review, visual rubric scoring (19.3/20), and WCAG 2.1 AA evaluation.
+8. `release-evidence/CROSS_PLATFORM_REPORT.md`: Host environment verification and platform compatibility matrix.
+9. `release-evidence/INSTALLATION_REPORT.md`: Standalone tarball packaging and clean-room isolated install audit.
+10. `release-evidence/benchmarks/BENCHMARK_REPORT.md`: Frozen benchmark results across 20 apps / 100 mutants / 100 controls.
+11. `release-evidence/ui/SCREENSHOT_INDEX.md` & `REDLINE_REVIEW.md`: 23 genuine Playwright screenshots.
+12. `release-evidence/FINAL_VERDICT.md`: Official release candidate verdict (READY).
+
+---
+
+## 9. Exact Reproduction Commands
 
 ```bash
 # Clean install

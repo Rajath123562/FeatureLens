@@ -1,5 +1,5 @@
 {
-  "evaluatedAt": "2026-11-24T08:11:09.983Z",
+  "evaluatedAt": "2026-11-24T08:31:37.051Z",
   "environment": {
     "os": "Windows_NT x64 10.0.26300",
     "nodeVersion": "v24.18.0",
@@ -62,7 +62,7 @@
         "A3"
       ],
       "evidencePath": "release-evidence/phases/P08.md",
-      "testSuite": "tests/integration/impact.test.ts"
+      "testSuite": "tests/integration/impact.test.ts, tests/integration/central-promise.test.ts"
     },
     {
       "id": "FL-05",
@@ -72,7 +72,7 @@
         "Sec E"
       ],
       "evidencePath": "release-evidence/phases/P09.md",
-      "testSuite": "tests/integration/report.test.ts"
+      "testSuite": "tests/integration/report.test.ts, tests/integration/central-promise.test.ts"
     },
     {
       "id": "FL-06",
@@ -130,7 +130,7 @@
       "title": "Native SQLite WAL & Storage Engine",
       "status": "PASS",
       "evidencePath": "release-evidence/phases/P01.md",
-      "testSuite": "tests/unit/storage.test.ts"
+      "testSuite": "tests/unit/storage.test.ts, tests/integration/adversarial.test.ts"
     },
     {
       "id": "FL-13",
@@ -165,7 +165,7 @@
         "B3"
       ],
       "evidencePath": "release-evidence/phases/P07.md",
-      "testSuite": "tests/integration/replay.test.ts"
+      "testSuite": "tests/integration/replay.test.ts, tests/integration/central-promise.test.ts"
     },
     {
       "id": "FL-17",
@@ -187,7 +187,7 @@
         "A3"
       ],
       "evidencePath": "release-evidence/phases/P08.md",
-      "testSuite": "tests/integration/impact.test.ts"
+      "testSuite": "tests/integration/impact.test.ts, tests/integration/adversarial.test.ts, tests/integration/central-promise.test.ts"
     },
     {
       "id": "FL-19",
@@ -200,7 +200,7 @@
         "C4"
       ],
       "evidencePath": "release-evidence/phases/P08.md",
-      "testSuite": "tests/integration/impact.test.ts"
+      "testSuite": "tests/integration/impact.test.ts, tests/integration/adversarial.test.ts"
     },
     {
       "id": "FL-20",
