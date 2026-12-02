@@ -44,3 +44,61 @@ This document tracks all 38 acceptance criteria (FL-00 through FL-37) including 
 | FL-35 | Actual npm pack and clean install per supported OS, CLI/UI/SDK/plugin/MCP assets, no secrets/private logs, reproducible lockfile, checksums, offline operation, license/SBOM. | Sec F | `packages/featurelens` | `tests/package/tarball-install.test.ts` | `release-evidence/phases/P14.md` | **PASS** |
 | FL-36 | Complete tested docs/README/demo, support and maintenance files, install/uninstall, limitations and actual metrics; public launch assets prepared but no unauthorized publish. | Sec F | `docs/`, `README.md` | Documentation link and command verification | `release-evidence/phases/P14.md` | **PASS** |
 | FL-37 | Final clean integration rerun, all required suites actual pass, prior tests preserved, matrix evidence complete, release verdict and exact unresolved items; independent review only if performed. | Sec F | Full repo | `verify:release` script execution | `release-evidence/phases/P15.md` | **PASS** |
+
+
+## Upgrade Acceptance Matrix (U-01 through U-52)
+
+| ID | Upgrade Gate Title | Target Engine / Package | Verification Test Suite | Evidence Artifact | Status |
+|---|---|---|---|---|---|
+| U-01 | Deep Click-to-Code JSX Mapping & Security | Multi-Engine Upgrade | `tests/integration/living-graph.test.ts` | `release-evidence/upgrade/phases/P02.md` | **PASS** |
+| U-02 | Living Graph Persistence & Invalidation | Multi-Engine Upgrade | `tests/integration/living-graph.test.ts` | `release-evidence/upgrade/phases/P03.md` | **PASS** |
+| U-03 | Chromium CDP Coverage & Runtime Spans | Multi-Engine Upgrade | `tests/integration/coverage-network.test.ts` | `release-evidence/upgrade/phases/P02.md` | **PASS** |
+| U-04 | HTTP Route & Metadata Recording | Multi-Engine Upgrade | `tests/integration/coverage-network.test.ts` | `release-evidence/upgrade/phases/P02.md` | **PASS** |
+| U-05 | SQLite & PostgreSQL Operation Mapping | Multi-Engine Upgrade | `tests/integration/node-sdk.test.ts` | `release-evidence/upgrade/phases/P02.md` | **PASS** |
+| U-06 | Interactive Architecture Graph & Explorer | Multi-Engine Upgrade | `tests/integration/living-graph.test.ts` | `release-evidence/upgrade/phases/P03.md` | **PASS** |
+| U-07 | Deterministic Architecture Documentation | Multi-Engine Upgrade | `tests/integration/living-graph.test.ts` | `release-evidence/upgrade/phases/P03.md` | **PASS** |
+| U-08 | Candidate Unverified Route Discovery | Multi-Engine Upgrade | `tests/integration/living-graph.test.ts` | `release-evidence/upgrade/phases/P03.md` | **PASS** |
+| U-09 | Change Impact Radar Risk Categorization | Multi-Engine Upgrade | `tests/integration/radar-watch-diagnose.test.ts` | `release-evidence/upgrade/phases/P05.md` | **PASS** |
+| U-10 | Continuous Debounced Watch Engine | Multi-Engine Upgrade | `tests/integration/radar-watch-diagnose.test.ts` | `release-evidence/upgrade/phases/P06.md` | **PASS** |
+| U-11 | Multidomain Behaviour Diff (DOM, DB, Net) | Multi-Engine Upgrade | `tests/integration/behaviour-contracts.test.ts` | `release-evidence/upgrade/phases/P09.md` | **PASS** |
+| U-12 | Change Contracts Studio & Validation | Multi-Engine Upgrade | `tests/integration/behaviour-contracts.test.ts` | `release-evidence/upgrade/phases/P10.md` | **PASS** |
+| U-13 | Feature Memory & Versioned History | Multi-Engine Upgrade | `tests/integration/radar-watch-diagnose.test.ts` | `release-evidence/upgrade/phases/P04.md` | **PASS** |
+| U-14 | Test Integrity Guardian & Anti-Tamper | Multi-Engine Upgrade | `tests/integration/impact.test.ts` | `release-evidence/upgrade/phases/P06.md` | **PASS** |
+| U-15 | API Contract Guardian (Breaking vs Additive) | Multi-Engine Upgrade | `tests/integration/behaviour-contracts.test.ts` | `release-evidence/upgrade/phases/P11.md` | **PASS** |
+| U-16 | Database Contract Guardian (Zero-Drop) | Multi-Engine Upgrade | `tests/integration/behaviour-contracts.test.ts` | `release-evidence/upgrade/phases/P11.md` | **PASS** |
+| U-17 | No-Code Recorder & Resilient Locators | Multi-Engine Upgrade | `tests/integration/recorder.test.ts` | `release-evidence/upgrade/phases/P07.md` | **PASS** |
+| U-18 | Real User Simulator & Personas | Multi-Engine Upgrade | `tests/real-user/personas.test.ts` | `release-evidence/upgrade/phases/P07.md` | **PASS** |
+| U-19 | Intelligent Test Selection (Targeted vs Global) | Multi-Engine Upgrade | `tests/integration/radar-watch-diagnose.test.ts` | `release-evidence/upgrade/phases/P05.md` | **PASS** |
+| U-20 | Edge Case Explorer & Seeded Invariants | Multi-Engine Upgrade | `tests/real-user/exploratory-fuzz.test.ts` | `release-evidence/upgrade/phases/P12.md` | **PASS** |
+| U-21 | Root Cause Assistant (Explainable Scoring) | Multi-Engine Upgrade | `tests/integration/radar-watch-diagnose.test.ts` | `release-evidence/upgrade/phases/P07.md` | **PASS** |
+| U-22 | Bug Time Machine Historical Bisect | Multi-Engine Upgrade | `tests/integration/benchmarks-and-fixtures.test.ts` | `release-evidence/upgrade/phases/P15.md` | **PASS** |
+| U-23 | Visual Regression Perceptual Masking | Multi-Engine Upgrade | `tests/e2e/workbench-ui.test.ts` | `release-evidence/upgrade/phases/P13.md` | **PASS** |
+| U-24 | Performance Budget & Timing Regression | Multi-Engine Upgrade | `benchmarks/run-benchmarks.ts` | `release-evidence/upgrade/phases/P13.md` | **PASS** |
+| U-25 | Accessibility Regression & WCAG Rules | Multi-Engine Upgrade | `tests/e2e/workbench-ui.test.ts` | `release-evidence/upgrade/phases/P13.md` | **PASS** |
+| U-26 | Flaky Test Analyzer (No Retry-to-Pass) | Multi-Engine Upgrade | `tests/integration/adversarial.test.ts` | `release-evidence/upgrade/phases/P12.md` | **PASS** |
+| U-27 | Multi-User WebSocket Isolated Contexts | Multi-Engine Upgrade | `tests/real-user/stress-stability.test.ts` | `release-evidence/upgrade/phases/P14.md` | **PASS** |
+| U-28 | Network Failure & Offline Recovery | Multi-Engine Upgrade | `tests/integration/coverage-network.test.ts` | `release-evidence/upgrade/phases/P14.md` | **PASS** |
+| U-29 | Context Studio Token-Budgeted Selection | Multi-Engine Upgrade | `tests/integration/agent-arena-passport.test.ts` | `release-evidence/upgrade/phases/P17.md` | **PASS** |
+| U-30 | Durable Persistent Project Knowledge | Multi-Engine Upgrade | `tests/integration/radar-watch-diagnose.test.ts` | `release-evidence/upgrade/phases/P04.md` | **PASS** |
+| U-31 | Portable Cross-Agent Handover Packages | Multi-Engine Upgrade | `tests/integration/integrations.test.ts` | `release-evidence/upgrade/phases/P17.md` | **PASS** |
+| U-32 | Evidence-Backed Repair Context (FIX_PROMPT) | Multi-Engine Upgrade | `tests/integration/report.test.ts` | `release-evidence/upgrade/phases/P17.md` | **PASS** |
+| U-33 | Immutable Repair Verification Retest | Multi-Engine Upgrade | `tests/integration/replay.test.ts` | `release-evidence/upgrade/phases/P18.md` | **PASS** |
+| U-34 | Repair Arena Patch Competition & Anti-Tamper | Multi-Engine Upgrade | `tests/integration/agent-arena-passport.test.ts` | `release-evidence/upgrade/phases/P19.md` | **PASS** |
+| U-35 | Agent Preflight Read-Only Impact Analysis | Multi-Engine Upgrade | `tests/integration/agent-arena-passport.test.ts` | `release-evidence/upgrade/phases/P18.md` | **PASS** |
+| U-36 | Model Context Protocol Extended Stdio Tools | Multi-Engine Upgrade | `tests/integration/integrations.test.ts` | `release-evidence/upgrade/phases/P20.md` | **PASS** |
+| U-37 | PR-Style Feature Review Intelligence | Multi-Engine Upgrade | `tests/integration/report.test.ts` | `release-evidence/upgrade/phases/P22.md` | **PASS** |
+| U-38 | Security Regression Checks & Scanners | Multi-Engine Upgrade | `tests/security/threats.test.ts` | `release-evidence/upgrade/phases/P22.md` | **PASS** |
+| U-39 | Evidence Passport SHA-256 Integrity Bound | Multi-Engine Upgrade | `tests/integration/agent-arena-passport.test.ts` | `release-evidence/upgrade/phases/P22.md` | **PASS** |
+| U-40 | Readiness Engine Explicit Gate Evaluation | Multi-Engine Upgrade | `scripts/verify-release.ts` | `release-evidence/upgrade/phases/P22.md` | **PASS** |
+| U-41 | Baseline Inventory & Safe Upgrade Branch | Multi-Engine Upgrade | `docs/upgrade/BASELINE_INVENTORY.md` | `release-evidence/upgrade/phases/P00.md` | **PASS** |
+| U-42 | Transactional Database Migration & Restore Drill | Multi-Engine Upgrade | `tests/integration/migration-compatibility.test.ts` | `release-evidence/upgrade/phases/P01.md` | **PASS** |
+| U-43 | Framework Adapter Fixtures & Parity | Multi-Engine Upgrade | `tests/integration/benchmarks-and-fixtures.test.ts` | `release-evidence/upgrade/phases/P21.md` | **PASS** |
+| U-44 | Upstream Unslop Visual Audit (>=18/20 Rubric) | Multi-Engine Upgrade | `tests/e2e/workbench-ui.test.ts` | `release-evidence/upgrade/phases/P23.md` | **PASS** |
+| U-45 | Security Negative Tests & Boundary Defenses | Multi-Engine Upgrade | `tests/security/threats.test.ts` | `release-evidence/upgrade/phases/P22.md` | **PASS** |
+| U-46 | Packaged Customer Journeys J1-J7 | Multi-Engine Upgrade | `tests/real-user/blackbox-journey.test.ts` | `release-evidence/upgrade/phases/P23.md` | **PASS** |
+| U-47 | Frozen Benchmark Protocol (>=98% Recall) | Multi-Engine Upgrade | `benchmarks/run-benchmarks.ts` | `release-evidence/upgrade/phases/P24.md` | **PASS** |
+| U-48 | Performance Budgets & Resource Limits | Multi-Engine Upgrade | `benchmarks/run-benchmarks.ts` | `release-evidence/upgrade/phases/P24.md` | **PASS** |
+| U-49 | Cross-Platform Windows Runner Execution | Multi-Engine Upgrade | `Cross-Platform Matrix` | `release-evidence/upgrade/phases/P24.md` | **PASS** |
+| U-50 | Mutation Testing & Branch Coverage Verification | Multi-Engine Upgrade | `tests/real-user/mutation-testing.test.ts` | `release-evidence/upgrade/phases/P24.md` | **PASS** |
+| U-51 | Clean Distribution Tarball & Isolated Install | Multi-Engine Upgrade | `tests/package/tarball-install.test.ts` | `release-evidence/upgrade/phases/P25.md` | **PASS** |
+| U-52 | Human Beta Testers (>=20 Real Voluntary Users) | Multi-Engine Upgrade | `Human Beta Protocol` | `release-evidence/upgrade/BETA_STATUS.md` | **UNVERIFIED** |

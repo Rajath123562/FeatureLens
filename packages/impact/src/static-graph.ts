@@ -169,6 +169,13 @@ export class StaticDependencyGraph {
     return result;
   }
 
+  /**
+   * Checks if targetFile is directly or transitively imported by importingFile.
+   */
+  public isImportedBy(targetFile: string, importingFile: string): boolean {
+    return this.getTransitiveImporters(targetFile).has(this.normalize(importingFile));
+  }
+
   public getNode(filePath: string): ModuleNode | undefined {
     return this.nodes.get(this.normalize(filePath));
   }

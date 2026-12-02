@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "status": "BASELINE_FROZEN",
+  "evaluatedAt": "2026-11-24T14:00:00.000Z",
+  "environment": {
+    "os": "Windows_NT x64 10.0.26100",
+    "nodeVersion": "v24.18.0",
+    "gitVersion": "git version 2.55.0.windows.1",
+    "gitBranch": "upgrade/v2-v5",
+    "gitCommit": "9bd489276c67165bcf48dc213b6ea3604a796f80",
+    "gitTree": "1f61ebfa84bbe42153b6de18dcaef63b91f1c1cc"
+  },
+  "packageTarball": {
+    "path": "release-evidence/package/featurelens-1.0.0.tgz",
+    "sha256": "72C16FF8A881CD25C8980BBC321D739B1CF3B493F8B06DD2E8CA79815F7EC3EB"
+  },
+  "upgradeManifestVerification": {
+    "manifestPath": "FeatureLens_Upgrade_V5/FeatureLens_Upgrade_V5/MANIFEST.json",
+    "totalFiles": 23,
+    "matchedFiles": 23,
+    "status": "VERIFIED_EXACT"
+  },
+  "baselineZipVerification": {
+    "zipPath": "FeatureLens_Upgrade_V5/FeatureLens_Upgrade_V5/baseline/FeatureLens_Master_Build_v1.1.zip",
+    "sha256": "9c0136cdc0bdf40b826187a49eb80fb1cce3729671c10f68db2bf29636a5322e",
+    "status": "VERIFIED_EXACT"
+  },
+  "originalGates": {
+    "total": 38,
+    "passed": 38,
+    "failed": 0,
+    "blocked": 0,
+    "status": "ALL_PASS"
+  },
+  "testSuites": {
+    "totalFiles": 24,
+    "totalPassed": 157,
+    "totalFailed": 0,
+    "totalSkipped": 0
+  },
+  "benchmarkMetrics": {
+    "apps": 20,
+    "mutants": 100,
+    "controls": 100,
+    "recall": 1.0,
+    "detection": 1.0,
+    "falsePositiveRate": 0.0,
+    "selectionReduction": 0.60,
+    "impactLatencyP95Ms": 0.16,
+    "reportLatencyP95Ms": 5.24,
+    "rssMiB": 158
+  }
+}

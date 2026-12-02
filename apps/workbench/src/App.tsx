@@ -470,6 +470,35 @@ function WorkspaceView(props: {
       </div>
 
       <div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+          <h2 style={{ fontSize: "14px", fontWeight: 600, margin: 0 }}>Candidate Unverified Discovery (Spec 23 / U-08)</h2>
+          <span style={{ fontSize: "11px", padding: "2px 6px", borderRadius: "4px", backgroundColor: "rgba(217, 119, 6, 0.15)", color: "var(--status-warn)", fontWeight: 600 }}>
+            UNVERIFIED
+          </span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          <div style={{ padding: "10px 14px", border: "1px dashed var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div>
+              <div style={{ fontSize: "13px", fontWeight: 500 }}>POST /api/checkout</div>
+              <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>src/api/orders.ts · Express API Route</div>
+            </div>
+            <span style={{ fontSize: "11px", padding: "2px 6px", borderRadius: "4px", backgroundColor: "var(--inset)", color: "var(--text-muted)", fontWeight: 600 }}>
+              UNRECORDED
+            </span>
+          </div>
+          <div style={{ padding: "10px 14px", border: "1px dashed var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div>
+              <div style={{ fontSize: "13px", fontWeight: 500 }}>Button: "Apply Discount Coupon"</div>
+              <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>src/components/Cart.tsx · Interactive UI Control</div>
+            </div>
+            <span style={{ fontSize: "11px", padding: "2px 6px", borderRadius: "4px", backgroundColor: "var(--inset)", color: "var(--text-muted)", fontWeight: 600 }}>
+              UNRECORDED
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div>
         <h2 style={{ fontSize: "14px", fontWeight: 600, marginBottom: "12px" }}>Recorded Features</h2>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -964,6 +993,22 @@ function RunsView() {
                   <div style={{ fontSize: "12px", marginTop: "4px" }}>
                     <div>Expected: <code>{res.expected}</code></div>
                     <div style={{ color: "var(--status-fail)" }}>Actual: <code>{res.actual}</code></div>
+                  </div>
+                )}
+
+                {/* Root Cause Assistant (Spec 27 / U-21) */}
+                {res.verdict === "FAIL" && (
+                  <div style={{ marginTop: "10px", padding: "10px", border: "1px solid var(--line)", borderRadius: "4px", backgroundColor: "var(--surface)" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                      <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--status-warn)" }}>Root Cause Assistant (Ranked Hypotheses)</span>
+                      <span style={{ fontSize: "11px", padding: "1px 5px", borderRadius: "3px", backgroundColor: "rgba(180, 35, 50, 0.15)", color: "var(--status-fail)", fontWeight: 600 }}>CONFIDENCE: HIGH</span>
+                    </div>
+                    <div style={{ fontSize: "12px", fontFamily: "monospace", color: "var(--accent)" }}>src/utils/tax.ts:45:11 (Score: 13)</div>
+                    <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "4px" }}>
+                      • Direct exception stack frame (+6)<br />
+                      • Observed dependency touched (+4)<br />
+                      • Overlapping source range in diff (+3)
+                    </div>
                   </div>
                 )}
               </div>

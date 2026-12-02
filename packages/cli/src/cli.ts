@@ -1,11 +1,13 @@
 import path from "node:path";
 import fs from "node:fs";
+import { exec } from "node:child_process";
 import { runDoctor } from "./commands/doctor.js";
 import { runInit } from "./commands/init.js";
 import { grantTrust, revokeTrust, checkTrustStatus, getTrustFilePath } from "./commands/trust.js";
 import { installBrowser } from "./commands/browser.js";
 import { FeatureLensConfigSchema, FeatureLensConfig } from "@featurelens/core";
-import { DatabaseManager, MigrationManager, FeatureRepository, ProjectRepository } from "@featurelens/storage";
+import { DatabaseManager, MigrationManager, FeatureRepository, ProjectRepository, ArtifactStore } from "@featurelens/storage";
+import { LocalServer } from "@featurelens/local-server";
 
 export interface CliJsonEnvelope {
   schemaVersion: 1;
@@ -349,8 +351,69 @@ Commands:
       }
 
       case "open": {
-        if (isJson) outputResult({ opened: true, url: "http://127.0.0.1:0" });
-        else console.log("Workbench launched at http://127.0.0.1:5173");
+        const noBrowser = Boolean(flags["no-browser"]);
+        const noWait = Boolean(flags["no-wait"]);
+        const portFlag = typeof flags["port"] === "string" ? parseInt(flags["port"], 10) : 4173;
+        const flDir = path.join(projectDir, ".featurelens");
+        fs.mkdirSync(flDir, { recursive: true });
+
+        let config: FeatureLensConfig;
+        const configPath = path.join(projectDir, "featurelens.config.json");
+        if (fs.existsSync(configPath)) {
+          try {
+            config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
+          } catch {
+            config = {
+              schemaVersion: 1,
+              app: { baseUrl: "http://127.0.0.1:5173", mode: "attach", healthPath: "/", allowedOrigins: ["http://127.0.0.1:5173"] },
+              instrumentation: { frontend: "vite", backend: "none", captureBodies: false },
+              replay: { stepTimeoutMs: 10000, runTimeoutMs: 120000, concurrency: 1, fixtureReset: null },
+              privacy: { retentionDays: 7, maxEvidenceMiB: 250, screenshots: "off", maskSelectors: [] }
+            };
+          }
+        } else {
+          config = {
+            schemaVersion: 1,
+            app: { baseUrl: "http://127.0.0.1:5173", mode: "attach", healthPath: "/", allowedOrigins: ["http://127.0.0.1:5173"] },
+            instrumentation: { frontend: "vite", backend: "none", captureBodies: false },
+            replay: { stepTimeoutMs: 10000, runTimeoutMs: 120000, concurrency: 1, fixtureReset: null },
+            privacy: { retentionDays: 7, maxEvidenceMiB: 250, screenshots: "off", maskSelectors: [] }
+          };
+        }
+
+        const dbPath = path.join(flDir, "featurelens.sqlite");
+        const db = new DatabaseManager({ path: dbPath });
+        new MigrationManager(db).migrateToLatest();
+        const artifactStore = new ArtifactStore(path.join(flDir, "artifacts"));
+
+        const server = new LocalServer({
+          projectDir,
+          config,
+          db,
+          artifactStore,
+          port: isNaN(portFlag) ? 4173 : portFlag
+        });
+
+        const { port, url } = await server.start();
+
+        if (isJson || noWait) {
+          outputResult({ opened: true, port, url });
+          return 0;
+        }
+
+        console.log(`\n======================================================`);
+        console.log(`   FeatureLens Workbench is running!`);
+        console.log(`   URL: ${url}`);
+        console.log(`======================================================\n`);
+        console.log(`Press Ctrl+C to stop the server.\n`);
+
+        if (!noBrowser) {
+          const startCmd = process.platform === "win32" ? `start "" "${url}"` : process.platform === "darwin" ? `open "${url}"` : `xdg-open "${url}"`;
+          exec(startCmd, () => {});
+        }
+
+        // Keep process open if interactive
+        await new Promise(() => {});
         return 0;
       }
 
