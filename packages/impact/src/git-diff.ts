@@ -1,23 +1,54 @@
 import { spawn } from "node:child_process";
-import path from "node:path";
 import { ChangedFile, GitDiffResult } from "./types.js";
 
 function normalizePath(p: string): string {
   return p.replace(/\\/g, "/").trim();
 }
 
+const ALLOWED_GIT_FLAGS = new Set([
+  "--name-status",
+  "--porcelain=v1",
+  "--porcelain",
+  "--untracked-files=all",
+  "--untracked-files",
+  "--detach",
+  "--force",
+  "--first-parent",
+  "--reverse",
+  "--check",
+  "--cached",
+  "--stat",
+  "--short",
+  "--verify",
+  "-z",
+  "-f",
+  "-n",
+]);
+
 /**
  * Executes a git command safely using spawn with array arguments.
- * Strictly avoids shell invocation (shell: false) and rejects option-like arguments.
+ * Strictly avoids shell invocation (shell: false) and rejects disallowed flags before `--`.
  */
 export async function runGitCommand(
   args: string[],
-  cwd: string
+  cwd: string,
 ): Promise<{ stdout: Buffer; stderr: string; code: number }> {
+  let seenDoubleDash = false;
   for (const arg of args) {
-    // If an argument looks like an injection flag where a ref or file is expected, reject
-    if (arg.startsWith("--") && !arg.startsWith("--name-status") && !arg.startsWith("--porcelain") && !arg.startsWith("--untracked-files")) {
-      // Allowed standard flags only
+    if (arg === "--") {
+      seenDoubleDash = true;
+      continue;
+    }
+    if (!seenDoubleDash && arg.startsWith("-")) {
+      const flagKey = arg.split("=")[0]!;
+      const allowed =
+        ALLOWED_GIT_FLAGS.has(arg) ||
+        ALLOWED_GIT_FLAGS.has(flagKey) ||
+        /^-\d+$/.test(arg) ||
+        /^--pretty=/.test(arg);
+      if (!allowed) {
+        throw new Error(`Disallowed or unsafe git option rejected: ${arg}`);
+      }
     }
   }
 
@@ -45,10 +76,6 @@ export async function runGitCommand(
   });
 }
 
-/**
- * Parses NUL-delimited git diff output (git diff --name-status -z).
- * Safely handles additions, modifications, deletions, and renames with Unicode/spaces.
- */
 export function parseNulDelimitedDiff(buf: Buffer): ChangedFile[] {
   const parts = buf.toString("utf8").split("\0");
   const files: ChangedFile[] = [];
@@ -62,7 +89,6 @@ export function parseNulDelimitedDiff(buf: Buffer): ChangedFile[] {
     }
 
     if (status.startsWith("R")) {
-      // Rename format: R100\0<oldPath>\0<newPath>
       const oldPath = parts[i + 1];
       const newPath = parts[i + 2];
       if (oldPath && newPath) {
@@ -75,7 +101,6 @@ export function parseNulDelimitedDiff(buf: Buffer): ChangedFile[] {
         continue;
       }
     } else {
-      // Normal format: M\0<path>, A\0<path>, D\0<path>
       const filePath = parts[i + 1];
       if (filePath) {
         let fileStatus: ChangedFile["status"] = "modified";
@@ -97,10 +122,6 @@ export function parseNulDelimitedDiff(buf: Buffer): ChangedFile[] {
   return files;
 }
 
-/**
- * Parses NUL-delimited git status porcelain v1 output:
- * git status --porcelain=v1 -z --untracked-files=all
- */
 export function parseNulDelimitedStatus(buf: Buffer): ChangedFile[] {
   const str = buf.toString("utf8");
   const parts = str.split("\0");
@@ -119,7 +140,6 @@ export function parseNulDelimitedStatus(buf: Buffer): ChangedFile[] {
     const pathPart = entry.slice(3);
 
     if (indexStatus === "R" || workTreeStatus === "R") {
-      // Rename format in porcelain -z: <status> <newPath>\0<origPath>\0
       const newPath = pathPart;
       const oldPath = parts[i + 1];
       if (newPath && oldPath) {
@@ -168,37 +188,40 @@ export function filterInternalPaths(files: ChangedFile[]): ChangedFile[] {
 }
 
 /**
- * Collects all Git changes (committed diff against base, plus working tree status).
+ * Collects all Git changes (committed diff against baseRef plus staged/unstaged/untracked working tree).
  */
 export async function getGitChanges(
   projectRoot: string,
-  options?: { baseRef?: string }
+  options?: { baseRef?: string },
 ): Promise<GitDiffResult> {
   const changedMap = new Map<string, ChangedFile>();
   let untrackedCount = 0;
   let isDirty = false;
 
-  // 1. If baseRef is provided, run git diff --name-status -z baseRef
   if (options?.baseRef) {
     if (options.baseRef.startsWith("-")) {
-      throw new Error(`Invalid baseRef: argument cannot start with dash: ${options.baseRef}`);
+      throw new Error(
+        `Invalid baseRef: argument cannot start with dash: ${options.baseRef}`,
+      );
     }
     const diffRes = await runGitCommand(
-      ["diff", "--name-status", "-z", options.baseRef],
-      projectRoot
+      ["diff", "--name-status", "-z", options.baseRef, "--"],
+      projectRoot,
     );
-    if (diffRes.code === 0) {
-      const files = parseNulDelimitedDiff(diffRes.stdout);
-      for (const f of files) {
-        changedMap.set(f.path, f);
-      }
+    if (diffRes.code !== 0) {
+      throw new Error(
+        `Failed to resolve git diff for baseRef '${options.baseRef}': ${diffRes.stderr.trim()}`,
+      );
+    }
+    const files = parseNulDelimitedDiff(diffRes.stdout);
+    for (const f of files) {
+      changedMap.set(f.path, f);
     }
   }
 
-  // 2. Check local working tree status (staged, unstaged, untracked)
   const statusRes = await runGitCommand(
     ["status", "--porcelain=v1", "-z", "--untracked-files=all"],
-    projectRoot
+    projectRoot,
   );
   if (statusRes.code === 0) {
     const statusFiles = parseNulDelimitedStatus(statusRes.stdout);

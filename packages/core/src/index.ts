@@ -6,3 +6,5 @@ export * from "./schemas/config.js";
 export * from "./schemas/report.js";
 export * from "./canonical.js";
 export * from "./redaction.js";
+export * from "./path-safety.js";
+export * from "./spawn-resolver.js";

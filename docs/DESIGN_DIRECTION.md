@@ -3,6 +3,7 @@
 Approved product design specification following `specs/10-design-system.md` and `specs/11-unslop.md`.
 
 ## The Five Direction Pillars
+
 1. **Product**: A precision local feature verification instrument and execution path mapper for developers building web applications with React, Vite, Node, and Express.
 2. **Character**: Calm, exact, restrained, efficient. Feels like an engineered developer workbench (analogous to a high-end oscillograph, network profiler, or git diff viewer), completely free from marketing SaaS fluff.
 3. **World**: Precision instrumentation and developer toolkits. Graphite neutrals, crisp hairlines, tabular monospace numerals, and legible hierarchy.
@@ -16,6 +17,7 @@ Approved product design specification following `specs/10-design-system.md` and 
 ## Foundations & Semantic Tokens
 
 ### Color Palette
+
 - **Light Theme**:
   - Canvas: `#F7F8FA`
   - Surface: `#FFFFFF`
@@ -44,6 +46,7 @@ Approved product design specification following `specs/10-design-system.md` and 
   - Semantic Unknown: `#A6B2C3`
 
 ### Typography
+
 - Primary UI: `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`
 - Monospace / Metadata / Code / Numerals: `ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace`
 - Hierarchy:
@@ -55,6 +58,7 @@ Approved product design specification following `specs/10-design-system.md` and 
 - All numbers formatted with `font-variant-numeric: tabular-nums`
 
 ### Layout & Spacing
+
 - 4px grid system: 4, 8, 12, 16, 20, 24, 32px
 - Top bar: 48px height
 - Left rail: 224px fixed width (collapsible on mobile)
@@ -64,6 +68,7 @@ Approved product design specification following `specs/10-design-system.md` and 
 - Keyboard focus ring: 2px solid accent, 2px offset
 
 ### Anti-Slop Non-Negotiables
+
 - Zero purple/violet gradients, glows, or animated neon borders.
 - Zero emojis as interface icons or section labels.
 - Zero generic SaaS bento-box decorative widgets or fake "10x productivity" counters.

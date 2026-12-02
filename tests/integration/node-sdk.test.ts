@@ -63,7 +63,8 @@ describe("Backend SDK & OpenTelemetry Context (FL-14, FL-15)", () => {
 
   describe("W3C Trace Context (FL-14)", () => {
     it("parses valid W3C traceparent headers and rejects malformed ones", () => {
-      const validHeader = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
+      const validHeader =
+        "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
       const parsed = parseTraceParent(validHeader);
       expect(parsed).not.toBeNull();
       expect(parsed?.version).toBe("00");
@@ -73,8 +74,16 @@ describe("Backend SDK & OpenTelemetry Context (FL-14, FL-15)", () => {
 
       expect(parseTraceParent("invalid")).toBeNull();
       expect(parseTraceParent("00-short-short-01")).toBeNull();
-      expect(parseTraceParent("00-00000000000000000000000000000000-00f067aa0ba902b7-01")).toBeNull(); // all zeros traceId invalid
-      expect(parseTraceParent("00-4bf92f3577b34da6a3ce929d0e0e4736-0000000000000000-01")).toBeNull(); // all zeros spanId invalid
+      expect(
+        parseTraceParent(
+          "00-00000000000000000000000000000000-00f067aa0ba902b7-01",
+        ),
+      ).toBeNull(); // all zeros traceId invalid
+      expect(
+        parseTraceParent(
+          "00-4bf92f3577b34da6a3ce929d0e0e4736-0000000000000000-01",
+        ),
+      ).toBeNull(); // all zeros spanId invalid
     });
 
     it("formats traceparent strings correctly", () => {
@@ -83,7 +92,9 @@ describe("Backend SDK & OpenTelemetry Context (FL-14, FL-15)", () => {
         spanId: "00f067aa0ba902b7",
         traceFlags: "01",
       });
-      expect(formatted).toBe("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01");
+      expect(formatted).toBe(
+        "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+      );
     });
 
     it("extracts trace context from generic request headers", () => {
@@ -262,10 +273,14 @@ describe("Backend SDK & OpenTelemetry Context (FL-14, FL-15)", () => {
       const db = wrapSqliteDatabase(rawDb, { client });
 
       // Run DDL
-      db.exec("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, secret_token TEXT)");
+      db.exec(
+        "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, secret_token TEXT)",
+      );
 
       // Run insert
-      const insertStmt = db.prepare("INSERT INTO users (name, secret_token) VALUES (?, ?)");
+      const insertStmt = db.prepare(
+        "INSERT INTO users (name, secret_token) VALUES (?, ?)",
+      );
       insertStmt.run("Alice", "super-secret-password-12345");
 
       // Run select
@@ -292,13 +307,19 @@ describe("Backend SDK & OpenTelemetry Context (FL-14, FL-15)", () => {
         expect(span.name).not.toContain("super-secret");
       }
 
-      const createSpan = receivedSpans.find((s) => s.attributes["db.operation"] === "CREATE");
+      const createSpan = receivedSpans.find(
+        (s) => s.attributes["db.operation"] === "CREATE",
+      );
       expect(createSpan?.attributes["db.table"]).toBe("users");
 
-      const insertSpan = receivedSpans.find((s) => s.attributes["db.operation"] === "INSERT");
+      const insertSpan = receivedSpans.find(
+        (s) => s.attributes["db.operation"] === "INSERT",
+      );
       expect(insertSpan?.attributes["db.table"]).toBe("users");
 
-      const selectSpan = receivedSpans.find((s) => s.attributes["db.operation"] === "SELECT");
+      const selectSpan = receivedSpans.find(
+        (s) => s.attributes["db.operation"] === "SELECT",
+      );
       expect(selectSpan?.attributes["db.table"]).toBe("users");
 
       client.destroy();

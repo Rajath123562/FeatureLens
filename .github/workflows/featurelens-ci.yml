@@ -30,18 +30,26 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Build Workspace & Link CLI Binary
+        run: npm run build && chmod +x packages/featurelens/dist/bin.js && npm rebuild featurelens
+
+      - name: Run Verification Suite
+        run: npm run verify
+
       - name: Verify Baseline Tamper Integrity
         run: |
-          npx featurelens baseline verify --base ${{ github.event.pull_request.base.sha }}
+          npx --no-install featurelens baseline verify --base ${{ github.event.pull_request.base.sha }}
 
       - name: Execute Feature Verification Gate
         run: |
-          npx featurelens check --all --ci --base ${{ github.event.pull_request.base.sha }}
+          npx --no-install featurelens trust --yes --project examples/shop
+          npx --no-install featurelens check --all --ci --base ${{ github.event.pull_request.base.sha }} --project examples/shop
 
       - name: Upload Redacted Verification Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: featurelens-verification-report
-          path: .featurelens/runs/latest/
+          path: examples/shop/.featurelens/runs/latest/
+          if-no-files-found: ignore
           retention-days: 7

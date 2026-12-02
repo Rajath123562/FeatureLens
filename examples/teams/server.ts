@@ -11,9 +11,24 @@ interface Member {
 }
 
 let members: Member[] = [
-  { id: "usr-1", name: "Alice Architect", email: "alice@example.local", role: "admin" },
-  { id: "usr-2", name: "Bob Builder", email: "bob@example.local", role: "member" },
-  { id: "usr-3", name: "Charlie Client", email: "charlie@example.local", role: "guest" }
+  {
+    id: "usr-1",
+    name: "Alice Architect",
+    email: "alice@example.local",
+    role: "admin",
+  },
+  {
+    id: "usr-2",
+    name: "Bob Builder",
+    email: "bob@example.local",
+    role: "member",
+  },
+  {
+    id: "usr-3",
+    name: "Charlie Client",
+    email: "charlie@example.local",
+    role: "guest",
+  },
 ];
 
 app.get("/api/members", (req, res) => {
@@ -39,7 +54,9 @@ app.post("/api/members", (req, res) => {
 app.delete("/api/members/:id", (req, res) => {
   const actorRole = req.headers["x-role"] as string;
   if (actorRole !== "admin") {
-    return res.status(403).json({ error: "Only admins can remove team members" });
+    return res
+      .status(403)
+      .json({ error: "Only admins can remove team members" });
   }
 
   members = members.filter((m) => m.id !== req.params.id);

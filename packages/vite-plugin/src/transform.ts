@@ -1,46 +1,93 @@
 import crypto from "node:crypto";
+import ts from "typescript";
 import { SourceManifest } from "./manifest.js";
 
 /**
- * Transforms JSX/TSX source code in development mode to attach opaque
- * data-fl-id attributes to host elements (div, button, a, input, form, etc.).
- * Strictly avoids third-party node_modules or production builds.
+ * Transforms JSX/TSX source code in development mode using TypeScript AST to attach
+ * opaque data-fl-id attributes to lowercase host elements (div, button, a, input, etc.).
+ * Strips Vite HMR query suffixes (?t=...) cleanly, handles multi-line JSX tags, arrow
+ * callbacks, and TypeScript generic typeArguments while excluding node_modules/.vite caches.
  */
 export function transformJsxSource(
   code: string,
   filePath: string,
-  manifest: SourceManifest
+  manifest: SourceManifest,
 ): { code: string; transformed: boolean } {
-  // Only instrument project-owned source files
-  if (filePath.includes("node_modules") || filePath.includes(".vite") || (!filePath.endsWith(".tsx") && !filePath.endsWith(".jsx"))) {
+  const cleanPath = filePath.split("?")[0]!.split("#")[0]!;
+  if (
+    /(?:^|[\\/])node_modules(?:[\\/]|$)/.test(cleanPath) ||
+    /(?:^|[\\/])\.vite(?:[\\/]|$)/.test(cleanPath) ||
+    (!cleanPath.endsWith(".tsx") && !cleanPath.endsWith(".jsx"))
+  ) {
     return { code, transformed: false };
   }
 
-  const fileHash = crypto.createHash("sha256").update(code).digest("hex").slice(0, 16);
-  let transformed = false;
+  const fileHash = crypto
+    .createHash("sha256")
+    .update(code)
+    .digest("hex")
+    .slice(0, 16);
+  const scriptKind = cleanPath.endsWith(".tsx")
+    ? ts.ScriptKind.TSX
+    : ts.ScriptKind.JSX;
+  const sourceFile = ts.createSourceFile(
+    cleanPath,
+    code,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKind,
+  );
 
-  // Regex matching JSX opening tags of standard HTML host elements (lowercased)
-  // E.g. <button, <div, <a, <input, <span, <section, <header, <footer, <form
-  const hostElementRegex = /<([a-z][a-z0-9]*)(\s+[^>]*)?(\/?>)/g;
+  const edits: Array<{ pos: number; text: string }> = [];
 
-  const lines = code.split("\n");
-  const transformedLines = lines.map((lineText, lineIdx) => {
-    const lineNum = lineIdx + 1;
-    return lineText.replace(hostElementRegex, (match, tag, existingAttrs = "", closeBracket, offset) => {
-      // Don't duplicate if already present
-      if (existingAttrs.includes("data-fl-id=")) {
-        return match;
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tagName = node.tagName;
+      if (
+        ts.isIdentifier(tagName) &&
+        /^[a-z][a-zA-Z0-9-]*$/.test(tagName.text)
+      ) {
+        const hasFlId = node.attributes.properties.some(
+          (prop) =>
+            ts.isJsxAttribute(prop) &&
+            ts.isIdentifier(prop.name) &&
+            prop.name.text === "data-fl-id",
+        );
+        if (!hasFlId) {
+          const { line, character } = sourceFile.getLineAndCharacterOfPosition(
+            node.getStart(sourceFile),
+          );
+          const markerId = manifest.register(
+            cleanPath,
+            line + 1,
+            character + 1,
+            fileHash,
+          );
+          // node.attributes.pos is immediately after tagName (and any typeArguments)
+          edits.push({
+            pos: node.attributes.pos,
+            text: ` data-fl-id="${markerId}"`,
+          });
+        }
       }
+    }
+    ts.forEachChild(node, visit);
+  };
 
-      const colNum = offset + 1;
-      const markerId = manifest.register(filePath, lineNum, colNum, fileHash);
-      transformed = true;
-      return `<${tag} data-fl-id="${markerId}"${existingAttrs}${closeBracket}`;
-    });
-  });
+  visit(sourceFile);
+
+  if (edits.length === 0) {
+    return { code, transformed: false };
+  }
+
+  edits.sort((a, b) => b.pos - a.pos);
+  let output = code;
+  for (const edit of edits) {
+    output = output.slice(0, edit.pos) + edit.text + output.slice(edit.pos);
+  }
 
   return {
-    code: transformedLines.join("\n"),
-    transformed
+    code: output,
+    transformed: true,
   };
 }

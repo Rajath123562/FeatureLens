@@ -16,32 +16,36 @@ export class ProjectRepository {
   }
 
   public createOrGet(canonicalRoot: string, configHash: string): ProjectRecord {
-    const existing = this.getByRoot(canonicalRoot);
-    if (existing) {
-      if (existing.config_hash !== configHash) {
-        this.updateConfigHash(existing.id, configHash);
-        existing.config_hash = configHash;
+    return this.db.transaction(() => {
+      const existing = this.getByRoot(canonicalRoot);
+      if (existing) {
+        if (existing.config_hash !== configHash) {
+          this.updateConfigHash(existing.id, configHash);
+          existing.config_hash = configHash;
+        }
+        return existing;
       }
-      return existing;
-    }
 
-    const id = crypto.randomUUID();
-    const createdAt = new Date().toISOString();
-    const stmt = this.db.prepare(
-      "INSERT INTO projects (id, canonical_root, config_hash, created_at) VALUES (?, ?, ?, ?)"
-    );
-    stmt.run(id, canonicalRoot, configHash, createdAt);
+      const id = crypto.randomUUID();
+      const createdAt = new Date().toISOString();
+      const stmt = this.db.prepare(
+        "INSERT INTO projects (id, canonical_root, config_hash, created_at) VALUES (?, ?, ?, ?)",
+      );
+      stmt.run(id, canonicalRoot, configHash, createdAt);
 
-    return {
-      id,
-      canonical_root: canonicalRoot,
-      config_hash: configHash,
-      created_at: createdAt
-    };
+      return {
+        id,
+        canonical_root: canonicalRoot,
+        config_hash: configHash,
+        created_at: createdAt,
+      };
+    });
   }
 
   public getByRoot(canonicalRoot: string): ProjectRecord | null {
-    const stmt = this.db.prepare("SELECT * FROM projects WHERE canonical_root = ?");
+    const stmt = this.db.prepare(
+      "SELECT * FROM projects WHERE canonical_root = ?",
+    );
     const row = stmt.get(canonicalRoot) as ProjectRecord | undefined;
     return row ?? null;
   }
@@ -53,7 +57,9 @@ export class ProjectRepository {
   }
 
   public updateConfigHash(id: string, configHash: string): void {
-    const stmt = this.db.prepare("UPDATE projects SET config_hash = ? WHERE id = ?");
+    const stmt = this.db.prepare(
+      "UPDATE projects SET config_hash = ? WHERE id = ?",
+    );
     stmt.run(configHash, id);
   }
 }

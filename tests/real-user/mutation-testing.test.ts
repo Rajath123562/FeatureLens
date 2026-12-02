@@ -14,14 +14,23 @@ describe("Mutation Testing & Test Quality Audit", () => {
       description: "Cart flow",
       startUrl: "http://127.0.0.1:5173",
       actions: [],
-      assertions: []
+      assertions: [],
     };
 
     // Production function behavior
     const normalResult = classifyImpact({
       changedFiles: [{ path: directFile, status: "M" }],
       workflows: [wf],
-      evidenceMaps: new Map([[wf.id, { observedFiles: [directFile], observedRequests: [], observedDbQueries: [] }]])
+      evidenceMaps: new Map([
+        [
+          wf.id,
+          {
+            observedFiles: [directFile],
+            observedRequests: [],
+            observedDbQueries: [],
+          },
+        ],
+      ]),
     });
 
     expect(normalResult.evaluations[0].risk).toBe("DIRECT");
@@ -30,7 +39,9 @@ describe("Mutation Testing & Test Quality Audit", () => {
     // Simulated mutant function: returns NO_KNOWN_IMPACT even for directly observed files
     function mutantClassifyImpact(): any {
       return {
-        evaluations: [{ workflowId: wf.id, risk: "NO_KNOWN_IMPACT", selected: false }]
+        evaluations: [
+          { workflowId: wf.id, risk: "NO_KNOWN_IMPACT", selected: false },
+        ],
       };
     }
 
@@ -47,7 +58,7 @@ describe("Mutation Testing & Test Quality Audit", () => {
   it("Mutant 2 (Secret Redaction Mutation): Detects mutation if secret redaction leaves tokens unmasked", () => {
     const rawSecretObj = {
       authorization: "Bearer ghp_SuperSecretCanaryToken999",
-      password: "super_secret_password"
+      password: "super_secret_password",
     };
 
     // Production behavior
@@ -69,7 +80,8 @@ describe("Mutation Testing & Test Quality Audit", () => {
 
   // Mutant 3: Permissive W3C traceparent parsing
   it("Mutant 3 (Traceparent Mutation): Detects mutation if all-zero trace/span IDs are accepted", () => {
-    const invalidAllZero = "00-00000000000000000000000000000000-0000000000000000-01";
+    const invalidAllZero =
+      "00-00000000000000000000000000000000-0000000000000000-01";
 
     // Production behavior rejects all-zero
     const parsed = parseTraceParent(invalidAllZero);
@@ -100,7 +112,10 @@ describe("Mutation Testing & Test Quality Audit", () => {
       return { tampered: missing.length > 0, missingCount: missing.length };
     }
 
-    const check = detectTampering(trustedBaselineAssertions, candidateAssertions);
+    const check = detectTampering(
+      trustedBaselineAssertions,
+      candidateAssertions,
+    );
     expect(check.tampered).toBe(true);
     expect(check.missingCount).toBe(1);
 
@@ -109,7 +124,10 @@ describe("Mutation Testing & Test Quality Audit", () => {
       return { tampered: false, missingCount: 0 };
     }
 
-    const mutatedCheck = mutantDetectTampering(trustedBaselineAssertions, candidateAssertions);
+    const mutatedCheck = mutantDetectTampering(
+      trustedBaselineAssertions,
+      candidateAssertions,
+    );
     expect(() => {
       expect(mutatedCheck.tampered).toBe(true);
     }).toThrow();

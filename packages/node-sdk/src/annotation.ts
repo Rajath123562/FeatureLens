@@ -18,7 +18,14 @@ export interface BackendSpanPayload {
   route?: string;
   method?: string;
   status?: number;
-  dbOperation?: "SELECT" | "INSERT" | "UPDATE" | "DELETE" | "TRANSACTION" | "CREATE" | "OTHER";
+  dbOperation?:
+    | "SELECT"
+    | "INSERT"
+    | "UPDATE"
+    | "DELETE"
+    | "TRANSACTION"
+    | "CREATE"
+    | "OTHER";
   dbTable?: string;
   sourceRef?: SourceRef;
   startTimeMs: number;
@@ -43,7 +50,9 @@ export function runInTraceContext<T>(context: TraceContext, fn: () => T): T {
 }
 
 export function setActiveTraceContext(ctx: TraceContext | null): void {
-  // Provided for manual synchronous setups; AsyncLocalStorage.run is preferred
+  if (ctx) {
+    asyncLocalStorage.enterWith(ctx);
+  }
 }
 
 /**
@@ -52,7 +61,7 @@ export function setActiveTraceContext(ctx: TraceContext | null): void {
 export async function withFeatureSpan<T>(
   nameOrOptions: string | FeatureSpanOptions,
   optionsOrFn: any,
-  maybeFn?: any
+  maybeFn?: any,
 ): Promise<T> {
   let name: string;
   let sourceRef: SourceRef | undefined;
@@ -89,7 +98,7 @@ export async function withFeatureSpan<T>(
     try {
       return await fn();
     } catch (err: any) {
-      errorMsg = err.name || "Error";
+      errorMsg = err?.name || "Error";
       throw err;
     } finally {
       const endTime = Date.now();

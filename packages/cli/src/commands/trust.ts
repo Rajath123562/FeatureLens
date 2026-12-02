@@ -16,29 +16,47 @@ export function computeConfigFingerprint(config: FeatureLensConfig): string {
     mode: config.app.mode,
     baseUrl: config.app.baseUrl,
     start: config.app.start,
-    allowedOrigins: config.app.allowedOrigins.sort()
+    allowedOrigins: [...config.app.allowedOrigins].sort(),
+    fixtureReset: config.replay.fixtureReset ?? null,
   };
-  return crypto.createHash("sha256").update(JSON.stringify(payload)).digest("hex");
+  return crypto
+    .createHash("sha256")
+    .update(JSON.stringify(payload))
+    .digest("hex");
 }
 
 export function getTrustFilePath(projectDir: string): string {
   return path.join(projectDir, ".featurelens", "trust.json");
 }
 
-export function checkTrustStatus(projectDir: string, config: FeatureLensConfig): { isTrusted: boolean; reason?: string } {
+export function checkTrustStatus(
+  projectDir: string,
+  config: FeatureLensConfig,
+): { isTrusted: boolean; reason?: string } {
   const trustFile = getTrustFilePath(projectDir);
   if (!fs.existsSync(trustFile)) {
-    return { isTrusted: false, reason: "Project has not been trusted. Run 'featurelens trust'." };
+    return {
+      isTrusted: false,
+      reason: "Project has not been trusted. Run 'featurelens trust'.",
+    };
   }
 
   try {
     const record: TrustRecord = JSON.parse(fs.readFileSync(trustFile, "utf8"));
+    if (path.resolve(record.projectRoot) !== path.resolve(projectDir)) {
+      return {
+        isTrusted: false,
+        reason:
+          "Trust record root mismatch: trust approval belongs to a different directory.",
+      };
+    }
     const currentFingerprint = computeConfigFingerprint(config);
 
     if (record.configFingerprint !== currentFingerprint) {
       return {
         isTrusted: false,
-        reason: "Configuration fingerprint mismatch. Configuration was altered since trust was granted."
+        reason:
+          "Configuration fingerprint mismatch. Configuration was altered since trust was granted.",
       };
     }
 
@@ -48,7 +66,11 @@ export function checkTrustStatus(projectDir: string, config: FeatureLensConfig):
   }
 }
 
-export function grantTrust(projectDir: string, config: FeatureLensConfig, actor = "user"): TrustRecord {
+export function grantTrust(
+  projectDir: string,
+  config: FeatureLensConfig,
+  actor = "user",
+): TrustRecord {
   const dir = path.join(projectDir, ".featurelens");
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -60,10 +82,14 @@ export function grantTrust(projectDir: string, config: FeatureLensConfig, actor 
     projectRoot: path.resolve(projectDir),
     configFingerprint: fingerprint,
     approvedAt: new Date().toISOString(),
-    approvedBy: actor
+    approvedBy: actor,
   };
 
-  fs.writeFileSync(getTrustFilePath(projectDir), JSON.stringify(record, null, 2), "utf8");
+  fs.writeFileSync(
+    getTrustFilePath(projectDir),
+    JSON.stringify(record, null, 2),
+    "utf8",
+  );
   return record;
 }
 

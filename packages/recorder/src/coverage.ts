@@ -1,3 +1,4 @@
+import path from "node:path";
 import { Page } from "playwright";
 
 export interface FileCoverageRecord {
@@ -15,47 +16,62 @@ export class CoverageCollector {
 
   constructor(page: Page, projectRoot: string) {
     this.page = page;
-    this.projectRoot = projectRoot;
+    this.projectRoot = path.resolve(projectRoot);
   }
 
   public async start(): Promise<void> {
     if (this.isCollecting) return;
-    this.isCollecting = true;
     await this.page.coverage.startJSCoverage({
-      resetOnNavigation: false
+      resetOnNavigation: false,
     });
+    this.isCollecting = true;
   }
 
   public async stop(): Promise<FileCoverageRecord[]> {
     if (!this.isCollecting) return [];
-    this.isCollecting = false;
 
-    const entries = await this.page.coverage.stopJSCoverage();
+    let entries;
+    try {
+      entries = await this.page.coverage.stopJSCoverage();
+    } finally {
+      this.isCollecting = false;
+    }
     const records: FileCoverageRecord[] = [];
 
     for (const entry of entries) {
       const url = entry.url;
-      // Filter internal browser schemes or data URLs
       if (!url.startsWith("http://") && !url.startsWith("https://")) {
         continue;
       }
 
-      const isVendor = url.includes("node_modules") || url.includes("/@vite/") || url.includes("/@react-refresh");
+      const isVendor =
+        url.includes("node_modules") ||
+        url.includes("/@vite/") ||
+        url.includes("/@react-refresh");
       let relativePath = url;
       try {
         const parsed = new URL(url);
-        relativePath = parsed.pathname.replace(/^\/+/, "");
+        const cleanPathname = parsed.pathname.replace(/^\/+/, "");
+        if (cleanPathname.startsWith("@fs/")) {
+          const fsPath = decodeURIComponent(cleanPathname.slice(4));
+          const relFromRoot = path.relative(this.projectRoot, fsPath);
+          relativePath =
+            !relFromRoot.startsWith("..") && !path.isAbsolute(relFromRoot)
+              ? relFromRoot.replace(/\\/g, "/")
+              : cleanPathname;
+        } else {
+          relativePath = cleanPathname;
+        }
       } catch {
-        // Keep raw url
+        // Keep raw sanitized string when URL parse fails
       }
 
-      // Map executed ranges
       const ranges = entry.functions.flatMap((fn) =>
         fn.ranges.map((r) => ({
           start: r.startOffset,
           end: r.endOffset,
-          count: r.count
-        }))
+          count: r.count,
+        })),
       );
 
       records.push({
@@ -63,7 +79,8 @@ export class CoverageCollector {
         relativePath,
         ranges,
         isVendor,
-        completeness: ranges.length > 0 ? "COMPLETE" : "PARTIAL"
+        // V8 JS coverage only tracks loaded scripts; mark PARTIAL honestly when no ranges or runtime subset
+        completeness: ranges.length > 0 ? "COMPLETE" : "PARTIAL",
       });
     }
 

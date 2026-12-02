@@ -1,0 +1,112 @@
+{
+  "startedAt": "2026-12-02T04:47:36.027Z",
+  "finishedAt": "2026-12-02T04:48:36.039Z",
+  "targetDurationMs": 60000,
+  "actualDurationMs": 60012,
+  "sampleCount": 12,
+  "errorCount": 0,
+  "maxRssMiB": 231,
+  "rssDeltaMiB": 57,
+  "maxWalBytes": 276072,
+  "rssBounded": true,
+  "walBounded": true,
+  "status": "PASS",
+  "samples": [
+    {
+      "timestamp": "2026-12-02T04:47:36.101Z",
+      "elapsedSec": 0,
+      "rssMiB": 231,
+      "heapUsedMiB": 72,
+      "walBytes": 238992,
+      "healthStatus": 200
+    },
+    {
+      "timestamp": "2026-12-02T04:47:41.128Z",
+      "elapsedSec": 5,
+      "rssMiB": 211,
+      "heapUsedMiB": 73,
+      "walBytes": 251352,
+      "healthStatus": 200
+    },
+    {
+      "timestamp": "2026-12-02T04:47:46.156Z",
+      "elapsedSec": 10,
+      "rssMiB": 174,
+      "heapUsedMiB": 60,
+      "walBytes": 263712,
+      "healthStatus": 200
+    },
+    {
+      "timestamp": "2026-12-02T04:47:51.183Z",
+      "elapsedSec": 15,
+      "rssMiB": 175,
+      "heapUsedMiB": 61,
+      "walBytes": 276072,
+      "healthStatus": 200
+    },
+    {
+      "timestamp": "2026-12-02T04:47:56.214Z",
+      "elapsedSec": 20,
+      "rssMiB": 174,
+      "heapUsedMiB": 61,
+      "walBytes": 0,
+      "healthStatus": 200
+    },
+    {
+      "timestamp": "2026-12-02T04:48:01.238Z",
+      "elapsedSec": 25,
+      "rssMiB": 175,
+      "heapUsedMiB": 61,
+      "walBytes": 12392,
+      "healthStatus": 200
+    },
+    {
+      "timestamp": "2026-12-02T04:48:06.262Z",
+      "elapsedSec": 30,
+      "rssMiB": 175,
+      "heapUsedMiB": 61,
+      "walBytes": 24752,
+      "healthStatus": 200
+    },
+    {
+      "timestamp": "2026-12-02T04:48:11.301Z",
+      "elapsedSec": 35,
+      "rssMiB": 176,
+      "heapUsedMiB": 61,
+      "walBytes": 37112,
+      "healthStatus": 200
+    },
+    {
+      "timestamp": "2026-12-02T04:48:16.331Z",
+      "elapsedSec": 40,
+      "rssMiB": 176,
+      "heapUsedMiB": 61,
+      "walBytes": 49472,
+      "healthStatus": 200
+    },
+    {
+      "timestamp": "2026-12-02T04:48:21.362Z",
+      "elapsedSec": 45,
+      "rssMiB": 176,
+      "heapUsedMiB": 61,
+      "walBytes": 0,
+      "healthStatus": 200
+    },
+    {
+      "timestamp": "2026-12-02T04:48:26.385Z",
+      "elapsedSec": 50,
+      "rssMiB": 176,
+      "heapUsedMiB": 61,
+      "walBytes": 12392,
+      "healthStatus": 200
+    },
+    {
+      "timestamp": "2026-12-02T04:48:31.413Z",
+      "elapsedSec": 55,
+      "rssMiB": 176,
+      "heapUsedMiB": 62,
+      "walBytes": 24752,
+      "healthStatus": 200
+    }
+  ]
+}

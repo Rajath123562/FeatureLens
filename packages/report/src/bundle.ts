@@ -1,7 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { RunReport, RunReportSchema } from "@featurelens/core";
+import {
+  RunReport,
+  RunReportSchema,
+  resolvePathInsideRoot,
+} from "@featurelens/core";
 import { SafeZip, ZipEntry } from "./zip-util.js";
 import { formatJsonReport } from "./json-report.js";
 import { renderHtmlReport } from "./html-report.js";
@@ -26,7 +30,7 @@ export interface BundleManifest {
 export async function exportRunBundle(
   report: RunReport,
   destZipPath: string,
-  options?: { extraEvidenceFiles?: { relativePath: string; data: Buffer }[] }
+  options?: { extraEvidenceFiles?: { relativePath: string; data: Buffer }[] },
 ): Promise<string> {
   const validatedReport = RunReportSchema.parse(report);
   const jsonText = formatJsonReport(validatedReport);
@@ -43,8 +47,21 @@ export async function exportRunBundle(
 
   if (options?.extraEvidenceFiles) {
     for (const extra of options.extraEvidenceFiles) {
+      const cleaned = extra.relativePath
+        .replace(/\\/g, "/")
+        .replace(/^\/+/, "");
+      if (
+        !cleaned ||
+        cleaned.includes("\0") ||
+        cleaned.split("/").some((seg) => seg === "..") ||
+        /^[a-zA-Z]:/.test(cleaned)
+      ) {
+        throw new Error(
+          `Invalid extra evidence relativePath: ${extra.relativePath}`,
+        );
+      }
       entries.push({
-        name: `evidence/${extra.relativePath.replace(/\\/g, "/")}`,
+        name: `evidence/${cleaned}`,
         data: extra.data,
       });
     }
@@ -81,8 +98,12 @@ export async function exportRunBundle(
  */
 export async function importRunBundle(
   zipPath: string,
-  extractDir: string
-): Promise<{ manifest: BundleManifest; report: RunReport; filesExtracted: string[] }> {
+  extractDir: string,
+): Promise<{
+  manifest: BundleManifest;
+  report: RunReport;
+  filesExtracted: string[];
+}> {
   const buf = fs.readFileSync(zipPath);
   const entries = SafeZip.unpack(buf);
 
@@ -91,7 +112,9 @@ export async function importRunBundle(
     throw new Error("Invalid bundle: missing manifest.json");
   }
 
-  const manifest: BundleManifest = JSON.parse(manifestEntry.data.toString("utf8"));
+  const manifest: BundleManifest = JSON.parse(
+    manifestEntry.data.toString("utf8"),
+  );
   const reportEntry = entries.find((e) => e.name === "report.json");
   if (!reportEntry) {
     throw new Error("Invalid bundle: missing report.json");
@@ -100,14 +123,57 @@ export async function importRunBundle(
   const report: RunReport = JSON.parse(reportEntry.data.toString("utf8"));
   RunReportSchema.parse(report);
 
+  if (!Array.isArray(manifest.files)) {
+    throw new Error("Invalid bundle manifest: missing files array");
+  }
+
+  const manifestMap = new Map<string, { sha256: string; size: number }>();
+  for (const mf of manifest.files) {
+    manifestMap.set(mf.path.replace(/\\/g, "/"), {
+      sha256: mf.sha256,
+      size: mf.size,
+    });
+  }
+
+  const entryMap = new Map<string, ZipEntry>();
+  for (const entry of entries) {
+    const norm = entry.name.replace(/\\/g, "/");
+    entryMap.set(norm, entry);
+    if (norm === "manifest.json") continue;
+    const expected = manifestMap.get(norm);
+    if (!expected) {
+      throw new Error(`Unmanifested entry in bundle archive: ${norm}`);
+    }
+    if (entry.data.length !== expected.size) {
+      throw new Error(
+        `Bundle entry size mismatch for ${norm}: expected ${expected.size}, got ${entry.data.length}`,
+      );
+    }
+    const actualSha = crypto
+      .createHash("sha256")
+      .update(entry.data)
+      .digest("hex");
+    if (actualSha !== expected.sha256) {
+      throw new Error(
+        `Bundle entry SHA-256 mismatch for ${norm}: expected ${expected.sha256}, got ${actualSha}`,
+      );
+    }
+  }
+
+  for (const manifestPath of manifestMap.keys()) {
+    if (!entryMap.has(manifestPath)) {
+      throw new Error(
+        `Manifested file missing from bundle archive: ${manifestPath}`,
+      );
+    }
+  }
+
   const filesExtracted: string[] = [];
 
   for (const entry of entries) {
-    const fullDest = path.resolve(extractDir, entry.name);
-    // Path traversal check
-    if (!fullDest.startsWith(path.resolve(extractDir))) {
-      throw new Error(`Path traversal detected during extraction: ${entry.name}`);
-    }
+    const fullDest = resolvePathInsideRoot(extractDir, entry.name, {
+      allowRoot: false,
+    });
 
     fs.mkdirSync(path.dirname(fullDest), { recursive: true });
     fs.writeFileSync(fullDest, entry.data);

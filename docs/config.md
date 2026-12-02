@@ -37,6 +37,7 @@ FeatureLens is configured via `featurelens.config.json` in your project root.
 ## Options
 
 ### `app`
+
 - `name` (string, required): Application display name.
 - `framework` (string): `"react"` or `"generic"`.
 - `bundler` (string): `"vite"` or `"none"`.
@@ -45,11 +46,13 @@ FeatureLens is configured via `featurelens.config.json` in your project root.
 - `command` (string, optional): Command executed when `mode: "managed"`.
 
 ### `instrumentation`
+
 - `frontend` (string): `"vite-plugin"` or `"none"`.
 - `backend` (string): `"node-sdk"`, `"custom"`, or `"none"`.
 - `backendUrl` (string, optional): Base URL of Express backend.
 
 ### `privacy`
+
 - `retentionDays` (number): Days before transient test evidence is purged (default: 14).
 - `maxEvidenceMiB` (number): Max disk space allocated for trace screenshots and logs (default: 250).
 - `screenshots` (string): `"none"`, `"redacted_only"`, or `"full"`.

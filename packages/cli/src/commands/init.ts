@@ -17,7 +17,7 @@ export function detectProjectStack(projectDir: string): StackDetection {
       framework: "generic",
       backend: "none",
       defaultUrl: "http://127.0.0.1:5173",
-      confidence: "low"
+      confidence: "low",
     };
   }
 
@@ -53,22 +53,28 @@ export function detectProjectStack(projectDir: string): StackDetection {
       backend,
       defaultUrl,
       defaultStart,
-      confidence: framework === "react-vite" ? "high" : "medium"
+      confidence: framework === "react-vite" ? "high" : "medium",
     };
   } catch {
     return {
       framework: "generic",
       backend: "none",
       defaultUrl: "http://127.0.0.1:5173",
-      confidence: "low"
+      confidence: "low",
     };
   }
 }
 
-export function runInit(projectDir: string, customUrl?: string, force = false): { created: boolean; configPath: string; config: FeatureLensConfig } {
+export function runInit(
+  projectDir: string,
+  customUrl?: string,
+  force = false,
+): { created: boolean; configPath: string; config: FeatureLensConfig } {
   const configPath = path.join(projectDir, "featurelens.config.json");
   if (fs.existsSync(configPath) && !force) {
-    throw new Error(`featurelens.config.json already exists in ${projectDir}. Use --force to overwrite.`);
+    throw new Error(
+      `featurelens.config.json already exists in ${projectDir}. Use --force to overwrite.`,
+    );
   }
 
   const stack = detectProjectStack(projectDir);
@@ -81,25 +87,25 @@ export function runInit(projectDir: string, customUrl?: string, force = false): 
       mode: "attach",
       start: stack.defaultStart,
       healthPath: "/",
-      allowedOrigins: [baseUrl]
+      allowedOrigins: [baseUrl],
     },
     instrumentation: {
       frontend: stack.framework === "react-vite" ? "vite" : "generic",
       backend: stack.backend,
-      captureBodies: false
+      captureBodies: false,
     },
     replay: {
       stepTimeoutMs: 10000,
       runTimeoutMs: 120000,
       concurrency: 1,
-      fixtureReset: null
+      fixtureReset: null,
     },
     privacy: {
       retentionDays: 7,
       maxEvidenceMiB: 250,
       screenshots: "off",
-      maskSelectors: []
-    }
+      maskSelectors: [],
+    },
   };
 
   const parsedConfig = FeatureLensConfigSchema.parse(rawConfig);
@@ -108,6 +114,6 @@ export function runInit(projectDir: string, customUrl?: string, force = false): 
   return {
     created: true,
     configPath,
-    config: parsedConfig
+    config: parsedConfig,
   };
 }

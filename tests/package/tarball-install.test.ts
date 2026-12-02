@@ -7,7 +7,9 @@ import { execSync } from "node:child_process";
 
 describe("Tarball Clean Packaging & Distribution Audit (FL-35)", () => {
   let tempDir: string;
-  const tarballPath = path.resolve("release-evidence/package/featurelens-1.0.0.tgz");
+  const tarballPath = path.resolve(
+    "release-evidence/package/featurelens-1.0.0.tgz",
+  );
 
   beforeEach(() => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "fl-pkg-test-"));
@@ -83,7 +85,11 @@ describe("Tarball Clean Packaging & Distribution Audit (FL-35)", () => {
     const binPath = path.join(pkgDir, "dist", "bin.js");
 
     // Link workspace node_modules so ESM can resolve monorepo packages in isolated test dir
-    fs.symlinkSync(path.resolve("node_modules"), path.join(pkgDir, "node_modules"), "junction");
+    fs.symlinkSync(
+      path.resolve("node_modules"),
+      path.join(pkgDir, "node_modules"),
+      "junction",
+    );
 
     // Run --help
     const helpOutput = execSync(`node "${binPath}" --help`, {
@@ -95,15 +101,16 @@ describe("Tarball Clean Packaging & Distribution Audit (FL-35)", () => {
     expect(helpOutput).toContain("trust");
     expect(helpOutput).toContain("check");
 
-    // Run doctor in empty tempDir (should report missing config with code 2)
-    try {
-      execSync(`node "${binPath}" doctor`, {
-        cwd: tempDir,
-        encoding: "utf8",
-      });
-    } catch (err: any) {
-      expect(err.status).toBe(2);
-      expect(err.stdout).toContain("featurelens.json not found");
-    }
+    // Run doctor in empty tempDir (prerequisites met, configFound: false)
+    const docOutput = execSync(`node "${binPath}" doctor --json`, {
+      cwd: tempDir,
+      encoding: "utf8",
+    });
+    const docJson = JSON.parse(docOutput);
+    expect(docJson.status).toBe("success");
+    expect(docJson.data.configFound).toBe(false);
+    expect(docJson.data.details.join("\n")).toContain(
+      "featurelens.config.json not found",
+    );
   });
 });

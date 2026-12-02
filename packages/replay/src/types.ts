@@ -1,4 +1,10 @@
-import { Workflow, Step, Locator, Assertion, WorkflowVerdict } from "@featurelens/core";
+import {
+  Workflow,
+  Step,
+  Locator,
+  Assertion,
+  WorkflowVerdict,
+} from "@featurelens/core";
 
 export interface StepExecutionResult {
   stepId: string;
@@ -24,6 +30,12 @@ export interface WorkflowExecutionResult {
   completedAt: string;
 }
 
+export interface HermeticReplayConfig {
+  harPath?: string;
+  fixedIsoTime?: string;
+  prngSeed?: number;
+}
+
 export interface ReplayOptions {
   baseUrl: string;
   allowlistOrigins?: string[];
@@ -33,6 +45,7 @@ export interface ReplayOptions {
   headless?: boolean;
   onStepProgress?: (step: Step, index: number, total: number) => void;
   page?: any; // Playwright Page instance if reusing context
+  hermetic?: HermeticReplayConfig;
 }
 
 export interface ApprovalRequest {

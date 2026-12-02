@@ -1,6 +1,8 @@
 export * from "./db.js";
 export * from "./migrations/index.js";
 export * from "./migrations/v1.js";
+export * from "./migrations/v2.js";
+export * from "./migrations/v3.js";
 export * from "./artifact-store.js";
 export * from "./repositories/project-repo.js";
 export * from "./repositories/feature-repo.js";
@@ -8,3 +10,4 @@ export * from "./repositories/workflow-repo.js";
 export * from "./repositories/session-repo.js";
 export * from "./repositories/run-repo.js";
 export * from "./repositories/job-repo.js";
+export * from "./repositories/memory-repo.js";

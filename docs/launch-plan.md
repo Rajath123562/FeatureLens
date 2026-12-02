@@ -3,6 +3,7 @@
 Strategic release and distribution plan for FeatureLens v1.0.
 
 ## Release Readiness Check
+
 - [x] All 38 acceptance criteria (FL-00 to FL-37) implemented and verified.
 - [x] Full test suite green across unit, integration, security, E2E, a11y, and package.
 - [x] Upstream `heydamir/unslop` visual redline audit complete with before/after screenshots.
@@ -10,6 +11,7 @@ Strategic release and distribution plan for FeatureLens v1.0.
 - [x] npm package tarball verified (`release-evidence/package/featurelens-1.0.0.tgz`).
 
 ## Community Announcement Copy (Draft)
+
 ```markdown
 Show HN: FeatureLens – Local-first feature verification and regression detection for React/Vite
 
@@ -18,6 +20,7 @@ Hi HN, we built FeatureLens to solve regression fatigue in web development.
 FeatureLens records working features in Chromium, maps DOM elements to your exact JSX source line and Express routes, analyzes Git changes to predict affected workflows, and replays deterministic assertions without arbitrary sleeps.
 
 Key properties:
+
 - 100% local-first: zero cloud telemetry, no account required, runs offline.
 - Click-to-Code: dev Vite plugin resolves DOM interactions to source coordinates.
 - Distributed Tracing: correlates browser actions to Express backend spans.

@@ -23,13 +23,17 @@
     "test:package": "vitest run tests/package",
     "test:real-user": "vitest run tests/real-user",
     "benchmark": "tsx benchmarks/run-benchmarks.ts",
-    "build": "tsc -b",
+    "build": "tsc -b && npm --workspace=@featurelens/workbench run build",
     "verify": "npm run typecheck && npm run test:unit && npm run test:integration && npm run test:security",
     "verify:release": "tsx scripts/verify-release.ts",
     "fl": "tsx packages/cli/src/bin.ts"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "^22.10.0",
+    "@vitest/coverage-v8": "5.1.1",
+    "axe-core": "4.11.1",
     "playwright": "^1.49.0",
     "prettier": "^3.3.3",
     "tsx": "^4.19.2",

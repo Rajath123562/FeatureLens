@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "app": {
+    "baseUrl": "http://127.0.0.1:5173",
+    "mode": "attach",
+    "start": {
+      "file": "npm",
+      "args": ["run", "dev"],
+      "cwd": "."
+    },
+    "healthPath": "/",
+    "allowedOrigins": ["http://127.0.0.1:5173", "http://127.0.0.1:3001"]
+  },
+  "instrumentation": {
+    "frontend": "vite",
+    "backend": "express",
+    "captureBodies": false
+  },
+  "replay": {
+    "stepTimeoutMs": 10000,
+    "runTimeoutMs": 120000,
+    "concurrency": 1,
+    "fixtureReset": null
+  },
+  "privacy": {
+    "retentionDays": 14,
+    "maxEvidenceMiB": 250,
+    "screenshots": "off",
+    "maskSelectors": []
+  }
+}

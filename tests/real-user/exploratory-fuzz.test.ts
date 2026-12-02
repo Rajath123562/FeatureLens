@@ -2,7 +2,12 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { DatabaseManager, MigrationManager, FeatureRepository, ProjectRepository } from "@featurelens/storage";
+import {
+  DatabaseManager,
+  MigrationManager,
+  FeatureRepository,
+  ProjectRepository,
+} from "@featurelens/storage";
 
 describe("Exploratory & Randomized Fuzz Testing", () => {
   let tempDir: string;
@@ -40,7 +45,11 @@ describe("Exploratory & Randomized Fuzz Testing", () => {
     const proj = projRepo.createOrGet(tempDir, "fuzz-unicode-hash");
 
     const featRepo = new FeatureRepository(db);
-    const feat = featRepo.create(proj.id, unicodeName, "Unicode description 💻🎉");
+    const feat = featRepo.create(
+      proj.id,
+      unicodeName,
+      "Unicode description 💻🎉",
+    );
 
     expect(feat.id).toBeDefined();
     const fetched = featRepo.getById(feat.id);
@@ -49,7 +58,8 @@ describe("Exploratory & Randomized Fuzz Testing", () => {
 
   it("Fuzz 3: Malicious injection payloads are safely stored as data without execution", () => {
     const sqlPayload = "' OR '1'='1'; DROP TABLE features; --";
-    const xssPayload = "<script>alert('XSS')</script><img src=x onerror=alert(1)>";
+    const xssPayload =
+      "<script>alert('XSS')</script><img src=x onerror=alert(1)>";
 
     const projRepo = new ProjectRepository(db);
     const proj = projRepo.createOrGet(tempDir, "fuzz-inj-hash");
@@ -59,7 +69,9 @@ describe("Exploratory & Randomized Fuzz Testing", () => {
 
     expect(feat.id).toBeDefined();
     // Verify SQL injection did not drop features table
-    const tableCheck = db.prepare("SELECT count(*) as cnt FROM features").get() as { cnt: number };
+    const tableCheck = db
+      .prepare("SELECT count(*) as cnt FROM features")
+      .get() as { cnt: number };
     expect(tableCheck.cnt).toBeGreaterThan(0);
   });
 
@@ -70,14 +82,20 @@ describe("Exploratory & Randomized Fuzz Testing", () => {
     const featRepo = new FeatureRepository(db);
     const promises = Array.from({ length: 25 }, (_, i) => {
       return Promise.resolve().then(() => {
-        return featRepo.create(proj.id, `concurrent-feat-${i}`, `Concurrent iteration ${i}`);
+        return featRepo.create(
+          proj.id,
+          `concurrent-feat-${i}`,
+          `Concurrent iteration ${i}`,
+        );
       });
     });
 
     const results = await Promise.all(promises);
     expect(results.length).toBe(25);
 
-    const countCheck = db.prepare("SELECT count(*) as cnt FROM features WHERE project_id = ?").get(proj.id) as { cnt: number };
+    const countCheck = db
+      .prepare("SELECT count(*) as cnt FROM features WHERE project_id = ?")
+      .get(proj.id) as { cnt: number };
     expect(countCheck.cnt).toBe(25);
   });
 
@@ -96,7 +114,11 @@ describe("Exploratory & Randomized Fuzz Testing", () => {
       expect(err.message).toBe("Deliberate transaction failure");
     }
 
-    const check = db.prepare("SELECT count(*) as cnt FROM features WHERE name = 'trans-feat-1'").get() as { cnt: number } | undefined;
+    const check = db
+      .prepare(
+        "SELECT count(*) as cnt FROM features WHERE name = 'trans-feat-1'",
+      )
+      .get() as { cnt: number } | undefined;
     expect(check?.cnt || 0).toBe(0); // Cleanly rolled back!
   });
 });

@@ -19,6 +19,7 @@ npx featurelens open
 ```
 
 ## Features
+
 - **Deterministic Record & Replay**: Capture Playwright user interactions, extract robust candidate locators, and assert runtime expectations.
 - **Click-to-Code Mapping**: Dev-only Vite JSX transform maps DOM elements to exact source file, line, and column.
 - **Trace Context Propagation**: W3C trace context connects frontend actions to Express routes and SQLite/PostgreSQL operations.
@@ -27,4 +28,5 @@ npx featurelens open
 - **MCP Server**: Stdio JSON-RPC 2.0 server providing coding agents with verified feature graphs and regression repair instructions.
 
 ## License
+
 Apache-2.0

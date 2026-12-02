@@ -6,6 +6,7 @@ node_modules/
 dist/
 build/
 coverage/
+*.tsbuildinfo
 
 # Local FeatureLens runtime state
 .featurelens/
@@ -36,3 +37,6 @@ release-evidence/raw/
 # System files
 .DS_Store
 Thumbs.db
+
+FeatureLens_Upgrade_V5/
+FeatureLens_Graphite_UI_Upgrade/

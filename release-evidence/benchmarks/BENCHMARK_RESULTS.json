@@ -1,17 +1,17 @@
 {
-  "evaluatedAt": "2026-11-24T13:15:20.598Z",
+  "evaluatedAt": "2026-11-25T10:10:47.267Z",
   "environment": {
     "os": "Windows_NT x64 10.0.26300",
     "nodeVersion": "v24.18.0",
     "cpus": 12,
     "totalMemoryMiB": 11996,
-    "freeMemoryMiB": 913
+    "freeMemoryMiB": 749
   },
   "targets": {
-    "appsCount": 20,
-    "mutationsCount": 100,
-    "cleanControlsCount": 100,
-    "totalWorkflows": 100
+    "appsCount": 50,
+    "mutationsCount": 500,
+    "cleanControlsCount": 500,
+    "totalWorkflows": 250
   },
   "metrics": {
     "impactRecallPct": 100,
@@ -20,14 +20,14 @@
     "selectionReductionPct": 60
   },
   "latency": {
-    "impactCalcP50Ms": 0.02369999999996253,
-    "impactCalcP95Ms": 0.15839999999980137,
-    "reportGenP50Ms": 0.040000000000190994,
-    "reportGenP95Ms": 5.242899999999963
+    "impactCalcP50Ms": 0.03449999999975262,
+    "impactCalcP95Ms": 0.2496000000010099,
+    "reportGenP50Ms": 0.14480000000003201,
+    "reportGenP95Ms": 12.721199999999953
   },
   "memory": {
-    "rssMiB": 158,
-    "heapUsedMiB": 45
+    "rssMiB": 226,
+    "heapUsedMiB": 66
   },
   "verdict": {
     "impactRecallPass": true,

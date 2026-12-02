@@ -1,1050 +1,931 @@
-import React, { useState, useEffect } from "react";
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  useRef,
+} from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import * as Tooltip from "@radix-ui/react-tooltip";
+import { Command } from "cmdk";
 import {
   Activity,
   Layers,
-  GitCommit,
   PlayCircle,
   Settings as SettingsIcon,
   Sun,
   Moon,
   ShieldCheck,
-  ShieldAlert,
   FileCode,
   CheckCircle2,
   XCircle,
   AlertTriangle,
-  HelpCircle,
-  Copy,
-  ExternalLink,
   ChevronRight,
   Search,
-  Plus,
-  RefreshCw,
-  Download,
-  Trash2,
-  List
+  Compass,
+  Eye,
+  Crosshair,
+  Radar,
+  GitCompare,
+  History,
+  FileCheck,
+  UserCheck,
+  Award,
+  Cpu,
+  Shield,
+  Clock,
+  Archive,
+  Sliders,
+  Code2,
+  Rocket,
 } from "lucide-react";
+import {
+  LazyMotion,
+  domAnimation,
+  MotionConfig,
+  AnimatePresence,
+  m,
+} from "motion/react";
+import { apiFetch, extractSessionToken, subscribeEventsStream } from "./api";
+import {
+  PageId,
+  SURFACE_ROUTES,
+  resolveRouteToPage,
+  getRouteForPage,
+} from "./routes";
+import { FeatureItem, InspectorDetails, ProjectInfo, RunItem } from "./types";
+import { SurfaceErrorBoundary, ErrorBanner } from "./components/Primitives";
+import {
+  SurfaceP01Overview,
+  SurfaceP02Features,
+  SurfaceP03Graph,
+  SurfaceP04Inspector,
+  SurfaceP05ClickToCode,
+} from "./surfaces/ExploreSurfaces";
+import {
+  SurfaceP06Radar,
+  SurfaceP07Diff,
+  SurfaceP08Regressions,
+  SurfaceP09Contracts,
+  SurfaceP19Watch,
+} from "./surfaces/ProtectSurfaces";
+import {
+  SurfaceP10Simulator,
+  SurfaceP11Tests,
+  SurfaceP12Verification,
+  SurfaceP13TimeMachine,
+  SurfaceP14RepairArena,
+  SurfaceP20Timeline,
+  SurfaceP25Draft,
+} from "./surfaces/TestFixSurfaces";
+import {
+  SurfaceP15AgentContext,
+  SurfaceP16Passport,
+  SurfaceP17Release,
+  SurfaceP18Settings,
+  SurfaceP21Evidence,
+  SurfaceP23GateDetail,
+  SurfaceP24Onboarding,
+} from "./surfaces/IntelligenceSurfaces";
 
-interface ProjectInfo {
-  id: string;
-  projectDir: string;
-  config: {
-    app: { baseUrl: string; mode: string };
-    instrumentation: { frontend: string; backend: string };
-    privacy?: { retentionDays: number; maxEvidenceMiB: number; screenshots: string };
-  };
-  trust?: {
-    approved: boolean;
-    fingerprint?: string;
-    approvedAt?: string;
-  };
-}
-
-interface FeatureItem {
-  id: string;
-  name: string;
-  description: string;
-  created_at: string;
-  version?: number;
-  assertionCount?: number;
-}
-
-interface InspectorDetails {
-  title: string;
-  kind: string;
-  sourceFile?: string;
-  sourceLine?: number;
-  sourceCol?: number;
-  confidence?: string;
-  provenance: "OBSERVED" | "ANNOTATED" | "INFERRED" | "UNKNOWN";
-  traceId?: string;
-  requestPath?: string;
-  rawPayload?: unknown;
-}
-
-interface RunItem {
-  id: string;
-  status: "PASSED_ALL" | "PASSED_SELECTED" | "FAILED" | "INCOMPLETE" | "NO_MATCHING_CHANGES";
-  scope: string;
-  durationMs: number;
-  createdAt: string;
-  results: {
-    workflowId: string;
-    verdict: string;
-    risk: string;
-    expected?: string;
-    actual?: string;
-  }[];
-}
+const ICON_BY_PAGE: Record<PageId, any> = {
+  P01: Compass,
+  P02: Layers,
+  P03: Activity,
+  P04: Crosshair,
+  P05: Code2,
+  P06: Radar,
+  P07: GitCompare,
+  P08: AlertTriangle,
+  P09: FileCheck,
+  P10: UserCheck,
+  P11: PlayCircle,
+  P12: CheckCircle2,
+  P13: History,
+  P14: Award,
+  P15: Cpu,
+  P16: ShieldCheck,
+  P17: Shield,
+  P18: SettingsIcon,
+  P19: Eye,
+  P20: Clock,
+  P21: Archive,
+  P22: Search,
+  P23: Shield,
+  P24: Rocket,
+  P25: FileCode,
+};
 
 export function App() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [activeNav, setActiveNav] = useState<"workspace" | "features" | "changes" | "runs" | "settings">("workspace");
-  const [project, setProject] = useState<ProjectInfo | null>(null);
-  const [features, setFeatures] = useState<FeatureItem[]>([
-    {
-      id: "feat-checkout",
-      name: "Checkout Workflow",
-      description: "Protected checkout flow asserting order confirmation total and response status",
-      created_at: new Date().toISOString(),
-      version: 1,
-      assertionCount: 2
-    },
-    {
-      id: "feat-auth",
-      name: "User Authentication",
-      description: "Login with variable password masking and session token verification",
-      created_at: new Date().toISOString(),
-      version: 1,
-      assertionCount: 3
-    }
-  ]);
-  const [selectedFeature, setSelectedFeature] = useState<FeatureItem | null>(null);
-  const [activeTab, setActiveTab] = useState<"workflow" | "map" | "history">("workflow");
-  const [mapMode, setMapMode] = useState<"thread" | "list">("thread");
-  const [inspector, setInspector] = useState<InspectorDetails | null>(null);
-  const [connected, setConnected] = useState<boolean>(true);
+  const initialRoute = resolveRouteToPage(
+    typeof window !== "undefined" ? window.location.pathname : "/",
+  );
+  const [activePage, setActivePage] = useState<PageId>(initialRoute.page);
+  const [selectedGateId, setSelectedGateId] = useState<string>(
+    initialRoute.gateId || "U-52",
+  );
 
-  // Extract session token from URL fragment if present
-  useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.includes("token=")) {
-      const match = hash.match(/token=([a-f0-9]+)/);
-      if (match && match[1]) {
-        sessionStorage.setItem("fl_token", match[1]);
-        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  const [mobileRailOpen, setMobileRailOpen] = useState(false);
+  const [isProfessional, setIsProfessional] = useState(true);
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    if (typeof window !== "undefined") {
+      const saved = window.localStorage.getItem("fl_theme");
+      if (saved === "dark" || saved === "light") return saved;
+      if (window.matchMedia?.("(prefers-color-scheme: dark)")?.matches) {
+        return "dark";
       }
     }
-  }, []);
+    return "light";
+  });
 
-  // Fetch initial project data
-  useEffect(() => {
-    const token = sessionStorage.getItem("fl_token") || "";
-    fetch("/api/v1/project", {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (json?.data) setProject(json.data);
-      })
-      .catch(() => setConnected(false));
+  const [inspectorOpen, setInspectorOpen] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth > 1120 : true,
+  );
+  const [inspectorWidth, setInspectorWidth] = useState(340);
+  const [inspector, setInspector] = useState<InspectorDetails | null>(null);
+  const draggingSepRef = useRef(false);
 
-    fetch("/api/v1/features", {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (json?.data && json.data.length > 0) {
-          setFeatures(json.data);
-          if (!selectedFeature) setSelectedFeature(json.data[0]);
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState("");
+  const lastFocusRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!selectedFeature && features.length > 0) {
-      setSelectedFeature(features[0] || null);
+  const [project, setProject] = useState<ProjectInfo | null>(null);
+  const [connected, setConnected] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [features, setFeatures] = useState<FeatureItem[]>([]);
+  const [runs, setRuns] = useState<RunItem[]>([]);
+  const [notice, setNotice] = useState<{
+    kind: "info" | "success" | "error";
+    message: string;
+  } | null>(null);
+  const fetchGenRef = useRef(0);
+  const layoutLoadedForRef = useRef<string | null>(null);
+
+  const notify = useCallback(
+    (kind: "info" | "success" | "error", message: string) => {
+      setNotice({ kind, message });
+    },
+    [],
+  );
+
+  const navigate = useCallback((page: PageId, gateId?: string) => {
+    setActivePage(page);
+    if (gateId) setSelectedGateId(gateId);
+    setMobileRailOpen(false);
+    const nextUrl = getRouteForPage(page, gateId);
+    if (typeof window !== "undefined" && window.location.pathname !== nextUrl) {
+      window.history.pushState({ page, gateId }, "", nextUrl);
     }
-  }, [features]);
+  }, []);
 
-  const toggleTheme = () => {
-    const next = theme === "light" ? "dark" : "light";
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
+  useEffect(() => {
+    const onPopState = () => {
+      const resolved = resolveRouteToPage(window.location.pathname);
+      setActivePage(resolved.page);
+      if (resolved.gateId) setSelectedGateId(resolved.gateId);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("fl_theme", theme);
+    }
+  }, [theme]);
+
+  const loadWorkspaceData = useCallback(async (signal?: AbortSignal) => {
+    const gen = ++fetchGenRef.current;
+    extractSessionToken();
+    const projRes = await apiFetch<ProjectInfo>("/api/v1/project", { signal });
+    if (gen !== fetchGenRef.current || projRes.error?.code === "ABORTED") {
+      return;
+    }
+    if (!projRes.ok || !projRes.data) {
+      setConnected(false);
+      setLoadError(projRes.error?.message || "LocalServer unavailable");
+      setProject(null);
+      setFeatures([]);
+      setRuns([]);
+      return;
+    }
+    setConnected(true);
+    setLoadError(null);
+    setProject(projRes.data);
+
+    const [featRes, runsRes] = await Promise.all([
+      apiFetch<FeatureItem[]>("/api/v1/features", { signal }),
+      apiFetch<RunItem[]>("/api/v1/runs", { signal }),
+    ]);
+    if (gen !== fetchGenRef.current) return;
+    if (featRes.ok && Array.isArray(featRes.data)) setFeatures(featRes.data);
+    if (runsRes.ok && Array.isArray(runsRes.data)) setRuns(runsRes.data);
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadWorkspaceData(controller.signal);
+    return () => controller.abort();
+  }, [loadWorkspaceData]);
+
+  useEffect(() => {
+    if (!project?.id || typeof window === "undefined") return;
+    const key = `fl_layout:${project.id}`;
+    if (layoutLoadedForRef.current !== project.id) {
+      layoutLoadedForRef.current = project.id;
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.railCollapsed === "boolean")
+            setRailCollapsed(parsed.railCollapsed);
+          if (typeof parsed.isProfessional === "boolean")
+            setIsProfessional(parsed.isProfessional);
+          if (typeof parsed.inspectorWidth === "number") {
+            setInspectorWidth(
+              Math.max(260, Math.min(480, parsed.inspectorWidth)),
+            );
+          }
+        }
+      } catch {
+        // ignore corrupted layout store
+      }
+    } else {
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({ railCollapsed, isProfessional, inspectorWidth }),
+      );
+    }
+  }, [project?.id, railCollapsed, isProfessional, inspectorWidth]);
+
+  useEffect(() => {
+    if (!connected) return;
+    const unsubscribe = subscribeEventsStream((evName) => {
+      if (
+        evName === "run_completed" ||
+        evName === "job_updated" ||
+        evName === "watch_stabilized" ||
+        evName === "collector_spans"
+      ) {
+        loadWorkspaceData();
+      }
+    });
+    return unsubscribe;
+  }, [connected, loadWorkspaceData]);
+
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      if (!draggingSepRef.current) return;
+      const next = Math.max(260, Math.min(480, window.innerWidth - e.clientX));
+      setInspectorWidth(next);
+    };
+    const onPointerUp = () => {
+      draggingSepRef.current = false;
+    };
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => {
+      setInspectorOpen(window.innerWidth > 1120);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        lastFocusRef.current = document.activeElement as HTMLElement | null;
+        setPaletteQuery("");
+        setIsPaletteOpen((prev) => !prev);
+      } else if (e.key === "Escape" && mobileRailOpen) {
+        setMobileRailOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileRailOpen]);
+
+  const navGroups = useMemo(() => {
+    const order = [
+      "Explore",
+      "Protect",
+      "Test",
+      "Fix",
+      "Intelligence",
+      "Setup",
+    ] as const;
+    return order.map((group) => ({
+      label: group,
+      items: SURFACE_ROUTES.filter((r) => r.group === group && r.showInRail),
+    }));
+  }, []);
+
+  const handleToggleSidebar = () => {
+    if (typeof window !== "undefined" && window.innerWidth <= 768) {
+      setMobileRailOpen((prev) => !prev);
+    } else {
+      setRailCollapsed((prev) => !prev);
+    }
+  };
+
+  const handleSeparatorKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      setInspectorWidth((w) => Math.min(480, w + 16));
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      setInspectorWidth((w) => Math.max(260, w - 16));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setInspectorWidth(420);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setInspectorWidth(320);
+    }
+  };
+
+  const handleInspect = useCallback((details: InspectorDetails) => {
+    setInspector(details);
+    setInspectorOpen(true);
+  }, []);
+
+  const handlePaletteSelect = (pageId: PageId) => {
+    navigate(pageId);
+    setIsPaletteOpen(false);
+    lastFocusRef.current?.focus();
+  };
+
+  const sharedProps = {
+    project,
+    connected,
+    isProfessional,
+    onNavigate: navigate,
+    onInspect: handleInspect,
+    onNotify: notify,
+    onRefreshProject: loadWorkspaceData,
   };
 
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateRows: "48px 1fr 28px",
-        height: "100vh",
-        backgroundColor: "var(--canvas)",
-        color: "var(--text)"
-      }}
-    >
-      {/* 1. Top Bar */}
-      <header
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 16px",
-          backgroundColor: "var(--surface)",
-          borderBottom: "1px solid var(--line)"
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 600, fontSize: "14px" }}>
-            <Activity size={18} color="var(--accent)" />
-            <span>FeatureLens</span>
-            <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>/ {project?.projectDir ? pathBasename(project.projectDir) : "workspace"}</span>
-          </div>
+    <LazyMotion features={domAnimation}>
+      <MotionConfig reducedMotion="user">
+        <Tooltip.Provider delayDuration={300}>
+          <div className="fl-shell">
+            <header className="fl-topbar">
+              <div className="fl-row">
+                <button
+                  onClick={handleToggleSidebar}
+                  aria-label="Toggle Sidebar"
+                  title="Toggle Sidebar"
+                  className="fl-icon-btn"
+                >
+                  <Compass size={18} />
+                </button>
 
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              fontSize: "12px",
-              padding: "2px 8px",
-              borderRadius: "4px",
-              backgroundColor: "var(--inset)",
-              color: "var(--text-muted)"
-            }}
-          >
-            <ShieldCheck size={14} color="var(--status-pass)" />
-            <span>Local Trust Active</span>
-          </div>
-        </div>
+                <span className="fl-wordmark">FeatureLens</span>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-          <div
-            style={{
-              fontSize: "12px",
-              color: connected ? "var(--status-pass)" : "var(--status-fail)",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px"
-            }}
-          >
-            <span style={{ width: "8px", height: "8px", borderRadius: "50%", backgroundColor: connected ? "var(--status-pass)" : "var(--status-fail)" }} />
-            <span>{connected ? "Loopback Connected" : "Disconnected"}</span>
-          </div>
-
-          <button
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            style={{
-              background: "transparent",
-              border: "1px solid var(--line)",
-              borderRadius: "4px",
-              padding: "6px",
-              cursor: "pointer",
-              color: "var(--text)"
-            }}
-          >
-            {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
-          </button>
-        </div>
-      </header>
-
-      {/* 2. Main Workbench Body */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "224px 1fr 320px",
-          overflow: "hidden"
-        }}
-      >
-        {/* Left Rail */}
-        <nav
-          style={{
-            backgroundColor: "var(--surface)",
-            borderRight: "1px solid var(--line)",
-            padding: "16px 8px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "4px"
-          }}
-        >
-          <RailItem
-            icon={<Layers size={16} />}
-            label="Workspace"
-            active={activeNav === "workspace"}
-            onClick={() => setActiveNav("workspace")}
-          />
-          <RailItem
-            icon={<PlayCircle size={16} />}
-            label="Features"
-            active={activeNav === "features"}
-            count={features.length}
-            onClick={() => setActiveNav("features")}
-          />
-          <RailItem
-            icon={<GitCommit size={16} />}
-            label="Changes"
-            active={activeNav === "changes"}
-            onClick={() => setActiveNav("changes")}
-          />
-          <RailItem
-            icon={<CheckCircle2 size={16} />}
-            label="Runs"
-            active={activeNav === "runs"}
-            onClick={() => setActiveNav("runs")}
-          />
-          <RailItem
-            icon={<SettingsIcon size={16} />}
-            label="Settings"
-            active={activeNav === "settings"}
-            onClick={() => setActiveNav("settings")}
-          />
-        </nav>
-
-        {/* Center Main View */}
-        <main
-          style={{
-            padding: "24px 32px",
-            overflowY: "auto",
-            backgroundColor: "var(--canvas)"
-          }}
-        >
-          {activeNav === "workspace" && (
-            <WorkspaceView
-              project={project}
-              features={features}
-              onSelectFeature={(f) => {
-                setSelectedFeature(f);
-                setActiveNav("features");
-              }}
-            />
-          )}
-
-          {activeNav === "features" && (
-            <FeatureDetailView
-              feature={selectedFeature}
-              activeTab={activeTab}
-              mapMode={mapMode}
-              onTabChange={setActiveTab}
-              onMapModeChange={setMapMode}
-              onInspectNode={setInspector}
-            />
-          )}
-
-          {activeNav === "changes" && <ChangesView />}
-
-          {activeNav === "runs" && <RunsView />}
-
-          {activeNav === "settings" && <SettingsView project={project} />}
-        </main>
-
-        {/* Right Inspector */}
-        <aside
-          style={{
-            backgroundColor: "var(--surface)",
-            borderLeft: "1px solid var(--line)",
-            padding: "16px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "16px",
-            overflowY: "auto"
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h3 style={{ fontSize: "13px", fontWeight: 600, margin: 0 }}>Inspector</h3>
-            {inspector && (
-              <span
-                style={{
-                  fontSize: "11px",
-                  padding: "2px 6px",
-                  borderRadius: "4px",
-                  backgroundColor: "var(--inset)",
-                  color: "var(--text-muted)"
-                }}
-              >
-                {inspector.provenance}
-              </span>
-            )}
-          </div>
-
-          {inspector ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "13px" }}>
-              <div>
-                <div style={{ color: "var(--text-muted)", fontSize: "11px", marginBottom: "2px" }}>Element / Target</div>
-                <div style={{ fontWeight: 500 }}>{inspector.title}</div>
+                <span className="fl-project-crumb fl-crumb-sep">/</span>
+                <span className="fl-project-crumb">
+                  {project?.projectDir || "Local Workspace"}
+                </span>
               </div>
 
-              {inspector.sourceFile && (
-                <div>
-                  <div style={{ color: "var(--text-muted)", fontSize: "11px", marginBottom: "2px" }}>Source Code Ref</div>
-                  <div style={{ fontFamily: "monospace", fontSize: "12px", color: "var(--accent)" }}>
-                    {inspector.sourceFile}:{inspector.sourceLine ?? 1}:{inspector.sourceCol ?? 1}
-                  </div>
-                </div>
-              )}
-
-              {inspector.requestPath && (
-                <div>
-                  <div style={{ color: "var(--text-muted)", fontSize: "11px", marginBottom: "2px" }}>Network Route</div>
-                  <div style={{ fontFamily: "monospace", fontSize: "12px" }}>{inspector.requestPath}</div>
-                </div>
-              )}
-
-              {inspector.traceId && (
-                <div>
-                  <div style={{ color: "var(--text-muted)", fontSize: "11px", marginBottom: "2px" }}>W3C Trace ID</div>
-                  <div style={{ fontFamily: "monospace", fontSize: "11px", color: "var(--text-muted)" }}>{inspector.traceId}</div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div style={{ color: "var(--text-muted)", fontSize: "13px", textAlign: "center", marginTop: "40px" }}>
-              Select a node in the execution thread to inspect its verified source code, network trace, and runtime evidence.
-            </div>
-          )}
-        </aside>
-      </div>
-
-      {/* 3. Bottom Status Strip */}
-      <footer
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 16px",
-          backgroundColor: "var(--inset)",
-          borderTop: "1px solid var(--line)",
-          fontSize: "11px",
-          color: "var(--text-muted)"
-        }}
-      >
-        <div>FeatureLens v1.0.0 · Local-First Verification Instrument</div>
-        <div>Chromium 1255 · Node v24 · SQLite Storage</div>
-      </footer>
-    </div>
-  );
-}
-
-function RailItem(props: {
-  icon: React.ReactNode;
-  label: string;
-  active: boolean;
-  count?: number;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={props.onClick}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        width: "100%",
-        padding: "8px 12px",
-        borderRadius: "4px",
-        border: "none",
-        backgroundColor: props.active ? "var(--accent-tint)" : "transparent",
-        color: props.active ? "var(--accent)" : "var(--text)",
-        fontWeight: props.active ? 600 : 400,
-        fontSize: "13px",
-        cursor: "pointer",
-        textAlign: "left"
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-        {props.icon}
-        <span>{props.label}</span>
-      </div>
-      {props.count !== undefined && (
-        <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>{props.count}</span>
-      )}
-    </button>
-  );
-}
-
-function WorkspaceView(props: {
-  project: ProjectInfo | null;
-  features: FeatureItem[];
-  onSelectFeature: (f: FeatureItem) => void;
-}) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "24px", maxWidth: "800px" }}>
-      <div>
-        <h1 style={{ fontSize: "20px", fontWeight: 600, marginBottom: "8px" }}>Workspace Overview</h1>
-        <p style={{ color: "var(--text-muted)", fontSize: "13px" }}>
-          Protected features and execution paths verified against your local code baseline.
-        </p>
-      </div>
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
-          gap: "16px"
-        }}
-      >
-        <MetricCard label="Protected Features" value={props.features.length.toString()} />
-        <MetricCard label="Frontend Framework" value={props.project?.config.instrumentation.frontend || "Vite (React)"} />
-        <MetricCard label="Backend Instrumentation" value={props.project?.config.instrumentation.backend || "Express (OTel)"} />
-      </div>
-
-      <div>
-        <h2 style={{ fontSize: "14px", fontWeight: 600, marginBottom: "12px" }}>Recorded Features</h2>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          {props.features.map((f) => (
-            <div
-              key={f.id}
-              onClick={() => props.onSelectFeature(f)}
-              style={{
-                padding: "12px 16px",
-                borderRadius: "6px",
-                border: "1px solid var(--line)",
-                backgroundColor: "var(--surface)",
-                cursor: "pointer",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center"
-              }}
-            >
-              <div>
-                <div style={{ fontWeight: 500 }}>{f.name}</div>
-                <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>{f.description}</div>
-              </div>
-              <ChevronRight size={16} color="var(--text-muted)" />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function FeatureDetailView(props: {
-  feature: FeatureItem | null;
-  activeTab: "workflow" | "map" | "history";
-  mapMode: "thread" | "list";
-  onTabChange: (tab: "workflow" | "map" | "history") => void;
-  onMapModeChange: (mode: "thread" | "list") => void;
-  onInspectNode: (details: InspectorDetails) => void;
-}) {
-  if (!props.feature) {
-    return <div>Select a feature to view its execution thread and verification details.</div>;
-  }
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-            <h1 style={{ fontSize: "20px", fontWeight: 600, margin: 0 }}>{props.feature.name}</h1>
-            <span
-              style={{
-                fontSize: "11px",
-                padding: "2px 8px",
-                borderRadius: "4px",
-                backgroundColor: "var(--status-pass-bg)",
-                color: "var(--status-pass)",
-                fontWeight: 600
-              }}
-            >
-              v{props.feature.version || 1} Approved
-            </span>
-          </div>
-          <p style={{ color: "var(--text-muted)", fontSize: "13px", margin: "4px 0 0 0" }}>{props.feature.description}</p>
-        </div>
-
-        <button
-          style={{
-            padding: "8px 16px",
-            backgroundColor: "var(--accent)",
-            color: "#FFFFFF",
-            border: "none",
-            borderRadius: "4px",
-            fontSize: "13px",
-            fontWeight: 500,
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px"
-          }}
-        >
-          <PlayCircle size={16} />
-          <span>Check Feature</span>
-        </button>
-      </div>
-
-      {/* Tabs */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--line)" }}>
-        <div style={{ display: "flex", gap: "16px" }}>
-          {(["workflow", "map", "history"] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => props.onTabChange(tab)}
-              style={{
-                padding: "8px 4px",
-                background: "transparent",
-                border: "none",
-                borderBottom: props.activeTab === tab ? "2px solid var(--accent)" : "2px solid transparent",
-                color: props.activeTab === tab ? "var(--accent)" : "var(--text-muted)",
-                fontWeight: props.activeTab === tab ? 600 : 400,
-                cursor: "pointer",
-                textTransform: "capitalize",
-                fontSize: "13px"
-              }}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        {props.activeTab === "map" && (
-          <div style={{ display: "flex", gap: "4px" }}>
-            <button
-              onClick={() => props.onMapModeChange("thread")}
-              style={{
-                padding: "4px 8px",
-                fontSize: "11px",
-                border: "1px solid var(--line)",
-                borderRadius: "4px",
-                backgroundColor: props.mapMode === "thread" ? "var(--accent-tint)" : "var(--surface)",
-                color: props.mapMode === "thread" ? "var(--accent)" : "var(--text-muted)",
-                cursor: "pointer"
-              }}
-            >
-              Thread View
-            </button>
-            <button
-              onClick={() => props.onMapModeChange("list")}
-              style={{
-                padding: "4px 8px",
-                fontSize: "11px",
-                border: "1px solid var(--line)",
-                borderRadius: "4px",
-                backgroundColor: props.mapMode === "list" ? "var(--accent-tint)" : "var(--surface)",
-                color: props.mapMode === "list" ? "var(--accent)" : "var(--text-muted)",
-                cursor: "pointer"
-              }}
-            >
-              List View
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Execution Thread Map */}
-      {props.activeTab === "map" && (
-        <div
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: "6px",
-            backgroundColor: "var(--surface)",
-            padding: "24px",
-            minHeight: "360px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "16px"
-          }}
-        >
-          <div style={{ fontSize: "12px", color: "var(--text-muted)", fontWeight: 500 }}>
-            Observed Execution Thread (Runtime Evidence)
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            <ThreadNode
-              icon={<Layers size={14} />}
-              label="DOM: button[data-testid='checkout-btn']"
-              tag="OBSERVED"
-              onClick={() =>
-                props.onInspectNode({
-                  title: "DOM Interaction",
-                  kind: "DOM_ELEMENT",
-                  sourceFile: "src/components/CheckoutButton.tsx",
-                  sourceLine: 42,
-                  sourceCol: 9,
-                  provenance: "OBSERVED"
-                })
-              }
-            />
-            <ThreadEdge label="rendered by host JSX" />
-            <ThreadNode
-              icon={<FileCode size={14} />}
-              label="React Host: src/components/CheckoutButton.tsx:42"
-              tag="OBSERVED"
-              onClick={() =>
-                props.onInspectNode({
-                  title: "React Component",
-                  kind: "SOURCE_FILE",
-                  sourceFile: "src/components/CheckoutButton.tsx",
-                  sourceLine: 42,
-                  provenance: "OBSERVED"
-                })
-              }
-            />
-            <ThreadEdge label="network request" />
-            <ThreadNode
-              icon={<Activity size={14} />}
-              label="API Route: POST /api/orders (200 OK)"
-              tag="OBSERVED"
-              onClick={() =>
-                props.onInspectNode({
-                  title: "Backend Route",
-                  kind: "ROUTE",
-                  requestPath: "POST /api/orders",
-                  traceId: "4bf92f3577b34da6a3ce929d0e0e4736",
-                  provenance: "OBSERVED"
-                })
-              }
-            />
-            <ThreadEdge label="db execution" />
-            <ThreadNode
-              icon={<Layers size={14} />}
-              label="Database: SQLite INSERT INTO orders"
-              tag="OBSERVED"
-              onClick={() =>
-                props.onInspectNode({
-                  title: "Database Operation",
-                  kind: "DB",
-                  requestPath: "INSERT orders",
-                  provenance: "OBSERVED"
-                })
-              }
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Workflow Step List */}
-      {props.activeTab === "workflow" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          <WorkflowStepRow ordinal={0} action="goto /checkout" verdict="PASS" duration={120} />
-          <WorkflowStepRow ordinal={1} action="click button[data-testid='checkout-btn']" verdict="PASS" duration={85} />
-          <WorkflowStepRow ordinal={2} action="assert visible text 'Order Confirmed'" verdict="PASS" duration={14} />
-          <WorkflowStepRow ordinal={3} action="assert response_status POST /api/orders == 200" verdict="PASS" duration={4} />
-        </div>
-      )}
-
-      {/* Baseline History */}
-      {props.activeTab === "history" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          <div style={{ padding: "16px", border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-              <span style={{ fontWeight: 600 }}>v1 Baseline Record</span>
-              <span style={{ fontSize: "12px", color: "var(--status-pass)", fontWeight: 600 }}>Current Approved</span>
-            </div>
-            <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>
-              Approved by: <strong>lead-architect</strong> · Reason: Initial verified release baseline
-            </div>
-            <div style={{ fontSize: "11px", fontFamily: "monospace", color: "var(--text-muted)" }}>
-              Workflow SHA-256: 3c8e41bf97a1d5982e07198bb60241ec48c1097fa318bf97b5e40e2
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function ThreadNode(props: {
-  icon: React.ReactNode;
-  label: string;
-  tag: string;
-  onClick: () => void;
-}) {
-  return (
-    <div
-      onClick={props.onClick}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "10px 14px",
-        borderRadius: "4px",
-        border: "1px solid var(--line)",
-        backgroundColor: "var(--inset)",
-        cursor: "pointer"
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-        {props.icon}
-        <span style={{ fontSize: "13px", fontWeight: 500 }}>{props.label}</span>
-      </div>
-      <span
-        style={{
-          fontSize: "10px",
-          padding: "2px 6px",
-          borderRadius: "4px",
-          backgroundColor: "var(--surface)",
-          color: "var(--text-muted)",
-          fontWeight: 600
-        }}
-      >
-        {props.tag}
-      </span>
-    </div>
-  );
-}
-
-function ThreadEdge(props: { label: string }) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingLeft: "24px" }}>
-      <div style={{ width: "2px", height: "16px", backgroundColor: "var(--line)" }} />
-      <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>{props.label}</span>
-    </div>
-  );
-}
-
-function WorkflowStepRow(props: { ordinal: number; action: string; verdict: string; duration: number }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "10px 16px",
-        borderRadius: "4px",
-        border: "1px solid var(--line)",
-        backgroundColor: "var(--surface)"
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-        <span style={{ color: "var(--text-muted)", fontSize: "12px" }}>#{props.ordinal + 1}</span>
-        <span style={{ fontWeight: 500 }}>{props.action}</span>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-        <span style={{ color: "var(--text-muted)", fontSize: "12px" }}>{props.duration}ms</span>
-        <span style={{ color: "var(--status-pass)", fontSize: "12px", fontWeight: 600 }}>{props.verdict}</span>
-      </div>
-    </div>
-  );
-}
-
-function MetricCard(props: { label: string; value: string }) {
-  return (
-    <div
-      style={{
-        padding: "16px",
-        borderRadius: "6px",
-        border: "1px solid var(--line)",
-        backgroundColor: "var(--surface)"
-      }}
-    >
-      <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "6px" }}>{props.label}</div>
-      <div style={{ fontSize: "18px", fontWeight: 600 }} className="tabular-nums">
-        {props.value}
-      </div>
-    </div>
-  );
-}
-
-function ChangesView() {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "800px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div>
-          <h1 style={{ fontSize: "20px", fontWeight: 600, margin: "0 0 4px 0" }}>Git Impact & Risks</h1>
-          <p style={{ color: "var(--text-muted)", fontSize: "13px", margin: 0 }}>
-            Conservative dependency analysis linking changed source files to protected workflows.
-          </p>
-        </div>
-
-        <button
-          style={{
-            padding: "8px 16px",
-            backgroundColor: "var(--accent)",
-            color: "#FFFFFF",
-            border: "none",
-            borderRadius: "4px",
-            fontSize: "13px",
-            fontWeight: 500,
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px"
-          }}
-        >
-          <PlayCircle size={16} />
-          <span>Run Checks</span>
-        </button>
-      </div>
-
-      <div style={{ border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)", padding: "16px" }}>
-        <div style={{ fontSize: "13px", fontWeight: 600, marginBottom: "12px" }}>Changed Files (Working Copy)</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", padding: "6px 8px", backgroundColor: "var(--inset)", borderRadius: "4px" }}>
-            <code>src/components/CheckoutButton.tsx</code>
-            <span style={{ color: "var(--status-warn)", fontWeight: 600 }}>MODIFIED</span>
-          </div>
-        </div>
-      </div>
-
-      <div style={{ border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)", padding: "16px" }}>
-        <div style={{ fontSize: "13px", fontWeight: 600, marginBottom: "12px" }}>Affected Workflows Selection</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px", border: "1px solid var(--line)", borderRadius: "4px" }}>
-            <div>
-              <div style={{ fontWeight: 500, fontSize: "13px" }}>Checkout Workflow</div>
-              <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>Directly touches modified component</div>
-            </div>
-            <span style={{ fontSize: "11px", padding: "2px 6px", borderRadius: "4px", backgroundColor: "rgba(180, 35, 50, 0.15)", color: "var(--status-fail)", fontWeight: 600 }}>
-              DIRECT
-            </span>
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px", border: "1px solid var(--line)", borderRadius: "4px" }}>
-            <div>
-              <div style={{ fontWeight: 500, fontSize: "13px" }}>User Authentication</div>
-              <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>No observed or transitive source files modified</div>
-            </div>
-            <span style={{ fontSize: "11px", padding: "2px 6px", borderRadius: "4px", backgroundColor: "rgba(82, 97, 116, 0.15)", color: "var(--text-muted)", fontWeight: 600 }}>
-              NO_KNOWN_IMPACT
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function RunsView() {
-  const [selectedRun, setSelectedRun] = useState<RunItem | null>({
-    id: "run-20261124-001",
-    status: "FAILED",
-    scope: "selected",
-    durationMs: 1420,
-    createdAt: new Date().toISOString(),
-    results: [
-      {
-        workflowId: "wf-checkout",
-        verdict: "FAIL",
-        risk: "DIRECT",
-        expected: "Total: $42.00",
-        actual: "Total: $0.00"
-      },
-      {
-        workflowId: "wf-auth",
-        verdict: "NOT_RUN",
-        risk: "NO_KNOWN_IMPACT"
-      }
-    ]
-  });
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "800px" }}>
-      <div>
-        <h1 style={{ fontSize: "20px", fontWeight: 600, margin: "0 0 4px 0" }}>Verification Runs</h1>
-        <p style={{ color: "var(--text-muted)", fontSize: "13px", margin: 0 }}>
-          Execution history, step evidence, and regression diagnosis.
-        </p>
-      </div>
-
-      {selectedRun && (
-        <div style={{ border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)", padding: "20px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-            <div>
-              <h2 style={{ fontSize: "16px", fontWeight: 600, margin: "0 0 4px 0" }}>Run {selectedRun.id}</h2>
-              <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>Duration: {selectedRun.durationMs}ms · Scope: {selectedRun.scope}</span>
-            </div>
-
-            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-              <span style={{ fontSize: "12px", padding: "3px 8px", borderRadius: "4px", backgroundColor: "rgba(180, 35, 50, 0.15)", color: "var(--status-fail)", fontWeight: 600 }}>
-                {selectedRun.status}
-              </span>
-
-              <button
-                style={{
-                  padding: "6px 12px",
-                  fontSize: "12px",
-                  border: "1px solid var(--line)",
-                  borderRadius: "4px",
-                  backgroundColor: "var(--surface)",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px"
-                }}
-              >
-                <Download size={14} />
-                <span>Export Repair Bundle</span>
-              </button>
-            </div>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            {selectedRun.results.map((res) => (
-              <div key={res.workflowId} style={{ padding: "12px", border: "1px solid var(--line)", borderRadius: "4px", backgroundColor: "var(--inset)" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                  <span style={{ fontWeight: 600, fontSize: "13px" }}>{res.workflowId}</span>
-                  <span style={{ fontSize: "12px", fontWeight: 600, color: res.verdict === "FAIL" ? "var(--status-fail)" : "var(--text-muted)" }}>
-                    {res.verdict}
+              <div className="fl-row">
+                <button
+                  onClick={() => {
+                    lastFocusRef.current =
+                      document.activeElement as HTMLElement | null;
+                    setPaletteQuery("");
+                    setIsPaletteOpen(true);
+                  }}
+                  data-testid="p22.searchPalette"
+                  aria-label="Quick Search"
+                  className="fl-search-trigger"
+                >
+                  <Search size={14} />
+                  <span className="fl-search-label">
+                    Search project, gates, runs...
                   </span>
-                </div>
-                {res.expected && (
-                  <div style={{ fontSize: "12px", marginTop: "4px" }}>
-                    <div>Expected: <code>{res.expected}</code></div>
-                    <div style={{ color: "var(--status-fail)" }}>Actual: <code>{res.actual}</code></div>
-                  </div>
-                )}
+                  <kbd className="fl-search-kbd">Ctrl+K</kbd>
+                </button>
+
+                <button
+                  onClick={() => setIsProfessional(!isProfessional)}
+                  aria-label="Toggle Essential or Professional mode"
+                  className={`fl-mode-btn ${isProfessional ? "is-active" : ""}`}
+                >
+                  <Sliders size={14} />
+                  <span>{isProfessional ? "Professional" : "Essential"}</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setRailCollapsed(false);
+                    setInspectorWidth(340);
+                    setIsProfessional(true);
+                    if (project?.id && typeof window !== "undefined") {
+                      window.localStorage.removeItem(`fl_layout:${project.id}`);
+                    }
+                    notify("info", "Workbench layout reset to defaults.");
+                  }}
+                  aria-label="Reset Layout"
+                  title="Reset workspace panes"
+                  className="fl-btn fl-btn-xs"
+                >
+                  Reset Layout
+                </button>
+
+                <button
+                  onClick={() => setInspectorOpen((prev) => !prev)}
+                  aria-label="Open Inspector"
+                  title="Toggle Source Inspector"
+                  className="fl-icon-btn"
+                >
+                  <Eye size={16} />
+                </button>
+
+                <button
+                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                  aria-label="Toggle theme"
+                  className="fl-icon-btn"
+                >
+                  {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+                </button>
               </div>
-            ))}
+            </header>
+
+            <div className="fl-body">
+              <nav
+                className={`fl-rail ${railCollapsed ? "is-collapsed" : ""} ${mobileRailOpen ? "is-mobile-open" : ""}`}
+                aria-label="Primary navigation"
+              >
+                <div className="fl-rail-inner">
+                  {navGroups.map((group) => (
+                    <div key={group.label}>
+                      {!railCollapsed && (
+                        <div className="fl-rail-group-label">{group.label}</div>
+                      )}
+                      <div className="fl-rail-items">
+                        {group.items.map((item) => {
+                          const isActive = activePage === item.id;
+                          const IconComponent =
+                            ICON_BY_PAGE[item.id] || Compass;
+                          return (
+                            <button
+                              key={item.id}
+                              onClick={() => navigate(item.id)}
+                              aria-label={item.shortLabel}
+                              aria-current={isActive ? "page" : undefined}
+                              className={`fl-nav-btn ${isActive ? "is-active" : ""}`}
+                            >
+                              {isActive && (
+                                <m.span
+                                  layoutId="fl-rail-active-pill"
+                                  className="fl-nav-active-pill"
+                                  transition={{
+                                    duration: 0.16,
+                                    ease: [0.16, 1, 0.3, 1],
+                                  }}
+                                />
+                              )}
+                              <IconComponent
+                                size={16}
+                                className="fl-shrink-0"
+                              />
+                              {!railCollapsed && (
+                                <span className="fl-nav-label">
+                                  {item.shortLabel}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </nav>
+
+              <main className="fl-main">
+                {loadError && !connected && (
+                  <ErrorBanner
+                    message={`Backend unreachable: ${loadError}`}
+                    onRetry={() => loadWorkspaceData()}
+                  />
+                )}
+                <div aria-live="polite">
+                  <AnimatePresence>
+                    {notice && (
+                      <m.div
+                        key="fl-notice"
+                        role="status"
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{
+                          duration: 0.14,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        className={`fl-notice fl-notice--${notice.kind}`}
+                      >
+                        <span>{notice.message}</span>
+                        <button
+                          onClick={() => setNotice(null)}
+                          aria-label="Dismiss notice"
+                          className="fl-icon-btn"
+                        >
+                          Dismiss
+                        </button>
+                      </m.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                <m.div
+                  key={activePage}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                  className="fl-stack-lg"
+                >
+                  <SurfaceErrorBoundary
+                    surfaceKey={activePage}
+                    onReset={() => navigate("P01")}
+                  >
+                    {activePage === "P01" && (
+                      <SurfaceP01Overview
+                        {...sharedProps}
+                        features={features}
+                        runs={runs}
+                      />
+                    )}
+                    {activePage === "P02" && (
+                      <SurfaceP02Features
+                        {...sharedProps}
+                        features={features}
+                      />
+                    )}
+                    {activePage === "P03" && (
+                      <SurfaceP03Graph {...sharedProps} />
+                    )}
+                    {activePage === "P04" && (
+                      <SurfaceP04Inspector {...sharedProps} />
+                    )}
+                    {activePage === "P05" && (
+                      <SurfaceP05ClickToCode {...sharedProps} />
+                    )}
+                    {activePage === "P06" && (
+                      <SurfaceP06Radar {...sharedProps} />
+                    )}
+                    {activePage === "P07" && (
+                      <SurfaceP07Diff {...sharedProps} />
+                    )}
+                    {activePage === "P08" && (
+                      <SurfaceP08Regressions {...sharedProps} />
+                    )}
+                    {activePage === "P09" && (
+                      <SurfaceP09Contracts {...sharedProps} />
+                    )}
+                    {activePage === "P10" && (
+                      <SurfaceP10Simulator {...sharedProps} />
+                    )}
+                    {activePage === "P11" && (
+                      <SurfaceP11Tests {...sharedProps} />
+                    )}
+                    {activePage === "P12" && (
+                      <SurfaceP12Verification {...sharedProps} runs={runs} />
+                    )}
+                    {activePage === "P13" && (
+                      <SurfaceP13TimeMachine
+                        {...sharedProps}
+                        features={features}
+                      />
+                    )}
+                    {activePage === "P14" && (
+                      <SurfaceP14RepairArena {...sharedProps} />
+                    )}
+                    {activePage === "P15" && (
+                      <SurfaceP15AgentContext {...sharedProps} />
+                    )}
+                    {activePage === "P16" && (
+                      <SurfaceP16Passport {...sharedProps} />
+                    )}
+                    {activePage === "P17" && (
+                      <SurfaceP17Release {...sharedProps} />
+                    )}
+                    {activePage === "P18" && (
+                      <SurfaceP18Settings
+                        {...sharedProps}
+                        theme={theme}
+                        onThemeChange={setTheme}
+                      />
+                    )}
+                    {activePage === "P19" && (
+                      <SurfaceP19Watch {...sharedProps} />
+                    )}
+                    {activePage === "P20" && (
+                      <SurfaceP20Timeline {...sharedProps} runs={runs} />
+                    )}
+                    {activePage === "P21" && (
+                      <SurfaceP21Evidence {...sharedProps} />
+                    )}
+                    {activePage === "P23" && (
+                      <SurfaceP23GateDetail
+                        {...sharedProps}
+                        gateId={selectedGateId}
+                      />
+                    )}
+                    {activePage === "P24" && (
+                      <SurfaceP24Onboarding {...sharedProps} />
+                    )}
+                    {activePage === "P25" && (
+                      <SurfaceP25Draft {...sharedProps} features={features} />
+                    )}
+                  </SurfaceErrorBoundary>
+                </m.div>
+              </main>
+
+              {isProfessional && inspectorOpen && (
+                <div
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-label="Resize Inspector"
+                  aria-valuenow={inspectorWidth}
+                  aria-valuemin={260}
+                  aria-valuemax={480}
+                  tabIndex={0}
+                  onPointerDown={() => {
+                    draggingSepRef.current = true;
+                  }}
+                  onKeyDown={handleSeparatorKeyDown}
+                  className="fl-separator"
+                />
+              )}
+
+              <aside
+                aria-label="Inspector"
+                className={`fl-inspector ${!inspectorOpen ? "is-closed" : ""}`}
+                style={{
+                  width:
+                    inspectorOpen && isProfessional
+                      ? `${inspectorWidth}px`
+                      : inspectorOpen
+                        ? "280px"
+                        : "48px",
+                }}
+              >
+                <div className="fl-row-between-center">
+                  {inspectorOpen && (
+                    <h2 className="fl-label-xs">Source Inspector</h2>
+                  )}
+                  <button
+                    onClick={() => setInspectorOpen(!inspectorOpen)}
+                    aria-label="Toggle Inspector"
+                    className="fl-icon-btn"
+                  >
+                    <XCircle size={16} />
+                  </button>
+                </div>
+
+                {inspectorOpen &&
+                  (inspector ? (
+                    <div className="fl-stack-md">
+                      <div>
+                        <h3 className="fl-title-sm">{inspector.title}</h3>
+                        <span className="fl-secondary-sm">
+                          {inspector.kind}
+                        </span>
+                      </div>
+
+                      <div>
+                        <span
+                          className={`fl-badge ${inspector.provenance === "OBSERVED" ? "fl-badge--pass" : "fl-badge--unknown"}`}
+                        >
+                          Provenance: {inspector.provenance}
+                        </span>
+                      </div>
+
+                      {inspector.sourceFile && (
+                        <div className="fl-code-box">
+                          {inspector.sourceFile}
+                          {inspector.sourceLine
+                            ? `:${inspector.sourceLine}`
+                            : ""}
+                          {inspector.sourceCol ? `:${inspector.sourceCol}` : ""}
+                        </div>
+                      )}
+
+                      {inspector.details && (
+                        <div className="fl-secondary-sm">
+                          {inspector.details}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="fl-muted-md">
+                      Select a feature, graph node, or marker to inspect.
+                    </div>
+                  ))}
+              </aside>
+            </div>
+
+            <footer className="fl-statusbar">
+              <div className="fl-row-lg">
+                <span className="fl-row-sm">
+                  <span
+                    className={`fl-status-dot ${connected ? "is-pass" : "is-warn"}`}
+                  />
+                  {connected
+                    ? "LocalServer Connected"
+                    : "LocalServer Disconnected"}
+                </span>
+                <span>
+                  Trust:{" "}
+                  {project?.trust?.approved
+                    ? `Approved (${project.trust.fingerprint?.slice(0, 8)})`
+                    : "Untrusted"}
+                </span>
+              </div>
+
+              <div className="fl-row-wrap-gap3">
+                <span>SQLite v3 Schema</span>
+                <span className="tabular-nums">
+                  {features.length} Feature(s)
+                </span>
+              </div>
+            </footer>
+
+            {/* P22 Command Palette via @radix-ui/react-dialog + cmdk */}
+            <Dialog.Root
+              open={isPaletteOpen}
+              onOpenChange={(open) => {
+                setIsPaletteOpen(open);
+                if (!open) {
+                  setTimeout(() => lastFocusRef.current?.focus(), 0);
+                }
+              }}
+            >
+              <Dialog.Portal>
+                <Dialog.Overlay className="fl-dialog-overlay" />
+                <Dialog.Content
+                  aria-label="Command Palette"
+                  className="fl-dialog-content"
+                >
+                  <Dialog.Title className="fl-sr-only">
+                    Command Palette
+                  </Dialog.Title>
+                  <Dialog.Description className="fl-sr-only">
+                    Fuzzy search across FeatureLens surfaces, features, runs,
+                    and actions.
+                  </Dialog.Description>
+                  <Command label="Command Palette">
+                    <div className="fl-cmdk-input-wrap">
+                      <Search size={16} className="fl-muted-sm" />
+                      <Command.Input
+                        autoFocus
+                        value={paletteQuery}
+                        onValueChange={setPaletteQuery}
+                        placeholder="Type a page, feature, run, or action..."
+                        className="fl-cmdk-input"
+                      />
+                      <kbd className="fl-search-kbd">ESC</kbd>
+                    </div>
+                    <Command.List className="fl-cmdk-list">
+                      <Command.Empty className="fl-cmdk-empty">
+                        No matching pages, features, or actions found.
+                      </Command.Empty>
+
+                      <Command.Group
+                        heading="Surfaces"
+                        className="fl-cmdk-group"
+                      >
+                        {SURFACE_ROUTES.filter(
+                          (r) => r.id !== "P22" && r.id !== "P23",
+                        ).map((r) => {
+                          const Icon = ICON_BY_PAGE[r.id] || Compass;
+                          return (
+                            <Command.Item
+                              key={`page:${r.id}`}
+                              value={`${r.id} ${r.label} ${r.group} ${r.route}`}
+                              onSelect={() => handlePaletteSelect(r.id)}
+                              className="fl-cmdk-item"
+                            >
+                              <Icon size={16} />
+                              <div className="fl-flex-1">
+                                <div className="fl-title-sm">{r.label}</div>
+                                <div className="fl-muted-sm">
+                                  {r.group} · {r.route}
+                                </div>
+                              </div>
+                              <ChevronRight size={14} />
+                            </Command.Item>
+                          );
+                        })}
+                      </Command.Group>
+
+                      {features.length > 0 && (
+                        <Command.Group
+                          heading="Features"
+                          className="fl-cmdk-group"
+                        >
+                          {features.map((f) => (
+                            <Command.Item
+                              key={`feat:${f.id}`}
+                              value={`feature ${f.name} ${f.description || ""}`}
+                              onSelect={() => handlePaletteSelect("P02")}
+                              className="fl-cmdk-item"
+                            >
+                              <Layers size={16} />
+                              <div className="fl-flex-1">
+                                <div className="fl-title-sm">{f.name}</div>
+                                <div className="fl-muted-sm">
+                                  {f.description || f.id}
+                                </div>
+                              </div>
+                              <ChevronRight size={14} />
+                            </Command.Item>
+                          ))}
+                        </Command.Group>
+                      )}
+
+                      {runs.length > 0 && (
+                        <Command.Group
+                          heading="Recent Runs"
+                          className="fl-cmdk-group"
+                        >
+                          {runs.slice(0, 8).map((r) => (
+                            <Command.Item
+                              key={`run:${r.id}`}
+                              value={`run ${r.id} ${r.status} ${r.mode}`}
+                              onSelect={() => handlePaletteSelect("P20")}
+                              className="fl-cmdk-item"
+                            >
+                              <Clock size={16} />
+                              <div className="fl-flex-1">
+                                <div className="fl-title-sm">
+                                  Run {r.id.slice(0, 12)} ({r.status})
+                                </div>
+                                <div className="fl-muted-sm">
+                                  {r.mode} ·{" "}
+                                  {new Date(r.created_at).toLocaleString()}
+                                </div>
+                              </div>
+                              <ChevronRight size={14} />
+                            </Command.Item>
+                          ))}
+                        </Command.Group>
+                      )}
+
+                      <Command.Group
+                        heading="Actions"
+                        className="fl-cmdk-group"
+                      >
+                        <Command.Item
+                          value="action toggle theme dark light"
+                          onSelect={() => {
+                            setTheme(theme === "dark" ? "light" : "dark");
+                            setIsPaletteOpen(false);
+                          }}
+                          className="fl-cmdk-item"
+                        >
+                          {theme === "dark" ? (
+                            <Sun size={16} />
+                          ) : (
+                            <Moon size={16} />
+                          )}
+                          <span>
+                            Switch to {theme === "dark" ? "Light" : "Dark"}{" "}
+                            Theme
+                          </span>
+                        </Command.Item>
+                        <Command.Item
+                          value="action inspect bisect time machine"
+                          onSelect={() => handlePaletteSelect("P13")}
+                          className="fl-cmdk-item"
+                        >
+                          <History size={16} />
+                          <span>Open Bug Time Machine (Git Bisect)</span>
+                        </Command.Item>
+                      </Command.Group>
+                    </Command.List>
+                  </Command>
+                </Dialog.Content>
+              </Dialog.Portal>
+            </Dialog.Root>
           </div>
-        </div>
-      )}
-    </div>
+        </Tooltip.Provider>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
 
-function SettingsView(props: { project: ProjectInfo | null }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "24px", maxWidth: "600px" }}>
-      <div>
-        <h1 style={{ fontSize: "20px", fontWeight: 600, margin: "0 0 4px 0" }}>Settings</h1>
-        <p style={{ color: "var(--text-muted)", fontSize: "13px", margin: 0 }}>
-          Project configuration, trust management, and privacy safeguards.
-        </p>
-      </div>
-
-      <div style={{ border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)", padding: "16px" }}>
-        <h2 style={{ fontSize: "14px", fontWeight: 600, marginBottom: "12px" }}>Target Application</h2>
-        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          <div>
-            <label style={{ fontSize: "12px", color: "var(--text-muted)" }}>Base URL</label>
-            <input
-              readOnly
-              value={props.project?.config.app.baseUrl || "http://127.0.0.1:5173"}
-              style={{ width: "100%", padding: "8px", marginTop: "4px", borderRadius: "4px", border: "1px solid var(--line)", backgroundColor: "var(--inset)" }}
-            />
-          </div>
-          <div>
-            <label style={{ fontSize: "12px", color: "var(--text-muted)" }}>Execution Mode</label>
-            <input
-              readOnly
-              value={props.project?.config.app.mode || "attach"}
-              style={{ width: "100%", padding: "8px", marginTop: "4px", borderRadius: "4px", border: "1px solid var(--line)", backgroundColor: "var(--inset)" }}
-            />
-          </div>
-        </div>
-      </div>
-
-      <div style={{ border: "1px solid var(--line)", borderRadius: "6px", backgroundColor: "var(--surface)", padding: "16px" }}>
-        <h2 style={{ fontSize: "14px", fontWeight: 600, marginBottom: "12px" }}>Privacy & Data Safeguards</h2>
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px" }}>
-          <div>Screenshots: <strong>OFF by default</strong> (Opt-in fixture only)</div>
-          <div>Telemetry Transmission: <strong>Zero remote telemetry</strong> (100% loopback)</div>
-          <div>Retention: <strong>7 days / 250 MiB limit</strong></div>
-        </div>
-      </div>
-
-      <div style={{ border: "1px solid var(--status-fail)", borderRadius: "6px", backgroundColor: "var(--surface)", padding: "16px" }}>
-        <h2 style={{ fontSize: "14px", fontWeight: 600, color: "var(--status-fail)", marginBottom: "8px" }}>Danger Zone</h2>
-        <p style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "12px" }}>
-          Purge all recorded runtime evidence and reset the local storage database.
-        </p>
-        <button
-          style={{
-            padding: "8px 16px",
-            backgroundColor: "var(--status-fail)",
-            color: "#FFFFFF",
-            border: "none",
-            borderRadius: "4px",
-            fontSize: "12px",
-            fontWeight: 500,
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            gap: "6px"
-          }}
-        >
-          <Trash2 size={14} />
-          <span>Purge All Evidence</span>
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function pathBasename(p: string): string {
-  const parts = p.split(/[\\/]/).filter(Boolean);
-  return parts[parts.length - 1] || p;
-}
+export default App;

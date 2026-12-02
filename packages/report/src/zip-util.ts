@@ -45,12 +45,22 @@ export class SafeZip {
    * Packs an array of entries into a standard ZIP buffer.
    */
   public static pack(entries: ZipEntry[]): Buffer {
+    if (entries.length > 65535) {
+      throw new Error(
+        `Too many ZIP entries (${entries.length}): maximum 65535 supported`,
+      );
+    }
     const localHeaders: Buffer[] = [];
     const centralHeaders: Buffer[] = [];
     let offset = 0;
 
+    const seenNames = new Set<string>();
     for (const entry of entries) {
       const normalizedName = entry.name.replace(/\\/g, "/").replace(/^\/+/, "");
+      if (seenNames.has(normalizedName)) {
+        throw new Error(`Duplicate archive entry path: ${normalizedName}`);
+      }
+      seenNames.add(normalizedName);
       const nameBuf = Buffer.from(normalizedName, "utf8");
       const uncompressed = entry.data;
       const compressed = zlib.deflateRawSync(uncompressed);
@@ -114,64 +124,208 @@ export class SafeZip {
   }
 
   /**
-   * Safely unpacks a ZIP buffer into memory, validating paths and file sizes.
+   * Safely unpacks a ZIP buffer into memory, validating EOCD, Central Directory,
+   * Local File Header consistency, paths, symlinks, entry count, and byte quotas.
    */
-  public static unpack(buf: Buffer, options?: { maxTotalBytes?: number }): ZipEntry[] {
+  public static unpack(
+    buf: Buffer,
+    options?: { maxTotalBytes?: number; maxEntries?: number },
+  ): ZipEntry[] {
     const maxTotalBytes = options?.maxTotalBytes ?? 50 * 1024 * 1024; // 50 MiB limit
+    const maxEntries = options?.maxEntries ?? 2000;
     let totalUnpacked = 0;
     const entries: ZipEntry[] = [];
+    const seenNames = new Set<string>();
 
-    let offset = 0;
-    while (offset < buf.length - 22) {
-      const sig = buf.readUInt32LE(offset);
-      if (sig !== 0x04034b50) {
-        // Not a local file header, reached central directory
-        break;
+    // 1. Scan backwards for End of Central Directory (EOCD: 0x06054b50)
+    if (buf.length < 22) {
+      throw new Error("Corrupt ZIP or missing End of Central Directory (EOCD)");
+    }
+    const minEocdOffset = Math.max(0, buf.length - 65557);
+    let eocdOffset = -1;
+    for (let pos = buf.length - 22; pos >= minEocdOffset; pos--) {
+      if (buf.readUInt32LE(pos) === 0x06054b50) {
+        const commentLen = buf.readUInt16LE(pos + 20);
+        if (pos + 22 + commentLen === buf.length) {
+          eocdOffset = pos;
+          break;
+        }
+      }
+    }
+    if (eocdOffset === -1) {
+      throw new Error("Invalid ZIP: missing End of Central Directory (EOCD)");
+    }
+
+    const totalEntries = buf.readUInt16LE(eocdOffset + 10);
+    const cdSize = buf.readUInt32LE(eocdOffset + 12);
+    const cdOffset = buf.readUInt32LE(eocdOffset + 16);
+
+    if (totalEntries > maxEntries) {
+      throw new Error(
+        `Archive entry count (${totalEntries}) exceeds maxEntries limit (${maxEntries})`,
+      );
+    }
+    if (cdOffset + cdSize > eocdOffset) {
+      throw new Error("Corrupt ZIP central directory bounds exceed EOCD");
+    }
+
+    // 2. Parse Central Directory entries and cross-verify each against Local File Header
+    let curCd = cdOffset;
+    for (let idx = 0; idx < totalEntries; idx++) {
+      if (curCd + 46 > cdOffset + cdSize) {
+        throw new Error("Truncated ZIP central directory header");
+      }
+      if (buf.readUInt32LE(curCd) !== 0x02014b50) {
+        throw new Error(`Corrupt ZIP central directory signature at ${curCd}`);
       }
 
-      const method = buf.readUInt16LE(offset + 8);
-      const crcExpected = buf.readUInt32LE(offset + 14);
-      const compSize = buf.readUInt32LE(offset + 18);
-      const uncompSize = buf.readUInt32LE(offset + 22);
-      const nameLen = buf.readUInt16LE(offset + 26);
-      const extraLen = buf.readUInt16LE(offset + 28);
+      const cdFlags = buf.readUInt16LE(curCd + 8);
+      if ((cdFlags & 0x08) !== 0) {
+        throw new Error(
+          "Streaming data-descriptor ZIP entries are not supported",
+        );
+      }
+      const cdMethod = buf.readUInt16LE(curCd + 10);
+      const cdCrc = buf.readUInt32LE(curCd + 16);
+      const cdCompSize = buf.readUInt32LE(curCd + 20);
+      const cdUncompSize = buf.readUInt32LE(curCd + 24);
+      const cdNameLen = buf.readUInt16LE(curCd + 28);
+      const cdExtraLen = buf.readUInt16LE(curCd + 30);
+      const cdCommentLen = buf.readUInt16LE(curCd + 32);
+      const extAttrs = buf.readUInt32LE(curCd + 38);
+      const localHeaderOffset = buf.readUInt32LE(curCd + 42);
 
-      const nameStart = offset + 30;
-      const name = buf.toString("utf8", nameStart, nameStart + nameLen);
-
-      // Traversal protection (FL-21, FL-24)
-      if (name.includes("..") || path.isAbsolute(name) || /^[a-zA-Z]:/.test(name)) {
-        throw new Error(`Suspicious path traversal entry in archive: ${name}`);
+      if (
+        curCd + 46 + cdNameLen + cdExtraLen + cdCommentLen >
+        cdOffset + cdSize
+      ) {
+        throw new Error("Truncated ZIP central directory entry");
       }
 
-      const dataStart = nameStart + nameLen + extraLen;
-      const compData = buf.subarray(dataStart, dataStart + compSize);
+      const cdName = buf.toString("utf8", curCd + 46, curCd + 46 + cdNameLen);
+      const unixMode = (extAttrs >>> 16) & 0o170000;
+      if (unixMode === 0o120000) {
+        throw new Error(`Symlink entry forbidden in archive: ${cdName}`);
+      }
 
+      const normalizedEntryName = cdName.replace(/\\/g, "/");
+      if (
+        !normalizedEntryName ||
+        normalizedEntryName.includes("\0") ||
+        normalizedEntryName.split("/").some((seg) => seg === "..") ||
+        normalizedEntryName.startsWith("/") ||
+        path.isAbsolute(cdName) ||
+        /^[a-zA-Z]:/.test(normalizedEntryName)
+      ) {
+        throw new Error(
+          `Suspicious path traversal entry in archive: ${cdName}`,
+        );
+      }
+      if (seenNames.has(normalizedEntryName)) {
+        throw new Error(
+          `Duplicate entry in ZIP archive: ${normalizedEntryName}`,
+        );
+      }
+      seenNames.add(normalizedEntryName);
+
+      // 3. Cross-verify Local File Header
+      if (localHeaderOffset + 30 > cdOffset) {
+        throw new Error(
+          `Truncated ZIP local file header at offset ${localHeaderOffset}`,
+        );
+      }
+      if (buf.readUInt32LE(localHeaderOffset) !== 0x04034b50) {
+        throw new Error(
+          `Corrupt ZIP local file header at offset ${localHeaderOffset}`,
+        );
+      }
+      const lfhFlags = buf.readUInt16LE(localHeaderOffset + 6);
+      if ((lfhFlags & 0x08) !== 0) {
+        throw new Error(
+          "Streaming data-descriptor ZIP entries are not supported",
+        );
+      }
+      const lfhMethod = buf.readUInt16LE(localHeaderOffset + 8);
+      const lfhCrc = buf.readUInt32LE(localHeaderOffset + 14);
+      const lfhCompSize = buf.readUInt32LE(localHeaderOffset + 18);
+      const lfhUncompSize = buf.readUInt32LE(localHeaderOffset + 22);
+      const lfhNameLen = buf.readUInt16LE(localHeaderOffset + 26);
+      const lfhExtraLen = buf.readUInt16LE(localHeaderOffset + 28);
+
+      const nameStart = localHeaderOffset + 30;
+      const nameEnd = nameStart + lfhNameLen;
+      const dataStart = nameEnd + lfhExtraLen;
+      const dataEnd = dataStart + lfhCompSize;
+      if (nameEnd > cdOffset || dataEnd > cdOffset) {
+        throw new Error("Truncated ZIP entry payload");
+      }
+
+      const lfhName = buf.toString("utf8", nameStart, nameEnd);
+      if (lfhName !== cdName) {
+        throw new Error(
+          `ZIP polyglot mismatch: CD name '${cdName}' != LFH name '${lfhName}'`,
+        );
+      }
+      if (
+        lfhMethod !== cdMethod ||
+        lfhCrc !== cdCrc ||
+        lfhCompSize !== cdCompSize ||
+        lfhUncompSize !== cdUncompSize
+      ) {
+        throw new Error(
+          `ZIP header metadata mismatch between Central Directory and Local Header for '${cdName}'`,
+        );
+      }
+
+      const remainingQuota = maxTotalBytes - totalUnpacked;
+      if (cdUncompSize > remainingQuota) {
+        throw new Error(
+          `Uncompressed archive size exceeded safety limit of ${maxTotalBytes} bytes`,
+        );
+      }
+
+      const compData = buf.subarray(dataStart, dataEnd);
       let uncompressedData: Buffer;
-      if (method === 0) {
+      if (cdMethod === 0) {
         uncompressedData = Buffer.from(compData);
-      } else if (method === 8) {
-        uncompressedData = zlib.inflateRawSync(compData);
+      } else if (cdMethod === 8) {
+        try {
+          uncompressedData = zlib.inflateRawSync(compData, {
+            maxOutputLength: remainingQuota,
+          });
+        } catch (err: any) {
+          throw new Error(
+            `Failed to inflate ZIP entry '${cdName}' within ${maxTotalBytes}-byte quota: ${err?.message ?? err}`,
+          );
+        }
       } else {
-        throw new Error(`Unsupported compression method in ZIP: ${method}`);
+        throw new Error(`Unsupported compression method in ZIP: ${cdMethod}`);
+      }
+
+      if (uncompressedData.length !== cdUncompSize) {
+        throw new Error(
+          `ZIP entry '${cdName}' uncompressed length mismatch: expected ${cdUncompSize}, got ${uncompressedData.length}`,
+        );
       }
 
       totalUnpacked += uncompressedData.length;
       if (totalUnpacked > maxTotalBytes) {
-        throw new Error(`Uncompressed archive size exceeded safety limit of ${maxTotalBytes} bytes`);
+        throw new Error(
+          `Uncompressed archive size exceeded safety limit of ${maxTotalBytes} bytes`,
+        );
       }
 
       const crcActual = this.crc32(uncompressedData);
-      if (crcActual !== crcExpected) {
-        throw new Error(`CRC-32 checksum mismatch for entry '${name}'`);
+      if (crcActual !== cdCrc) {
+        throw new Error(`CRC-32 checksum mismatch for entry '${cdName}'`);
       }
 
       entries.push({
-        name: name.replace(/\\/g, "/"),
+        name: normalizedEntryName,
         data: uncompressedData,
       });
 
-      offset = dataStart + compSize;
+      curCd += 46 + cdNameLen + cdExtraLen + cdCommentLen;
     }
 
     return entries;

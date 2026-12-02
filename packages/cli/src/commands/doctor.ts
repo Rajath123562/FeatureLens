@@ -17,7 +17,10 @@ export interface DoctorResult {
   details: string[];
 }
 
-export function checkPortAvailable(port: number, host = "127.0.0.1"): Promise<boolean> {
+export function checkPortAvailable(
+  port: number,
+  host = "127.0.0.1",
+): Promise<boolean> {
   return new Promise((resolve) => {
     const server = net.createServer();
     server.once("error", () => resolve(false));
@@ -38,14 +41,19 @@ export async function runDoctor(projectDir: string): Promise<DoctorResult> {
   if (nodeSupported) {
     details.push(`Node.js ${nodeVersion} supported.`);
   } else {
-    details.push(`Node.js ${nodeVersion} not supported (requires >= v22.0.0, recommended v24 LTS).`);
+    details.push(
+      `Node.js ${nodeVersion} not supported (requires >= v22.0.0, recommended v24 LTS).`,
+    );
   }
 
   // 2. Git Check
   let gitInstalled = false;
   let gitVersion: string | null = null;
   try {
-    const out = execFileSync("git", ["--version"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    const out = execFileSync("git", ["--version"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
     gitInstalled = true;
     gitVersion = out.trim();
     details.push(`Git: ${gitVersion}`);
@@ -63,10 +71,14 @@ export async function runDoctor(projectDir: string): Promise<DoctorResult> {
       chromiumInstalled = true;
       details.push(`Chromium executable found: ${browserPath}`);
     } else {
-      details.push("Chromium executable missing. Run 'featurelens browser install'.");
+      details.push(
+        "Chromium executable missing. Run 'featurelens browser install'.",
+      );
     }
   } catch {
-    details.push("Chromium browser not detected. Run 'featurelens browser install'.");
+    details.push(
+      "Chromium browser not detected. Run 'featurelens browser install'.",
+    );
   }
 
   // 4. Config Check
@@ -93,7 +105,9 @@ export async function runDoctor(projectDir: string): Promise<DoctorResult> {
   // 5. Port Availability Check (test loopback ports e.g. 5173, 4000)
   const port4000Ok = await checkPortAvailable(4000);
   const portsAvailable = port4000Ok;
-  details.push(`Workbench loopback port availability: ${portsAvailable ? "OK" : "Port in use"}`);
+  details.push(
+    `Workbench loopback port availability: ${portsAvailable ? "OK" : "Port in use"}`,
+  );
 
   // 6. Permissions Check
   let permissionsOk = false;
@@ -120,6 +134,6 @@ export async function runDoctor(projectDir: string): Promise<DoctorResult> {
     portsAvailable,
     permissionsOk,
     prerequisitesMet,
-    details
+    details,
   };
 }

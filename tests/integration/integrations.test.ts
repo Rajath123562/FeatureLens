@@ -3,7 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { PassThrough } from "node:stream";
-import { DatabaseManager, MigrationManager, ProjectRepository, FeatureRepository } from "@featurelens/storage";
+import {
+  DatabaseManager,
+  MigrationManager,
+  ProjectRepository,
+  FeatureRepository,
+} from "@featurelens/storage";
 import { McpServer, TOOLS } from "../../packages/mcp/src/index.js";
 import {
   AdapterRegistry,
@@ -26,7 +31,11 @@ describe("Integrations: MCP Server, CI Workflow & Adapters (FL-25, FL-28, FL-31)
     const project = projRepo.createOrGet(tempDir, "conf-hash");
 
     const featRepo = new FeatureRepository(db);
-    const createdFeature = featRepo.create(project.id, "Checkout Feature", "Checkout flow");
+    const createdFeature = featRepo.create(
+      project.id,
+      "Checkout Feature",
+      "Checkout flow",
+    );
   });
 
   afterEach(() => {
@@ -46,7 +55,7 @@ describe("Integrations: MCP Server, CI Workflow & Adapters (FL-25, FL-28, FL-31)
           isTrusted: true,
         },
         serverInput,
-        serverOutput
+        serverOutput,
       );
 
       server.start();
@@ -66,7 +75,7 @@ describe("Integrations: MCP Server, CI Workflow & Adapters (FL-25, FL-28, FL-31)
           id: 1,
           method: "initialize",
           params: { protocolVersion: "2024-11-05" },
-        }) + "\n"
+        }) + "\n",
       );
 
       await new Promise((r) => setTimeout(r, 50));
@@ -82,7 +91,7 @@ describe("Integrations: MCP Server, CI Workflow & Adapters (FL-25, FL-28, FL-31)
           jsonrpc: "2.0",
           id: 2,
           method: "tools/list",
-        }) + "\n"
+        }) + "\n",
       );
 
       await new Promise((r) => setTimeout(r, 50));
@@ -95,6 +104,10 @@ describe("Integrations: MCP Server, CI Workflow & Adapters (FL-25, FL-28, FL-31)
       expect(toolNames).toContain("get_feature_graph");
       expect(toolNames).toContain("get_change_impact");
       expect(toolNames).toContain("run_check");
+      expect(toolNames).toContain("featurelens_graph_query");
+      expect(toolNames).toContain("featurelens_preflight");
+      expect(toolNames).toContain("featurelens_diagnose");
+      expect(toolNames).toContain("featurelens_passport_verify");
 
       // 3. Call tool: list_features
       serverInput.write(
@@ -103,7 +116,7 @@ describe("Integrations: MCP Server, CI Workflow & Adapters (FL-25, FL-28, FL-31)
           id: 3,
           method: "tools/call",
           params: { name: "list_features", arguments: {} },
-        }) + "\n"
+        }) + "\n",
       );
 
       await new Promise((r) => setTimeout(r, 50));
@@ -121,7 +134,7 @@ describe("Integrations: MCP Server, CI Workflow & Adapters (FL-25, FL-28, FL-31)
           id: 4,
           method: "tools/call",
           params: { name: "run_check", arguments: { scope: "selected" } },
-        }) + "\n"
+        }) + "\n",
       );
 
       await new Promise((r) => setTimeout(r, 50));
@@ -136,7 +149,7 @@ describe("Integrations: MCP Server, CI Workflow & Adapters (FL-25, FL-28, FL-31)
           jsonrpc: "2.0",
           id: 5,
           method: "unknown_method",
-        }) + "\n"
+        }) + "\n",
       );
 
       await new Promise((r) => setTimeout(r, 50));
@@ -158,7 +171,7 @@ describe("Integrations: MCP Server, CI Workflow & Adapters (FL-25, FL-28, FL-31)
           isTrusted: false, // NOT TRUSTED
         },
         serverInput,
-        serverOutput
+        serverOutput,
       );
 
       untrustedServer.start();
@@ -174,14 +187,16 @@ describe("Integrations: MCP Server, CI Workflow & Adapters (FL-25, FL-28, FL-31)
           id: 99,
           method: "tools/call",
           params: { name: "run_check", arguments: { scope: "all" } },
-        }) + "\n"
+        }) + "\n",
       );
 
       await new Promise((r) => setTimeout(r, 50));
 
       expect(checkResponse).not.toBeNull();
       expect(checkResponse.result.isError).toBe(true);
-      expect(checkResponse.result.content[0].text).toContain("UNTRUSTED_WORKSPACE");
+      expect(checkResponse.result.content[0].text).toContain(
+        "UNTRUSTED_WORKSPACE",
+      );
 
       untrustedServer.stop();
     });

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+specs/
+FeatureLens_*/
+.agents/
+release-evidence/
+START_HERE.md
+MASTER_PROMPT.md
+AGENTS.md
+CHANGELOG.md
+LICENSE
+NOTICE
+*.tgz

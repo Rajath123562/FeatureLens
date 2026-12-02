@@ -3,3 +3,8 @@ export * from "./locator-resolver.js";
 export * from "./assertions.js";
 export * from "./replay-runner.js";
 export * from "./baseline-manager.js";
+export * from "./behaviour-diff.js";
+export * from "./change-contracts.js";
+export * from "./api-guardian.js";
+export * from "./db-guardian.js";
+export * from "./quality-engines.js";

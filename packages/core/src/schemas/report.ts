@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { RiskLevelSchema, WorkflowVerdictSchema, RunResultVerdictSchema } from "./status.js";
+import {
+  RiskLevelSchema,
+  WorkflowVerdictSchema,
+  RunResultVerdictSchema,
+} from "./status.js";
 import { EvidenceRefSchema } from "./common.js";
 
 export const StepResultSchema = z.object({
@@ -8,7 +12,7 @@ export const StepResultSchema = z.object({
   expected: z.unknown().optional(),
   actual: z.unknown().optional(),
   durationMs: z.number().int().nonnegative(),
-  evidenceRefs: z.array(EvidenceRefSchema).default([])
+  evidenceRefs: z.array(EvidenceRefSchema).default([]),
 });
 export type StepResult = z.infer<typeof StepResultSchema>;
 
@@ -20,7 +24,7 @@ export const WorkflowResultSchema = z.object({
   verdict: WorkflowVerdictSchema,
   reasons: z.array(z.string()),
   durationMs: z.number().int().nonnegative(),
-  stepResults: z.array(StepResultSchema)
+  stepResults: z.array(StepResultSchema),
 });
 export type WorkflowResult = z.infer<typeof WorkflowResultSchema>;
 
@@ -40,7 +44,7 @@ export const RunReportSchema = z.object({
   environment: z.object({
     os: z.string(),
     node: z.string(),
-    arch: z.string()
-  })
+    arch: z.string(),
+  }),
 });
 export type RunReport = z.infer<typeof RunReportSchema>;

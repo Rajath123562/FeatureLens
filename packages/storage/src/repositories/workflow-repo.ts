@@ -1,5 +1,9 @@
 import { DatabaseManager } from "../db.js";
-import { Workflow, computeCanonicalHash, canonicalJsonStringify } from "@featurelens/core";
+import {
+  Workflow,
+  computeCanonicalHash,
+  canonicalJsonStringify,
+} from "@featurelens/core";
 import crypto from "node:crypto";
 
 export interface WorkflowVersionRecord {
@@ -60,7 +64,7 @@ export class WorkflowRepository {
       params.sourceCommit ?? null,
       params.sourceFingerprint ?? null,
       params.configHash ?? null,
-      params.fixtureId ?? params.workflow.fixture.id
+      params.fixtureId ?? params.workflow.fixture.id,
     );
 
     return {
@@ -75,26 +79,36 @@ export class WorkflowRepository {
       source_commit: params.sourceCommit ?? null,
       source_fingerprint: params.sourceFingerprint ?? null,
       config_hash: params.configHash ?? null,
-      fixture_id: params.fixtureId ?? params.workflow.fixture.id
+      fixture_id: params.fixtureId ?? params.workflow.fixture.id,
     };
   }
 
-  public getVersion(featureId: string, version: number): WorkflowVersionRecord | null {
-    const stmt = this.db.prepare("SELECT * FROM workflow_versions WHERE feature_id = ? AND version = ?");
-    const row = stmt.get(featureId, version) as WorkflowVersionRecord | undefined;
+  public getVersion(
+    featureId: string,
+    version: number,
+  ): WorkflowVersionRecord | null {
+    const stmt = this.db.prepare(
+      "SELECT * FROM workflow_versions WHERE feature_id = ? AND version = ?",
+    );
+    const row = stmt.get(featureId, version) as
+      WorkflowVersionRecord | undefined;
     return row ?? null;
   }
 
-  public getLatestApprovedVersion(featureId: string): WorkflowVersionRecord | null {
+  public getLatestApprovedVersion(
+    featureId: string,
+  ): WorkflowVersionRecord | null {
     const stmt = this.db.prepare(
-      "SELECT * FROM workflow_versions WHERE feature_id = ? AND status = 'approved' ORDER BY version DESC LIMIT 1"
+      "SELECT * FROM workflow_versions WHERE feature_id = ? AND status = 'approved' ORDER BY version DESC LIMIT 1",
     );
     const row = stmt.get(featureId) as WorkflowVersionRecord | undefined;
     return row ?? null;
   }
 
   public listVersions(featureId: string): WorkflowVersionRecord[] {
-    const stmt = this.db.prepare("SELECT * FROM workflow_versions WHERE feature_id = ? ORDER BY version ASC");
+    const stmt = this.db.prepare(
+      "SELECT * FROM workflow_versions WHERE feature_id = ? ORDER BY version ASC",
+    );
     return stmt.all(featureId) as unknown as WorkflowVersionRecord[];
   }
 
@@ -108,8 +122,16 @@ export class WorkflowRepository {
     const id = crypto.randomUUID();
     const timestamp = new Date().toISOString();
     const stmt = this.db.prepare(
-      "INSERT INTO approvals (id, workflow_version_id, reason, previous_hash, current_hash, timestamp, actor_label) VALUES (?, ?, ?, ?, ?, ?, ?)"
+      "INSERT INTO approvals (id, workflow_version_id, reason, previous_hash, current_hash, timestamp, actor_label) VALUES (?, ?, ?, ?, ?, ?, ?)",
     );
-    stmt.run(id, params.workflowVersionId, params.reason, params.previousHash, params.currentHash, timestamp, params.actorLabel);
+    stmt.run(
+      id,
+      params.workflowVersionId,
+      params.reason,
+      params.previousHash,
+      params.currentHash,
+      timestamp,
+      params.actorLabel,
+    );
   }
 }

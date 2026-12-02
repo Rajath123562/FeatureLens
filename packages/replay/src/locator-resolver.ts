@@ -2,15 +2,22 @@ import type { Page, Locator as PlaywrightLocator } from "playwright";
 import { Locator } from "@featurelens/core";
 
 export class AmbiguousLocatorError extends Error {
-  constructor(public readonly count: number, public readonly locator: Locator) {
-    super(`Ambiguous locator matched ${count} elements (spec forbids clicking first match): ${JSON.stringify(locator)}`);
+  constructor(
+    public readonly count: number,
+    public readonly locator: Locator,
+  ) {
+    super(
+      `Ambiguous locator matched ${count} elements (spec forbids clicking first match): ${JSON.stringify(locator)}`,
+    );
     this.name = "AmbiguousLocatorError";
   }
 }
 
 export class LocatorNotFoundError extends Error {
   constructor(public readonly locator: Locator | Locator[]) {
-    super(`Element not found for locator candidates: ${JSON.stringify(locator)}`);
+    super(
+      `Element not found for locator candidates: ${JSON.stringify(locator)}`,
+    );
     this.name = "LocatorNotFoundError";
   }
 }
@@ -21,22 +28,39 @@ export interface ResolvedLocator {
   fallbackUsed: boolean;
 }
 
+function escapeAttr(val: string): string {
+  return val.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
+export function buildPlaywrightLocator(
+  page: Page,
+  candidate: Locator,
+): PlaywrightLocator {
+  switch (candidate.kind) {
+    case "testid":
+      return candidate.value.startsWith("[data-testid=")
+        ? page.locator(candidate.value)
+        : page.locator(`[data-testid="${escapeAttr(candidate.value)}"]`);
+    case "role":
+      return page.getByRole((candidate.role || candidate.value) as any, {
+        name: candidate.text || undefined,
+      });
+    case "label":
+      return page.getByLabel(candidate.value);
+    case "attribute":
+    case "css":
+    default:
+      return page.locator(candidate.value);
+  }
+}
+
 /**
- * Resolves a locator candidate or ordered candidates list:
- * - testid -> [data-testid="..."]
- * - role -> getByRole(...)
- * - label -> getByLabel(...)
- * - attribute -> [name="..."], [placeholder="..."]
- * - css -> scoped selector
- * 
- * Enforces strict uniqueness: count() must equal 1.
- * If count > 1 -> throws AmbiguousLocatorError.
- * If count === 0 -> tries fallback candidates in order.
+ * Resolves a locator candidate or ordered candidates list enforcing strict uniqueness (count === 1).
  */
 export async function resolveLocator(
   page: Page,
   candidateOrCandidates: Locator | Locator[],
-  options?: { timeoutMs?: number }
+  options?: { timeoutMs?: number },
 ): Promise<ResolvedLocator> {
   const candidates = Array.isArray(candidateOrCandidates)
     ? candidateOrCandidates
@@ -47,33 +71,13 @@ export async function resolveLocator(
 
   for (let i = 0; i < candidates.length; i++) {
     const candidate = candidates[i]!;
-    let pwLocator: PlaywrightLocator;
-
-    switch (candidate.kind) {
-      case "testid":
-        pwLocator = page.locator(`[data-testid="${candidate.value}"]`);
-        break;
-      case "role":
-        pwLocator = page.getByRole((candidate.role || candidate.value) as any, {
-          name: candidate.text || undefined,
-        });
-        break;
-      case "label":
-        pwLocator = page.getByLabel(candidate.value);
-        break;
-      case "attribute":
-        pwLocator = page.locator(candidate.value);
-        break;
-      case "css":
-        pwLocator = page.locator(candidate.value);
-        break;
-      default:
-        pwLocator = page.locator(candidate.value);
-    }
+    const pwLocator = buildPlaywrightLocator(page, candidate);
 
     try {
-      // Wait for locator count with bounded timeout
-      await pwLocator.first().waitFor({ state: "attached", timeout: Math.min(timeoutMs, 2000) }).catch(() => {});
+      await pwLocator
+        .first()
+        .waitFor({ state: "attached", timeout: timeoutMs })
+        .catch(() => {});
       const count = await pwLocator.count();
 
       if (count === 1) {
@@ -84,10 +88,14 @@ export async function resolveLocator(
         };
       } else if (count > 1) {
         firstAmbiguous = new AmbiguousLocatorError(count, candidate);
-        // Do not use ambiguous match; continue or throw
       }
-    } catch {
-      // Continue to next candidate
+    } catch (err: any) {
+      if (
+        err?.name === "TargetClosedError" ||
+        /Target closed|browser has been closed/i.test(String(err?.message))
+      ) {
+        throw err;
+      }
     }
   }
 

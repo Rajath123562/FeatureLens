@@ -1,0 +1,6 @@
+# Packaged Customer Journeys J1–J7 & Real-User Runs (U-46, G-06)
+
+- **Executable Automated Journeys**: `tests/real-user/blackbox-journey.test.ts` (7 tests) exercises J1–J7 across packaged fixtures and CLI commands (`init`, `doctor`, `trust`, `features`, `impact`, `check`, `baseline`, `report`, `export`) against unified `.featurelens/featurelens.sqlite`.
+- **Browser Interaction Journeys**: `tests/real-user/browser-interaction.test.ts` (6 tests, 18 recorded interactions in `release-evidence/real-user-testing/INTERACTION_COVERAGE.json`) verifies primary rail navigation, SQLite-persisted feature creation + filtering, Living Architecture Graph node selection + Source Inspector (`OBSERVED`), theme switching (Light/Dark), Settings trust approval (`.featurelens/trust.json`), keyboard focus, and 4 responsive viewports.
+- **Full Surface Deep-Link & Persistence Matrix**: `tests/e2e/graphite-surfaces.test.ts` navigates every logical route `P01..P25`, verifies `page.goBack()`, validates reload persistence from SQLite, checks `Essential` vs `Professional` progressive disclosure, and confirms unauthenticated isolation (`LocalServer Disconnected` without fake fallback items).
+- **Human Beta Boundary (U-52)**: Independent `>= 20` external human developer beta testing remains `UNVERIFIED` and has not been fabricated.

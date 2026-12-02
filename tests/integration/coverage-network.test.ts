@@ -140,7 +140,9 @@ describe("Network Request Observation & Correlation (FL-11)", () => {
     await page.waitForTimeout(200);
 
     const updatedObs = collector.getObservations();
-    const externalReq = updatedObs.find((o) => o.origin.includes("unapproved.evil.com"));
+    const externalReq = updatedObs.find((o) =>
+      o.origin.includes("unapproved.evil.com"),
+    );
     expect(externalReq).toBeDefined();
     expect(externalReq?.blocked).toBe(true);
     expect(externalReq?.status).toBe(0);

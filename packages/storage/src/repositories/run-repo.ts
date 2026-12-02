@@ -31,9 +31,17 @@ export class RunRepository {
     const id = crypto.randomUUID();
     const createdAt = new Date().toISOString();
     const stmt = this.db.prepare(
-      "INSERT INTO runs (id, project_id, base_ref, head_fingerprint, mode, status, created_at, ended_at, integrity_status) VALUES (?, ?, ?, ?, ?, 'INCOMPLETE', ?, NULL, ?)"
+      "INSERT INTO runs (id, project_id, base_ref, head_fingerprint, mode, status, created_at, ended_at, integrity_status) VALUES (?, ?, ?, ?, ?, 'INCOMPLETE', ?, NULL, ?)",
     );
-    stmt.run(id, params.projectId, params.baseRef, params.headFingerprint, params.mode, createdAt, params.integrityStatus);
+    stmt.run(
+      id,
+      params.projectId,
+      params.baseRef,
+      params.headFingerprint,
+      params.mode,
+      createdAt,
+      params.integrityStatus,
+    );
 
     return {
       id,
@@ -44,20 +52,30 @@ export class RunRepository {
       status: "INCOMPLETE",
       created_at: createdAt,
       ended_at: null,
-      integrity_status: params.integrityStatus
+      integrity_status: params.integrityStatus,
     };
   }
 
-  public updateRunStatus(runId: string, status: RunResultVerdict, endedAt?: string): void {
-    const stmt = this.db.prepare("UPDATE runs SET status = ?, ended_at = ? WHERE id = ?");
+  public updateRunStatus(
+    runId: string,
+    status: RunResultVerdict,
+    endedAt?: string,
+  ): void {
+    const stmt = this.db.prepare(
+      "UPDATE runs SET status = ?, ended_at = ? WHERE id = ?",
+    );
     stmt.run(status, endedAt ?? new Date().toISOString(), runId);
   }
 
-  public recordResult(runId: string, workflowVersionId: string, result: WorkflowResult): string {
+  public recordResult(
+    runId: string,
+    workflowVersionId: string,
+    result: WorkflowResult,
+  ): string {
     const resultId = crypto.randomUUID();
     this.db.transaction(() => {
       const stmt = this.db.prepare(
-        "INSERT INTO results (id, run_id, workflow_version_id, risk, verdict, reason_json, duration_ms) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO results (id, run_id, workflow_version_id, risk, verdict, reason_json, duration_ms) VALUES (?, ?, ?, ?, ?, ?, ?)",
       );
       stmt.run(
         resultId,
@@ -66,11 +84,11 @@ export class RunRepository {
         result.risk,
         result.verdict,
         JSON.stringify(result.reasons),
-        result.durationMs
+        result.durationMs,
       );
 
       const stepStmt = this.db.prepare(
-        "INSERT INTO step_results (id, result_id, ordinal, verdict, sanitized_expected_json, sanitized_actual_json, duration_ms, evidence_refs_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO step_results (id, result_id, ordinal, verdict, sanitized_expected_json, sanitized_actual_json, duration_ms, evidence_refs_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       );
 
       for (const step of result.stepResults) {
@@ -82,7 +100,7 @@ export class RunRepository {
           step.expected !== undefined ? JSON.stringify(step.expected) : null,
           step.actual !== undefined ? JSON.stringify(step.actual) : null,
           step.durationMs,
-          JSON.stringify(step.evidenceRefs)
+          JSON.stringify(step.evidenceRefs),
         );
       }
     });
@@ -97,7 +115,9 @@ export class RunRepository {
   }
 
   public listRuns(projectId: string): RunRecord[] {
-    const stmt = this.db.prepare("SELECT * FROM runs WHERE project_id = ? ORDER BY created_at DESC");
+    const stmt = this.db.prepare(
+      "SELECT * FROM runs WHERE project_id = ? ORDER BY created_at DESC",
+    );
     return stmt.all(projectId) as unknown as RunRecord[];
   }
 }

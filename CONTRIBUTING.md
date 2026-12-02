@@ -3,6 +3,7 @@
 Thank you for your interest in contributing to FeatureLens!
 
 ## Code of Conduct
+
 Please read and adhere to our [Code of Conduct](file:///CODE_OF_CONDUCT.md).
 
 ## Development Setup
@@ -26,6 +27,7 @@ npm run format:check
 ```
 
 ## Pull Request Guidelines
+
 1. Every code change must be accompanied by automated tests.
 2. Changes affecting core analysis logic must preserve or improve benchmark recall and precision targets.
 3. UI modifications must comply with `specs/10-design-system.md` and pass the Unslop design gate.

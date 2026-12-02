@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { resolvePathInsideRoot } from "@featurelens/core";
 
 export interface SaveArtifactOptions {
   relativePath: string;
@@ -30,19 +31,15 @@ export class ArtifactStore {
   }
 
   public resolveSafePath(relativePath: string): string {
-    if (relativePath.includes("\0")) {
-      throw new Error(`Null byte detected in path: ${relativePath}`);
+    try {
+      return resolvePathInsideRoot(this.rootDir, relativePath, {
+        allowRoot: false,
+      });
+    } catch (err) {
+      throw new Error(
+        `Path traversal attempt rejected: ${relativePath} (${err instanceof Error ? err.message : String(err)})`,
+      );
     }
-
-    const targetPath = path.resolve(this.rootDir, relativePath);
-    
-    // Strict directory traversal prevention
-    const relativeToRoot = path.relative(this.rootDir, targetPath);
-    if (relativeToRoot.startsWith("..") || path.isAbsolute(relativeToRoot)) {
-      throw new Error(`Path traversal attempt rejected: ${relativePath}`);
-    }
-
-    return targetPath;
   }
 
   public resolvePath(relativePath: string): string {
@@ -57,14 +54,28 @@ export class ArtifactStore {
       fs.mkdirSync(targetDir, { recursive: true, mode: 0o700 });
     }
 
-    const data = Buffer.isBuffer(options.content) ? options.content : Buffer.from(options.content, "utf8");
+    const data = Buffer.isBuffer(options.content)
+      ? options.content
+      : Buffer.from(options.content, "utf8");
     const sha256 = crypto.createHash("sha256").update(data).digest("hex");
     const size = data.length;
 
-    // Atomic write via temporary file
-    const tempFile = path.join(targetDir, `.tmp-${crypto.randomBytes(8).toString("hex")}`);
-    fs.writeFileSync(tempFile, data, { mode: 0o600 });
-    fs.renameSync(tempFile, targetPath);
+    const tempFile = path.join(
+      targetDir,
+      `.tmp-${crypto.randomBytes(8).toString("hex")}`,
+    );
+    try {
+      fs.writeFileSync(tempFile, data, { mode: 0o600 });
+      fs.renameSync(tempFile, targetPath);
+    } finally {
+      try {
+        if (fs.existsSync(tempFile)) {
+          fs.unlinkSync(tempFile);
+        }
+      } catch {
+        // ignore temp cleanup failure
+      }
+    }
 
     const id = crypto.randomUUID();
     return {
@@ -73,7 +84,7 @@ export class ArtifactStore {
       absolutePath: targetPath,
       sha256,
       size,
-      mime: options.mime
+      mime: options.mime,
     };
   }
 
@@ -86,19 +97,21 @@ export class ArtifactStore {
   }
 
   public deleteArtifact(relativePath: string): boolean {
-    try {
-      const targetPath = this.resolveSafePath(relativePath);
-      if (fs.existsSync(targetPath)) {
-        fs.unlinkSync(targetPath);
-        return true;
-      }
-      return false;
-    } catch {
+    const targetPath = this.resolveSafePath(relativePath);
+    if (!fs.existsSync(targetPath)) {
       return false;
     }
+    fs.unlinkSync(targetPath);
+    return true;
   }
 
-  public purgeOlderThan(days: number, dryRun = false): { deletedCount: number; freedBytes: number } {
+  public purgeOlderThan(
+    days: number,
+    dryRun = false,
+  ): { deletedCount: number; freedBytes: number } {
+    if (!Number.isFinite(days) || days < 0) {
+      throw new Error(`Invalid retention days: ${days}`);
+    }
     const thresholdMs = Date.now() - days * 24 * 60 * 60 * 1000;
     let deletedCount = 0;
     let freedBytes = 0;
@@ -111,12 +124,18 @@ export class ArtifactStore {
         if (entry.isDirectory()) {
           scanDir(fullPath);
         } else if (entry.isFile()) {
-          const stats = fs.statSync(fullPath);
-          if (stats.mtimeMs < thresholdMs) {
-            freedBytes += stats.size;
-            deletedCount += 1;
-            if (!dryRun) {
-              fs.unlinkSync(fullPath);
+          try {
+            const stats = fs.statSync(fullPath);
+            if (stats.mtimeMs < thresholdMs) {
+              freedBytes += stats.size;
+              deletedCount += 1;
+              if (!dryRun) {
+                fs.unlinkSync(fullPath);
+              }
+            }
+          } catch (err) {
+            if ((err as NodeJS.ErrnoException)?.code !== "ENOENT") {
+              throw err;
             }
           }
         }

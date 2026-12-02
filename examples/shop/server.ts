@@ -46,7 +46,8 @@ app.post("/api/checkout", (req, res) => {
   }
 
   const pStmt = db.prepare("SELECT * FROM products WHERE id = ?");
-  const prod = pStmt.get(productId) as { id: string; name: string; price: number; inventory: number } | undefined;
+  const prod = pStmt.get(productId) as
+    { id: string; name: string; price: number; inventory: number } | undefined;
   if (!prod) {
     return res.status(404).json({ error: "Product not found" });
   }
@@ -61,11 +62,20 @@ app.post("/api/checkout", (req, res) => {
   // Transaction
   db.exec("BEGIN");
   try {
-    const decStmt = db.prepare("UPDATE products SET inventory = inventory - ? WHERE id = ?");
+    const decStmt = db.prepare(
+      "UPDATE products SET inventory = inventory - ? WHERE id = ?",
+    );
     decStmt.run(quantity, productId);
 
     const ordStmt = db.prepare("INSERT INTO orders VALUES (?, ?, ?, ?, ?, ?)");
-    ordStmt.run(orderId, productId, quantity, total, "CONFIRMED", new Date().toISOString());
+    ordStmt.run(
+      orderId,
+      productId,
+      quantity,
+      total,
+      "CONFIRMED",
+      new Date().toISOString(),
+    );
     db.exec("COMMIT");
 
     return res.status(200).json({
@@ -75,7 +85,7 @@ app.post("/api/checkout", (req, res) => {
       currency: "USD",
       productId,
       quantity,
-      paymentMethod: paymentMethod ? "[VERIFIED_FIXTURE]" : "card"
+      paymentMethod: paymentMethod ? "[VERIFIED_FIXTURE]" : "card",
     });
   } catch (err: any) {
     db.exec("ROLLBACK");

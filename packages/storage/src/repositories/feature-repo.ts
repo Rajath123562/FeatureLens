@@ -17,11 +17,15 @@ export class FeatureRepository {
     this.db = db;
   }
 
-  public create(projectId: string, name: string, description: string): FeatureRecord {
+  public create(
+    projectId: string,
+    name: string,
+    description: string,
+  ): FeatureRecord {
     const id = crypto.randomUUID();
     const createdAt = new Date().toISOString();
     const stmt = this.db.prepare(
-      "INSERT INTO features (id, project_id, name, description, created_at, archived_at) VALUES (?, ?, ?, ?, ?, NULL)"
+      "INSERT INTO features (id, project_id, name, description, created_at, archived_at) VALUES (?, ?, ?, ?, ?, NULL)",
     );
     stmt.run(id, projectId, name, description, createdAt);
 
@@ -31,7 +35,7 @@ export class FeatureRepository {
       name,
       description,
       created_at: createdAt,
-      archived_at: null
+      archived_at: null,
     };
   }
 
@@ -41,7 +45,10 @@ export class FeatureRepository {
     return row ?? null;
   }
 
-  public listByProject(projectId: string, includeArchived = false): FeatureRecord[] {
+  public listByProject(
+    projectId: string,
+    includeArchived = false,
+  ): FeatureRecord[] {
     const sql = includeArchived
       ? "SELECT * FROM features WHERE project_id = ? ORDER BY created_at DESC"
       : "SELECT * FROM features WHERE project_id = ? AND archived_at IS NULL ORDER BY created_at DESC";
@@ -51,7 +58,9 @@ export class FeatureRepository {
 
   public archive(id: string): void {
     const archivedAt = new Date().toISOString();
-    const stmt = this.db.prepare("UPDATE features SET archived_at = ? WHERE id = ?");
+    const stmt = this.db.prepare(
+      "UPDATE features SET archived_at = ? WHERE id = ?",
+    );
     stmt.run(archivedAt, id);
   }
 }

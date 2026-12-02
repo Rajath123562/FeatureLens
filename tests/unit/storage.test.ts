@@ -7,7 +7,7 @@ import {
   WorkflowRepository,
   SessionRepository,
   JobRepository,
-  ArtifactStore
+  ArtifactStore,
 } from "@featurelens/storage";
 import { Workflow } from "@featurelens/core";
 import fs from "node:fs";
@@ -33,7 +33,9 @@ describe("Database & Migrations (FL-12)", () => {
     expect(migrator.getCurrentVersion()).toBe(1);
 
     // Verify tables exist
-    const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[];
+    const tables = db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table'")
+      .all() as { name: string }[];
     const tableNames = tables.map((t) => t.name);
     expect(tableNames).toContain("meta");
     expect(tableNames).toContain("projects");
@@ -56,7 +58,9 @@ describe("Database & Migrations (FL-12)", () => {
     const migrator = new MigrationManager(db);
     migrator.migrate();
 
-    db.prepare("UPDATE meta SET value = '99' WHERE key = 'schema_version'").run();
+    db.prepare(
+      "UPDATE meta SET value = '99' WHERE key = 'schema_version'",
+    ).run();
     expect(() => migrator.migrate()).toThrow(/newer than application version/);
   });
 
@@ -66,7 +70,9 @@ describe("Database & Migrations (FL-12)", () => {
 
     expect(() => {
       db.transaction(() => {
-        db.prepare("INSERT INTO projects (id, canonical_root, config_hash, created_at) VALUES ('p1', '/root', 'h1', 'now')").run();
+        db.prepare(
+          "INSERT INTO projects (id, canonical_root, config_hash, created_at) VALUES ('p1', '/root', 'h1', 'now')",
+        ).run();
         throw new Error("Intentional failure inside transaction");
       });
     }).toThrow("Intentional failure inside transaction");
@@ -80,7 +86,9 @@ describe("Database & Migrations (FL-12)", () => {
     migrator.migrate();
 
     expect(() => {
-      db.prepare("INSERT INTO features (id, project_id, name, description, created_at) VALUES ('f1', 'nonexistent_project', 'feat', 'desc', 'now')").run();
+      db.prepare(
+        "INSERT INTO features (id, project_id, name, description, created_at) VALUES ('f1', 'nonexistent_project', 'feat', 'desc', 'now')",
+      ).run();
     }).toThrow(/FOREIGN KEY constraint failed/);
   });
 });
@@ -116,7 +124,11 @@ describe("Repositories (FL-12, FL-17)", () => {
     const featureRepo = new FeatureRepository(db);
 
     const project = projectRepo.createOrGet("/my/proj", "cfg1");
-    const feat = featureRepo.create(project.id, "Checkout", "Cart checkout flow");
+    const feat = featureRepo.create(
+      project.id,
+      "Checkout",
+      "Cart checkout flow",
+    );
     expect(feat.id).toBeDefined();
 
     const activeList = featureRepo.listByProject(project.id);
@@ -150,7 +162,7 @@ describe("Repositories (FL-12, FL-17)", () => {
           id: "step-1",
           ordinal: 0,
           type: "goto",
-          value: { literal: "/login" }
+          value: { literal: "/login" },
         },
         {
           id: "step-2",
@@ -159,13 +171,13 @@ describe("Repositories (FL-12, FL-17)", () => {
           assertion: {
             type: "visible",
             target: { kind: "role", value: "button", text: "Submit" },
-            expected: true
-          }
-        }
+            expected: true,
+          },
+        },
       ],
       fixture: { id: "default" },
       required: true,
-      declaredDependencies: ["src/Login.tsx"]
+      declaredDependencies: ["src/Login.tsx"],
     };
 
     const v1 = workflowRepo.saveVersion({
@@ -174,7 +186,7 @@ describe("Repositories (FL-12, FL-17)", () => {
       status: "approved",
       workflow: sampleWorkflow,
       approvedAt: new Date().toISOString(),
-      approvalReason: "Initial approved baseline"
+      approvalReason: "Initial approved baseline",
     });
 
     expect(v1.sha256).toBeDefined();
@@ -189,7 +201,7 @@ describe("Repositories (FL-12, FL-17)", () => {
       reason: "Initial approval verified",
       previousHash: null,
       currentHash: v1.sha256,
-      actorLabel: "developer"
+      actorLabel: "developer",
     });
 
     const versions = workflowRepo.listVersions(feat.id);
@@ -233,7 +245,7 @@ describe("ArtifactStore (FL-12, FL-21, FL-22)", () => {
     const info = store.saveArtifact({
       relativePath: "runs/run-1/report.json",
       content: JSON.stringify({ status: "PASS" }),
-      mime: "application/json"
+      mime: "application/json",
     });
 
     expect(info.sha256).toMatch(/^[a-f0-9]{64}$/);
@@ -252,7 +264,7 @@ describe("ArtifactStore (FL-12, FL-21, FL-22)", () => {
       store.saveArtifact({
         relativePath: "../../../malicious.txt",
         content: "evil",
-        mime: "text/plain"
+        mime: "text/plain",
       });
     }).toThrow(/traversal/i);
   });
@@ -261,13 +273,13 @@ describe("ArtifactStore (FL-12, FL-21, FL-22)", () => {
     store.saveArtifact({
       relativePath: "old/data.txt",
       content: "old",
-      mime: "text/plain"
+      mime: "text/plain",
     });
 
     store.saveArtifact({
       relativePath: "new/data.txt",
       content: "new",
-      mime: "text/plain"
+      mime: "text/plain",
     });
 
     // Artificially change mtime of old file to 10 days ago
