@@ -18,9 +18,13 @@ export function CheckoutButton() {
 }
     `.trim();
 
-    const result = transformJsxSource(sourceCode, "src/components/CheckoutButton.tsx", manifest);
+    const result = transformJsxSource(
+      sourceCode,
+      "src/components/CheckoutButton.tsx",
+      manifest,
+    );
     expect(result.transformed).toBe(true);
-    expect(result.code).toContain('data-fl-id=');
+    expect(result.code).toContain("data-fl-id=");
     expect(manifest.size()).toBeGreaterThan(0);
 
     // Verify manifest entry maps to file and line
@@ -36,7 +40,11 @@ export function CheckoutButton() {
   it("never instruments files in node_modules or non-JSX files (FL-08)", () => {
     const manifest = new SourceManifest();
     const vendorCode = `<div className="vendor-ui">Test</div>`;
-    const res1 = transformJsxSource(vendorCode, "node_modules/vendor/index.jsx", manifest);
+    const res1 = transformJsxSource(
+      vendorCode,
+      "node_modules/vendor/index.jsx",
+      manifest,
+    );
     expect(res1.transformed).toBe(false);
     expect(res1.code).not.toContain("data-fl-id=");
 
@@ -55,7 +63,7 @@ describe("Locator Generation & Ranking (FL-09)", () => {
       accessibleName: "Submit Order",
       labelText: "Submit",
       name: "btn_submit",
-      id: "submit-btn"
+      id: "submit-btn",
     });
 
     expect(locators[0]?.kind).toBe("testid");
@@ -115,7 +123,7 @@ describe("Browser Recorder & Source Inspection (FL-07, FL-09)", () => {
       file: "src/Checkout.tsx",
       line: 45,
       column: 10,
-      fileHash: "sha-abc"
+      fileHash: "sha-abc",
     });
 
     let inspectResult: any = null;
@@ -124,7 +132,7 @@ describe("Browser Recorder & Source Inspection (FL-07, FL-09)", () => {
       manifest,
       onInspect: (sourceRef, locator) => {
         inspectResult = { sourceRef, locator };
-      }
+      },
     });
 
     await recorder.start(serverUrl);
@@ -154,7 +162,7 @@ describe("Browser Recorder & Source Inspection (FL-07, FL-09)", () => {
 
   it("records user actions and masks password inputs as variable references (FL-09)", async () => {
     const recorder = new BrowserRecorder({
-      headless: true
+      headless: true,
     });
 
     await recorder.start(serverUrl);
@@ -168,7 +176,10 @@ describe("Browser Recorder & Source Inspection (FL-07, FL-09)", () => {
     expect(steps1[0]?.locator.kind).toBe("testid");
 
     // Fill password input
-    await (recorder as any).page.fill("input[data-testid='pwd-input']", "super-secret-password-123");
+    await (recorder as any).page.fill(
+      "input[data-testid='pwd-input']",
+      "super-secret-password-123",
+    );
     const steps2 = await recorder.waitForAction(2);
     expect(steps2.length).toBe(2);
     expect(steps2[1]?.type).toBe("fill");

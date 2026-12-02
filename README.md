@@ -1,27 +1,114 @@
 # FeatureLens
 
-> Record a feature. See its execution path. Catch regressions after code changes.
+**Local-first regression firewall & cryptographic Evidence Passport for AI-assisted coding.**
 
-FeatureLens is a local-first developer instrument for React, Vite, Node, and Express applications. It records working user workflows in Chromium, maps DOM interactions to host JSX lines and backend Express routes, analyzes Git changes to predict affected features, and replays protected flows with deterministic assertions.
+Record working user workflows once, inspect live browser-to-source execution graphs, verify only git-impacted features after edits, compare competing fixes in isolated git worktrees, and hand coding agents tamper-evident proofs over MCP.
 
 ---
 
-## Quickstart
+## Try It in 30 Seconds (`npx featurelens demo`)
 
 ```bash
-# 1. Install FeatureLens locally or use via npx
+npx featurelens demo
+```
+
+Boots the bundled `examples/shop` app with a seeded checkout workflow and an intentional 1-line regression, then opens the Graphite Workbench directly to **P06 Git Impact Radar**, **P03 Application Graph**, and **P14 Repair Arena**.
+
+> **[Demo Media Placeholder — 25s Dark-Mode Graphite Walkthrough]**  
+> `<!-- Place dark-mode 1440x900 GIF/MP4 capture of npx featurelens demo here before public showcase -->`
+
+---
+
+## Architecture
+
+```
++-----------------------+      traceparent       +--------------------------+
+|  Target Web App       | ---------------------> |  Backend & SQLite/PG     |
+|  (Chromium / Vite)    |                        |  (@featurelens/node-sdk) |
++-----------+-----------+                        +------------+-------------+
+            | DOM + Network + Coverage Spans                  |
+            v                                                 v
++---------------------------------------------------------------------------+
+|  FeatureLens Local Engine (127.0.0.1 loopback only)                       |
+|  - ReplayRunner (allowlisted Playwright + Hermetic HAR/Clock mode)        |
+|  - StaticDependencyGraph (TS Compiler API AST + tsconfig paths)           |
+|  - ChangeImpactRadar + BugTimeMachine (git worktree bisect)               |
+|  - RepairArena (isolated worktree patch verification)                     |
+|  - EvidencePassport (SHA-256 + Ed25519/HMAC manifest verification)        |
++-------------------+-----------------------------------+-------------------+
+                    |                                   |
+                    v                                   v
+      +---------------------------+       +---------------------------+
+      |  Graphite Workbench UI    |       |  MCP Server (stdio)       |
+      |  25 Surfaces · WCAG AA    |       |  JSON-RPC 2.0 (64 KiB cap)|
+      +---------------------------+       +---------------------------+
+```
+
+---
+
+## MCP Setup (3-Line Copy-Paste for AI Coding Agents)
+
+### Claude Code (`~/.claude.json` or `.mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "featurelens": {
+      "command": "npx",
+      "args": ["featurelens", "mcp", "--project", "."]
+    }
+  }
+}
+```
+
+### Cursor (`.cursor/mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "featurelens": {
+      "command": "npx",
+      "args": ["featurelens", "mcp", "--project", "."]
+    }
+  }
+}
+```
+
+### Windsurf (`~/.codeium/windsurf/mcp_config.json`)
+
+```json
+{
+  "mcpServers": {
+    "featurelens": {
+      "command": "npx",
+      "args": ["featurelens", "mcp", "--project", "."]
+    }
+  }
+}
+```
+
+### Gemini CLI (`~/.gemini/settings.json`)
+
+```json
+{
+  "mcpServers": {
+    "featurelens": {
+      "command": "npx",
+      "args": ["featurelens", "mcp", "--project", "."]
+    }
+  }
+}
+```
+
+---
+
+## Quickstart (Existing Repository)
+
+```bash
 npm install --save-dev featurelens
-
-# 2. Run environment doctor check
 npx featurelens doctor
-
-# 3. Detect and initialize project configuration
 npx featurelens init
-
-# 4. Explicitly trust the repository to allow local dev execution
-npx featurelens trust
-
-# 5. Launch the local workbench
+npx featurelens trust --yes
 npx featurelens open
 ```
 
@@ -29,42 +116,30 @@ npx featurelens open
 
 ## Core Capabilities
 
-- **Deterministic Record & Replay**: Record Playwright browser sessions, generate ranked locators, and assert visual and response expectations without arbitrary sleeps.
-- **Click-to-Code Mapping**: Dev-only Vite JSX plugin injects non-invasive source tracking markers, resolving DOM elements to source file, line, and column.
-- **Distributed Trace Context**: Propagates W3C `traceparent` headers through Express middleware and SQLite/PostgreSQL database operations.
-- **Static Impact Analysis**: NUL-delimited git diff parsing and TypeScript AST reverse-dependency graph identify affected workflows and compute blast radius.
-- **Anti-Tampering Protection**: Rejects unauthorized deletions or modifications to protected baseline assertions.
-- **Model Context Protocol (MCP)**: Local stdio JSON-RPC 2.0 server gives AI coding agents structured access to feature graphs, impact predictions, and evidence-backed repair prompts (`FIX_PROMPT.md`).
-
----
-
-## Supported Stacks
-
-| Component | Supported Technologies | Unsupported / Generic Fallback |
-| :--- | :--- | :--- |
-| **Frontend** | React 18 / 19 with Vite 5 / 6 | Next.js SSR, Vue, Angular, Svelte (generic mode) |
-| **Backend** | Node.js v24+ with Express 4 / 5 | NestJS, Fastify, Go, Python, Java |
-| **Database** | Native SQLite (`node:sqlite`), PostgreSQL | MongoDB, DynamoDB, MySQL |
-| **Browser** | Chromium 1255 via Playwright | WebKit, Firefox |
+- **Deterministic Record & Replay**: Playwright Chromium replay with ranked locators, strict origin allowlists, and optional hermetic HAR/Clock/PRNG determinism (`ReplayRunner`).
+- **AST-Backed Git Impact Radar**: NUL-delimited git diff parser paired with TypeScript Compiler API AST graph (`tsconfig.json` `paths` + ESM `.js`->`.ts` resolution).
+- **Bug Time Machine & Repair Arena**: Isolated git worktree bisect (`git bisect skip` on untestable commits) and automated patch verification in ephemeral sandboxes.
+- **Evidence Passport & SafeZip Bundles**: Canonical RFC 8785 hashes, Ed25519 / HMAC-SHA256 signatures, EOCD-validated ZIP bundles, and copy-ready `FIX_PROMPT.md`.
+- **Framework & Database Adapters**: React + Vite, Next.js App Router, Express, Fastify/Hono, SQLite (`node:sqlite`), PostgreSQL, and Generic Browser fallback.
 
 ---
 
 ## Documentation
 
-- [Quickstart Guide](file:///docs/quickstart.md)
-- [CLI Reference](file:///docs/cli.md)
-- [Configuration Reference](file:///docs/config.md)
-- [Recording & Assertions](file:///docs/recording.md)
-- [Instrumentation & Tracing](file:///docs/instrumentation.md)
-- [Git Impact Analysis](file:///docs/impact.md)
-- [MCP Server Specification](file:///docs/mcp.md)
-- [CI / GitHub Actions Integration](file:///docs/ci.md)
-- [Security & Privacy Boundaries](file:///docs/privacy.md)
-- [Troubleshooting & FAQ](file:///docs/troubleshooting.md)
-- [Known Limitations](file:///docs/limitations.md)
-- [Architecture & Design Tokens](file:///docs/architecture.md)
+- [Quickstart Guide](docs/quickstart.md)
+- [CLI Reference](docs/cli.md)
+- [Configuration Reference](docs/config.md)
+- [Recording & Assertions](docs/recording.md)
+- [Instrumentation & Tracing](docs/instrumentation.md)
+- [Git Impact Analysis](docs/impact.md)
+- [MCP Server Specification](docs/mcp.md)
+- [CI / GitHub Actions Integration](docs/ci.md)
+- [Security & Privacy Boundaries](docs/privacy.md)
+- [Troubleshooting & FAQ](docs/troubleshooting.md)
+- [Architecture & Design Tokens](docs/architecture.md)
 
 ---
 
 ## License
-FeatureLens is licensed under the Apache License 2.0. See [LICENSE](file:///LICENSE) and [NOTICE](file:///NOTICE) for details.
+
+FeatureLens is licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for details.

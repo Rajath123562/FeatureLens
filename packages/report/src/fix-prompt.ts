@@ -13,7 +13,10 @@ export interface FixPromptOptions {
  * - Explicit instruction forbidding weakening assertions or tampering with baseline test.
  * - Strictly escapes any target-derived content to prevent prompt injection.
  */
-export function renderFixPrompt(report: RunReport, options: FixPromptOptions = {}): string {
+export function renderFixPrompt(
+  report: RunReport,
+  options: FixPromptOptions = {},
+): string {
   const failingResults = report.results.filter((r) => r.verdict === "FAIL");
 
   if (failingResults.length === 0) {
@@ -24,12 +27,20 @@ export function renderFixPrompt(report: RunReport, options: FixPromptOptions = {
 
   lines.push(`# FeatureLens Bug Repair Task: Regression Detected`);
   lines.push(``);
-  lines.push(`A regression was detected in project \`${report.projectId}\` during run \`${report.runId}\`.`);
-  lines.push(`Your objective is to fix the underlying implementation code so that all protected workflows pass.`);
+  lines.push(
+    `A regression was detected in project \`${report.projectId}\` during run \`${report.runId}\`.`,
+  );
+  lines.push(
+    `Your objective is to fix the underlying implementation code so that all protected workflows pass.`,
+  );
   lines.push(``);
   lines.push(`> [!IMPORTANT]`);
-  lines.push(`> **STRICT CONSTRAINT**: You MUST fix the implementation code to meet the declared requirements.`);
-  lines.push(`> You are STRICTLY FORBIDDEN from tampering with tests: DO NOT weaken, remove, or modify the protected test assertions,`);
+  lines.push(
+    `> **STRICT CONSTRAINT**: You MUST fix the implementation code to meet the declared requirements.`,
+  );
+  lines.push(
+    `> You are STRICTLY FORBIDDEN from tampering with tests: DO NOT weaken, remove, or modify the protected test assertions,`,
+  );
   lines.push(`> altering baseline hashes, or approving a failing candidate.`);
   lines.push(``);
 
@@ -37,7 +48,9 @@ export function renderFixPrompt(report: RunReport, options: FixPromptOptions = {
   lines.push(``);
 
   for (const wf of failingResults) {
-    lines.push(`### Workflow: \`${wf.workflowId}\` (Feature: \`${wf.featureId}\`)`);
+    lines.push(
+      `### Workflow: \`${wf.workflowId}\` (Feature: \`${wf.featureId}\`)`,
+    );
     lines.push(`- **Risk Classification**: ${wf.risk}`);
     lines.push(`- **Reasons**:`);
     for (const r of wf.reasons) {
@@ -48,17 +61,24 @@ export function renderFixPrompt(report: RunReport, options: FixPromptOptions = {
     lines.push(`- **Failed Assertions**:`);
     for (const step of failedSteps) {
       lines.push(`  - Step **#${step.ordinal}**:`);
-      lines.push(`    - Expected: \`${escapePromptText(JSON.stringify(step.expected))}\``);
-      lines.push(`    - Actual: \`${escapePromptText(JSON.stringify(step.actual))}\``);
+      lines.push(
+        `    - Expected: \`${escapePromptText(JSON.stringify(step.expected))}\``,
+      );
+      lines.push(
+        `    - Actual: \`${escapePromptText(JSON.stringify(step.actual))}\``,
+      );
     }
     lines.push(``);
   }
 
-  if (options.sourceSnippets && Object.keys(options.sourceSnippets).length > 0) {
+  if (
+    options.sourceSnippets &&
+    Object.keys(options.sourceSnippets).length > 0
+  ) {
     lines.push(`## Relevant Source Files & Context`);
     lines.push(``);
     for (const [filePath, snippet] of Object.entries(options.sourceSnippets)) {
-      lines.push(`### \`${filePath}\``);
+      lines.push(`### \`${escapePromptText(filePath)}\``);
       lines.push("```typescript");
       lines.push(escapePromptText(snippet));
       lines.push("```");

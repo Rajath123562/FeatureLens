@@ -18,7 +18,7 @@ export interface BaselineWorkflowRecord {
  */
 export function detectBaselineTampering(
   currentWorkflows: Workflow[],
-  trustedBaselines: BaselineWorkflowRecord[]
+  trustedBaselines: BaselineWorkflowRecord[],
 ): TamperDetectionResult {
   const violations: TamperViolation[] = [];
   const currentMap = new Map(currentWorkflows.map((w) => [w.id, w]));
@@ -49,7 +49,8 @@ export function detectBaselineTampering(
     if (
       baseWf.fixture.id !== current.fixture.id ||
       baseWf.fixture.locale !== current.fixture.locale ||
-      JSON.stringify(baseWf.fixture.viewport) !== JSON.stringify(current.fixture.viewport)
+      JSON.stringify(baseWf.fixture.viewport) !==
+        JSON.stringify(current.fixture.viewport)
     ) {
       violations.push({
         type: "FIXTURE_MODIFIED",
@@ -59,8 +60,12 @@ export function detectBaselineTampering(
     }
 
     // 3. Check for modified/deleted steps or assertions
-    const baseAssertions = baseWf.steps.filter((s) => s.type === "assert" || s.assertion);
-    const currentAssertions = current.steps.filter((s) => s.type === "assert" || s.assertion);
+    const baseAssertions = baseWf.steps.filter(
+      (s) => s.type === "assert" || s.assertion,
+    );
+    const currentAssertions = current.steps.filter(
+      (s) => s.type === "assert" || s.assertion,
+    );
 
     if (currentAssertions.length < baseAssertions.length) {
       violations.push({
@@ -71,7 +76,11 @@ export function detectBaselineTampering(
     }
 
     // Compare individual assertions
-    for (let i = 0; i < Math.min(baseAssertions.length, currentAssertions.length); i++) {
+    for (
+      let i = 0;
+      i < Math.min(baseAssertions.length, currentAssertions.length);
+      i++
+    ) {
       const baseAssert = baseAssertions[i]!.assertion;
       const currAssert = currentAssertions[i]!.assertion;
       if (JSON.stringify(baseAssert) !== JSON.stringify(currAssert)) {
@@ -93,7 +102,10 @@ export function detectBaselineTampering(
     }
 
     // Generic hash mismatch if no specific rule caught it
-    if (violations.length === 0 || !violations.some((v) => v.workflowId === current.id)) {
+    if (
+      violations.length === 0 ||
+      !violations.some((v) => v.workflowId === current.id)
+    ) {
       violations.push({
         type: "HASH_MISMATCH",
         workflowId: current.id,

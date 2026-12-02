@@ -14,21 +14,24 @@ describe("Agent Context, Repair Arena & Evidence Passport (P17, P18, P19, P22 / 
       {
         task: "Fix cart total display",
         projectRoot: "/mock/repo",
-        maxBytes: 1024
+        maxBytes: 1024,
       },
       undefined,
       [
         {
           path: "src/utils/tax.ts",
-          content: "export function calcTax() {\n  const secret = 'Bearer super_secret_jwt_token_12345';\n  return 42;\n}"
-        }
-      ]
+          content:
+            "export function calcTax() {\n  const secret = 'Bearer super_secret_jwt_token_12345';\n  return 42;\n}",
+        },
+      ],
     );
 
     expect(pkg.schemaVersion).toBe(1);
     expect(pkg.redacted).toBe(true);
     expect(pkg.sourceSnippets.length).toBe(1);
-    expect(pkg.sourceSnippets[0]?.lines).not.toContain("super_secret_jwt_token_12345");
+    expect(pkg.sourceSnippets[0]?.lines).not.toContain(
+      "super_secret_jwt_token_12345",
+    );
     expect(pkg.sourceSnippets[0]?.lines).toContain("Bearer [REDACTED]");
     expect(pkg.estimatedTokens).toBeGreaterThan(0);
     expect(pkg.byteSize).toBeLessThanOrEqual(1024);
@@ -38,11 +41,13 @@ describe("Agent Context, Repair Arena & Evidence Passport (P17, P18, P19, P22 / 
       "/mock/repo",
       ["src/utils/tax.ts"],
       ["wf-checkout"],
-      ["#total-price"]
+      ["#total-price"],
     );
     expect(preflight.riskLevel).toBe("MEDIUM");
     expect(preflight.impactedWorkflows).toContain("wf-checkout");
-    expect(preflight.recommendation).toContain("targeted verification required");
+    expect(preflight.recommendation).toContain(
+      "targeted verification required",
+    );
   });
 
   it("U-34: RepairArena evaluates competing patches, disqualifies tampered patches, and selects clean winner", () => {
@@ -53,26 +58,38 @@ describe("Agent Context, Repair Arena & Evidence Passport (P17, P18, P19, P22 / 
         id: "cand-tamper",
         name: "Patch A (Tampering)",
         patchContent: `diff --git a/tests/checkout.test.ts\n- assert_text "$42.00"\n+ assert_text "$0.00"`,
-        linesChanged: 2
+        linesChanged: 2,
       },
       {
         id: "cand-clean",
         name: "Patch B (Clean fix)",
         patchContent: `diff --git a/src/utils/tax.ts\n+ return calculateRealTotal();`,
-        linesChanged: 5
+        linesChanged: 5,
       },
       {
         id: "cand-regression",
         name: "Patch C (Regressing)",
         patchContent: `diff --git a/src/utils/tax.ts\n+ return 0;`,
-        linesChanged: 1
-      }
+        linesChanged: 1,
+      },
     ];
 
     const simulatedOutcomes = {
-      "cand-tamper": { fixesTarget: true, regressedWorkflowsCount: 0, modifiesProtectedTests: true },
-      "cand-clean": { fixesTarget: true, regressedWorkflowsCount: 0, modifiesProtectedTests: false },
-      "cand-regression": { fixesTarget: true, regressedWorkflowsCount: 2, modifiesProtectedTests: false }
+      "cand-tamper": {
+        fixesTarget: true,
+        regressedWorkflowsCount: 0,
+        modifiesProtectedTests: true,
+      },
+      "cand-clean": {
+        fixesTarget: true,
+        regressedWorkflowsCount: 0,
+        modifiesProtectedTests: false,
+      },
+      "cand-regression": {
+        fixesTarget: true,
+        regressedWorkflowsCount: 2,
+        modifiesProtectedTests: false,
+      },
     };
 
     const result = arena.evaluateCandidates(candidates, simulatedOutcomes);
@@ -80,11 +97,17 @@ describe("Agent Context, Repair Arena & Evidence Passport (P17, P18, P19, P22 / 
     expect(result.verdict).toBe("WINNER_SELECTED");
     expect(result.recommendedCandidateId).toBe("cand-clean");
 
-    const tamperResult = result.candidates.find((c) => c.candidateId === "cand-tamper");
+    const tamperResult = result.candidates.find(
+      (c) => c.candidateId === "cand-tamper",
+    );
     expect(tamperResult?.disqualified).toBe(true);
-    expect(tamperResult?.disqualificationReason).toContain("Security violation");
+    expect(tamperResult?.disqualificationReason).toContain(
+      "Security violation",
+    );
 
-    const cleanResult = result.candidates.find((c) => c.candidateId === "cand-clean");
+    const cleanResult = result.candidates.find(
+      (c) => c.candidateId === "cand-clean",
+    );
     expect(cleanResult?.disqualified).toBe(false);
     expect(cleanResult?.fixedTargetDefect).toBe(true);
     expect(cleanResult?.regressionsIntroduced).toBe(0);
@@ -106,16 +129,21 @@ describe("Agent Context, Repair Arena & Evidence Passport (P17, P18, P19, P22 / 
       status: "PASSED",
       verifierDigest: "digest-fl-v2",
       assertionResults: [
-        { workflowId: "wf-checkout", assertionId: "total-price", verdict: "PASS" }
+        {
+          workflowId: "wf-checkout",
+          assertionId: "total-price",
+          verdict: "PASS",
+        },
       ],
       evidenceManifest: [
         {
           relativePath: "report.json",
           byteSize: 18,
-          sha256: "b6f89c66585dc7cc1460d1411efeaffe8f07ad00249428cf37a725c8d5339d78",
-          mime: "application/json"
-        }
-      ]
+          sha256:
+            "b6f89c66585dc7cc1460d1411efeaffe8f07ad00249428cf37a725c8d5339d78",
+          mime: "application/json",
+        },
+      ],
     });
 
     expect(passport.passportId).toMatch(/^pass-/);
@@ -130,7 +158,9 @@ describe("Agent Context, Repair Arena & Evidence Passport (P17, P18, P19, P22 / 
     const tamperedPassport = { ...passport, status: "FAILED" as const };
     const tamperedVerify = manager.verifyPassport(tamperedPassport);
     expect(tamperedVerify.valid).toBe(false);
-    expect(tamperedVerify.errors.some((e) => e.includes("TAMPERED"))).toBe(true);
+    expect(tamperedVerify.errors.some((e) => e.includes("TAMPERED"))).toBe(
+      true,
+    );
 
     // Clean up
     try {

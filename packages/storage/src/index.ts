@@ -2,6 +2,7 @@ export * from "./db.js";
 export * from "./migrations/index.js";
 export * from "./migrations/v1.js";
 export * from "./migrations/v2.js";
+export * from "./migrations/v3.js";
 export * from "./artifact-store.js";
 export * from "./repositories/project-repo.js";
 export * from "./repositories/feature-repo.js";

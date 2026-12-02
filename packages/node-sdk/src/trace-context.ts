@@ -16,9 +16,13 @@ const ALL_ZEROS_SPAN = "0000000000000000";
  * Format: 00-{traceId}-{spanId}-{traceFlags}
  * Example: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
  */
-export function parseTraceParent(header: string | undefined | null): TraceContext | null {
+export function parseTraceParent(
+  header: string | undefined | null,
+): TraceContext | null {
   if (!header || typeof header !== "string") return null;
-  const match = header.trim().match(/^([a-f0-9]{2})-([a-f0-9]{32})-([a-f0-9]{16})-([a-f0-9]{2})$/i);
+  const match = header
+    .trim()
+    .match(/^([a-f0-9]{2})-([a-f0-9]{32})-([a-f0-9]{16})-([a-f0-9]{2})$/i);
   if (!match) return null;
 
   const version = match[1]!.toLowerCase();
@@ -26,8 +30,12 @@ export function parseTraceParent(header: string | undefined | null): TraceContex
   const spanId = match[3]!.toLowerCase();
   const traceFlags = match[4]!.toLowerCase();
 
-  // Validate non-all-zero values according to W3C spec
-  if (traceId === ALL_ZEROS_TRACE || spanId === ALL_ZEROS_SPAN) {
+  // Validate non-all-zero values and reject invalid W3C version ff
+  if (
+    version === "ff" ||
+    traceId === ALL_ZEROS_TRACE ||
+    spanId === ALL_ZEROS_SPAN
+  ) {
     return null;
   }
 
@@ -48,10 +56,11 @@ export function formatTraceParent(context: TraceContext): string {
 export const formatTraceparent = formatTraceParent;
 
 export function extractTraceContext(
-  headers: Record<string, string | string[] | undefined> | undefined | null
+  headers: Record<string, string | string[] | undefined> | undefined | null,
 ): TraceContext | null {
   if (!headers) return null;
-  const raw = headers["traceparent"] || headers["Traceparent"] || headers["TRACEPARENT"];
+  const raw =
+    headers["traceparent"] || headers["Traceparent"] || headers["TRACEPARENT"];
   const header = Array.isArray(raw) ? raw[0] : raw;
   return parseTraceParent(header);
 }

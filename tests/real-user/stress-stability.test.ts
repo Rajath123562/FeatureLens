@@ -2,7 +2,12 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { DatabaseManager, MigrationManager, ProjectRepository, FeatureRepository } from "@featurelens/storage";
+import {
+  DatabaseManager,
+  MigrationManager,
+  ProjectRepository,
+  FeatureRepository,
+} from "@featurelens/storage";
 import { StaticDependencyGraph } from "@featurelens/impact";
 
 describe("Stress & Stability Testing", () => {
@@ -32,7 +37,11 @@ describe("Stress & Stability Testing", () => {
     const initialHeap = process.memoryUsage().heapUsed;
 
     for (let i = 0; i < 50; i++) {
-      featRepo.create(proj.id, `stress-feat-${i}`, `Feature description iteration ${i}`);
+      featRepo.create(
+        proj.id,
+        `stress-feat-${i}`,
+        `Feature description iteration ${i}`,
+      );
     }
 
     if (global.gc) global.gc();
@@ -42,7 +51,9 @@ describe("Stress & Stability Testing", () => {
     // Verify heap growth is bounded (< 25 MiB delta for 50 records)
     expect(heapDeltaMiB).toBeLessThan(25);
 
-    const totalFeatures = db.prepare("SELECT count(*) as cnt FROM features WHERE project_id = ?").get(proj.id) as { cnt: number };
+    const totalFeatures = db
+      .prepare("SELECT count(*) as cnt FROM features WHERE project_id = ?")
+      .get(proj.id) as { cnt: number };
     expect(totalFeatures.cnt).toBe(50);
   });
 
@@ -70,10 +81,16 @@ describe("Stress & Stability Testing", () => {
 
   it("Stress 3: Rapid sequential database connections avoid file descriptor exhaustion", () => {
     for (let i = 0; i < 20; i++) {
-      const iterationDb = new DatabaseManager({ path: path.join(tempDir, `fd_test_${i}.db`) });
-      iterationDb.exec("CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT);");
+      const iterationDb = new DatabaseManager({
+        path: path.join(tempDir, `fd_test_${i}.db`),
+      });
+      iterationDb.exec(
+        "CREATE TABLE test (id INTEGER PRIMARY KEY, name TEXT);",
+      );
       iterationDb.exec("INSERT INTO test (name) VALUES ('sample');");
-      const row = iterationDb.prepare("SELECT name FROM test WHERE id = 1").get() as { name: string };
+      const row = iterationDb
+        .prepare("SELECT name FROM test WHERE id = 1")
+        .get() as { name: string };
       expect(row.name).toBe("sample");
       iterationDb.getRawDb().close();
     }

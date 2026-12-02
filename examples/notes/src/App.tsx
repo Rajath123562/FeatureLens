@@ -11,10 +11,22 @@ export function App() {
   const [notes, setNotes] = useState<Note[]>(() => {
     try {
       const saved = localStorage.getItem("fl_notes");
-      return saved ? JSON.parse(saved) : [
-        { id: "note-1", title: "Release Plan", content: "Verify acceptance tests and gate evidence.", createdAt: new Date().toISOString() },
-        { id: "note-2", title: "Architecture", content: "Local-first instrument with loopback controller.", createdAt: new Date().toISOString() }
-      ];
+      return saved
+        ? JSON.parse(saved)
+        : [
+            {
+              id: "note-1",
+              title: "Release Plan",
+              content: "Verify acceptance tests and gate evidence.",
+              createdAt: new Date().toISOString(),
+            },
+            {
+              id: "note-2",
+              title: "Architecture",
+              content: "Local-first instrument with loopback controller.",
+              createdAt: new Date().toISOString(),
+            },
+          ];
     } catch {
       return [];
     }
@@ -35,7 +47,11 @@ export function App() {
     if (!title.trim()) return;
     if (editingId) {
       setNotes((prev) =>
-        prev.map((n) => (n.id === editingId ? { ...n, title: title.trim(), content: content.trim() } : n))
+        prev.map((n) =>
+          n.id === editingId
+            ? { ...n, title: title.trim(), content: content.trim() }
+            : n,
+        ),
       );
       setEditingId(null);
     } else {
@@ -43,7 +59,7 @@ export function App() {
         id: `note-${Date.now()}`,
         title: title.trim(),
         content: content.trim(),
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
       };
       setNotes((prev) => [newNote, ...prev]);
     }
@@ -61,11 +77,20 @@ export function App() {
   };
 
   const filtered = notes.filter(
-    (n) => n.title.toLowerCase().includes(search.toLowerCase()) || n.content.toLowerCase().includes(search.toLowerCase())
+    (n) =>
+      n.title.toLowerCase().includes(search.toLowerCase()) ||
+      n.content.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
-    <div style={{ maxWidth: 700, margin: "40px auto", fontFamily: "sans-serif", padding: 20 }}>
+    <div
+      style={{
+        maxWidth: 700,
+        margin: "40px auto",
+        fontFamily: "sans-serif",
+        padding: 20,
+      }}
+    >
       <h1>Developer Notes (Local Storage Fixture)</h1>
       <input
         type="search"
@@ -76,7 +101,14 @@ export function App() {
         style={{ padding: "8px 12px", width: "100%", marginBottom: 20 }}
       />
 
-      <div style={{ border: "1px solid #ccc", padding: 16, marginBottom: 24, borderRadius: 4 }}>
+      <div
+        style={{
+          border: "1px solid #ccc",
+          padding: 16,
+          marginBottom: 24,
+          borderRadius: 4,
+        }}
+      >
         <h3>{editingId ? "Edit Note" : "Create New Note"}</h3>
         <input
           type="text"
@@ -95,13 +127,29 @@ export function App() {
           style={{ width: "100%", padding: 8, marginBottom: 8 }}
         />
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={handleSaveNote} data-testid="save-note-btn" style={{ padding: "8px 16px" }}>
+          <button
+            onClick={handleSaveNote}
+            data-testid="save-note-btn"
+            style={{ padding: "8px 16px" }}
+          >
             {editingId ? "Update Note" : "Add Note"}
           </button>
           {editingId && (
-            <button onClick={() => { setEditingId(null); setTitle(""); setContent(""); }}>Cancel</button>
+            <button
+              onClick={() => {
+                setEditingId(null);
+                setTitle("");
+                setContent("");
+              }}
+            >
+              Cancel
+            </button>
           )}
-          <button onClick={handleClearAll} data-testid="clear-all-notes-btn" style={{ marginLeft: "auto", color: "red" }}>
+          <button
+            onClick={handleClearAll}
+            data-testid="clear-all-notes-btn"
+            style={{ marginLeft: "auto", color: "red" }}
+          >
             Reset All
           </button>
         </div>
@@ -116,13 +164,22 @@ export function App() {
             <div
               key={n.id}
               data-testid={`note-card-${n.id}`}
-              style={{ border: "1px solid #e0e0e0", padding: 12, marginBottom: 12, borderRadius: 4 }}
+              style={{
+                border: "1px solid #e0e0e0",
+                padding: 12,
+                marginBottom: 12,
+                borderRadius: 4,
+              }}
             >
               <h4 style={{ margin: "0 0 6px 0" }}>{n.title}</h4>
               <p style={{ margin: "0 0 8px 0", color: "#444" }}>{n.content}</p>
               <div style={{ display: "flex", gap: 8, fontSize: 12 }}>
                 <button
-                  onClick={() => { setEditingId(n.id); setTitle(n.title); setContent(n.content); }}
+                  onClick={() => {
+                    setEditingId(n.id);
+                    setTitle(n.title);
+                    setContent(n.content);
+                  }}
                   data-testid={`edit-note-${n.id}`}
                 >
                   Edit

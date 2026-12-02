@@ -5,6 +5,7 @@
 FeatureLens V2 introduces additive data structures to support the living architecture graph, multidomain behaviour diffs, change contracts, persistent project memory, continuous watch, and evidence passports.
 
 ### Strict Non-Negotiable Compatibility Rules:
+
 1. **Zero Data Loss**: Existing `projects`, `features`, `workflow_versions`, `sessions`, `steps`, `runs`, `results`, `artifacts`, `approvals`, and `trust` tables remain structurally intact.
 2. **Byte-Level Approval & Baseline Preservation**: Workflow hashes, baseline JSON payloads, and SHA-256 approval signatures are preserved without mutation or re-hashing.
 3. **Additive Schema Evolution**: All new tables (`graph_snapshots`, `graph_entities`, `behavior_snapshots`, `contracts`, `contract_versions`, `memory_entries`, `diagnoses`, `passports`, etc.) have their own foreign key constraints and indexes.
@@ -16,6 +17,7 @@ FeatureLens V2 introduces additive data structures to support the living archite
 ## 2. Backup & Disaster Recovery Restore Protocol
 
 Before any schema migration or destructive maintenance:
+
 1. **Quiesce Connections**: Ensure no active collector or replay jobs are writing.
 2. **Flush WAL Log**: Issue `PRAGMA wal_checkpoint(TRUNCATE)` to flush all pages from the Write-Ahead Log (`-wal`) into the primary `.featurelens/data.db` file.
 3. **File Copy Snapshot**: Atomic copy of `.featurelens/data.db` to `.featurelens/backups/data-<timestamp>-v1.db`.
@@ -26,8 +28,8 @@ Before any schema migration or destructive maintenance:
 
 ## 3. Crash-Injection Verification
 
-- If a process terminates or power is lost *before* `COMMIT;`, SQLite WAL recovery automatically rolls back all uncommitted changes on the next database open.
-- If a process terminates *after* `COMMIT;`, the database opens cleanly at `schema_version = 2`.
+- If a process terminates or power is lost _before_ `COMMIT;`, SQLite WAL recovery automatically rolls back all uncommitted changes on the next database open.
+- If a process terminates _after_ `COMMIT;`, the database opens cleanly at `schema_version = 2`.
 - No mixed or orphaned schema states are possible.
 
 ---
@@ -35,6 +37,7 @@ Before any schema migration or destructive maintenance:
 ## 4. Additive Table Definitions (V2)
 
 The V2 schema adds 17 specialized tables:
+
 - `graph_snapshots`: Historical snapshots of the application dependency graph.
 - `graph_entities`: Nodes (components, routes, handlers, db tables) scoped by project.
 - `graph_observations`: Runtime observation records linking entities to execution evidence.

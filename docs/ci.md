@@ -52,6 +52,7 @@ jobs:
 ```
 
 ## Security Best Practices in CI
+
 - Use least-privilege permissions: `contents: read`.
 - Always fetch full git history (`fetch-depth: 0`) so base references can be verified.
 - Pin third-party GitHub Actions to specific commit SHAs or major versions.

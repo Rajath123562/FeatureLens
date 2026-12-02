@@ -2,14 +2,18 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { FeatureLensConfigSchema, Workflow, canonicalWorkflowHash } from "@featurelens/core";
+import {
+  FeatureLensConfigSchema,
+  Workflow,
+  canonicalWorkflowHash,
+} from "@featurelens/core";
 import { DatabaseManager } from "@featurelens/storage";
 import {
   parseNulDelimitedDiff,
   parseNulDelimitedStatus,
   detectBaselineTampering,
   StaticDependencyGraph,
-  BaselineWorkflowRecord
+  BaselineWorkflowRecord,
 } from "@featurelens/impact";
 import { SafeZip, ZipEntry } from "@featurelens/report";
 
@@ -76,7 +80,10 @@ describe("Adversarial & Edge-Case Audit Suite (Section 8, FL-12, FL-18, FL-19, F
   describe("Database Corruption & Boundary Defenses", () => {
     it("handles corrupted non-sqlite file gracefully without unhandled process crash", () => {
       const corruptedPath = path.join(tempDir, "corrupted.sqlite");
-      fs.writeFileSync(corruptedPath, "This is not a valid sqlite database header at all!");
+      fs.writeFileSync(
+        corruptedPath,
+        "This is not a valid sqlite database header at all!",
+      );
 
       expect(() => {
         const db = new DatabaseManager({ path: corruptedPath });
@@ -88,21 +95,28 @@ describe("Adversarial & Edge-Case Audit Suite (Section 8, FL-12, FL-18, FL-19, F
       const dbPath = path.join(tempDir, "tx-test.sqlite");
       const storage = new DatabaseManager({ path: dbPath });
 
-      storage.prepare(`
+      storage
+        .prepare(
+          `
         CREATE TABLE IF NOT EXISTS test_tbl (id TEXT PRIMARY KEY, val TEXT);
-      `).run();
+      `,
+        )
+        .run();
 
       // Verify that throwing inside transaction rolls back changes
       expect(() => {
         storage.transaction(() => {
-          storage.prepare("INSERT INTO test_tbl VALUES (?, ?)")
+          storage
+            .prepare("INSERT INTO test_tbl VALUES (?, ?)")
             .run("rollback-1", "initial");
           throw new Error("Simulated intentional failure during transaction");
         });
       }).toThrow("Simulated intentional failure during transaction");
 
       // Verify row was not committed
-      const row = storage.prepare("SELECT * FROM test_tbl WHERE id = ?").get("rollback-1");
+      const row = storage
+        .prepare("SELECT * FROM test_tbl WHERE id = ?")
+        .get("rollback-1");
       expect(row).toBeUndefined();
       storage.close();
     });
@@ -111,7 +125,8 @@ describe("Adversarial & Edge-Case Audit Suite (Section 8, FL-12, FL-18, FL-19, F
   describe("Unicode & Space-Containing Path Normalization", () => {
     it("correctly handles Windows paths with spaces, special characters, and Unicode", () => {
       const graph = new StaticDependencyGraph(tempDir);
-      const complexRelPath = "src/components/My Spaced Dir/unicode_🚀_component.tsx";
+      const complexRelPath =
+        "src/components/My Spaced Dir/unicode_🚀_component.tsx";
       const fullDir = path.join(tempDir, "src/components/My Spaced Dir");
       fs.mkdirSync(fullDir, { recursive: true });
 
@@ -119,14 +134,16 @@ describe("Adversarial & Edge-Case Audit Suite (Section 8, FL-12, FL-18, FL-19, F
       fs.writeFileSync(fullFile, "export const Rocket = () => null;");
 
       const node = graph.addFile(complexRelPath);
-      expect(node.filePath).toBe("src/components/My Spaced Dir/unicode_🚀_component.tsx");
+      expect(node.filePath).toBe(
+        "src/components/My Spaced Dir/unicode_🚀_component.tsx",
+      );
       expect(graph.getNode(complexRelPath)).toBeDefined();
     });
 
     it("parses NUL-delimited diffs containing paths with spaces and Unicode symbols", () => {
       const raw = Buffer.from(
         "M\0src/spaced dir/file 1.ts\0A\0src/unicode_🚀_rocket.ts\0R100\0src/old file.ts\0src/new file with spaces.ts\0",
-        "utf8"
+        "utf8",
       );
       const changes = parseNulDelimitedDiff(raw);
       expect(changes.length).toBe(3);
@@ -203,10 +220,15 @@ describe("Adversarial & Edge-Case Audit Suite (Section 8, FL-12, FL-18, FL-19, F
         ],
       };
 
-      const result = detectBaselineTampering([weakenedWorkflow], [trustedBaseline]);
+      const result = detectBaselineTampering(
+        [weakenedWorkflow],
+        [trustedBaseline],
+      );
       expect(result.intact).toBe(false);
       expect(result.violations.length).toBeGreaterThan(0);
-      expect(result.violations.some((v) => v.type === "ASSERTION_MODIFIED")).toBe(true);
+      expect(
+        result.violations.some((v) => v.type === "ASSERTION_MODIFIED"),
+      ).toBe(true);
     });
 
     it("detects when a protected workflow assertion is deleted or omitted", () => {
@@ -218,7 +240,10 @@ describe("Adversarial & Edge-Case Audit Suite (Section 8, FL-12, FL-18, FL-19, F
         ],
       };
 
-      const result = detectBaselineTampering([deletedStepWorkflow], [trustedBaseline]);
+      const result = detectBaselineTampering(
+        [deletedStepWorkflow],
+        [trustedBaseline],
+      );
       expect(result.intact).toBe(false);
       expect(result.violations.length).toBeGreaterThan(0);
     });

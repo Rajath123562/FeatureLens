@@ -22,7 +22,7 @@ export const GraphNodeKindSchema = z.enum([
   "ASSERTION",
   "CONTRACT",
   "COMMIT",
-  "ARTIFACT"
+  "ARTIFACT",
 ]);
 export type GraphNodeKind = z.infer<typeof GraphNodeKindSchema>;
 
@@ -34,7 +34,7 @@ export const GraphNodeSchema = z.object({
   label: z.string().min(1),
   sourceRef: SourceRefSchema.optional(),
   evidenceKind: ProvenanceEnum,
-  metadata: z.record(z.string(), z.unknown()).optional()
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 export type GraphNode = z.infer<typeof GraphNodeSchema>;
 
@@ -60,7 +60,7 @@ export const GraphEdgeKindSchema = z.enum([
   "ASSERTS",
   "DEPENDS_STATIC",
   "MAY_AFFECT",
-  "VERIFIED_BY"
+  "VERIFIED_BY",
 ]);
 export type GraphEdgeKind = z.infer<typeof GraphEdgeKindSchema>;
 
@@ -72,7 +72,7 @@ export const GraphEdgeSchema = z.object({
   toId: z.string().min(1),
   kind: GraphEdgeKindSchema,
   evidenceKind: ProvenanceEnum,
-  evidenceRef: z.string().optional()
+  evidenceRef: z.string().optional(),
 });
 export type GraphEdge = z.infer<typeof GraphEdgeSchema>;
 
@@ -85,6 +85,6 @@ export const ObservationSchema = z.object({
   at: z.string().datetime(),
   payload: z.unknown(),
   provenance: ProvenanceEnum,
-  completeness: CompletenessEnum
+  completeness: CompletenessEnum,
 });
 export type Observation = z.infer<typeof ObservationSchema>;

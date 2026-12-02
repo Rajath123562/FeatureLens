@@ -9,15 +9,36 @@ export {
   renderFixPrompt,
   exportRunBundle,
   importRunBundle,
-  SafeZip
+  SafeZip,
+  EvidencePassportManager,
+  PRFeatureReviewEngine,
+  SecurityRegressionScanner,
 } from "@featurelens/report";
 export {
   classifyImpact,
   detectBaselineTampering,
-  StaticDependencyGraph
+  StaticDependencyGraph,
+  LivingArchitectureGraph,
+  ChangeImpactRadar,
+  WatchEngine,
+  RootCauseAssistant,
+  ContextStudio,
+  RepairArena,
+  BugTimeMachine,
+  validatePatchSecurity,
 } from "@featurelens/impact";
 export {
   ReplayRunner,
   BaselineManager,
-  evaluateAssertion
+  evaluateAssertion,
+  BehaviourDiffEngine,
+  ChangeContractManager,
+  ApiContractGuardian,
+  DbContractGuardian,
+  VisualRegressionEngine,
+  PerformanceRegressionEngine,
+  AccessibilityRegressionEngine,
+  FlakyTestAnalyzer,
+  ScenarioSimulatorEngine,
+  inspectSqliteSchema,
 } from "@featurelens/replay";

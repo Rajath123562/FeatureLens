@@ -5,7 +5,7 @@ export const RiskLevelSchema = z.enum([
   "INDIRECT",
   "GLOBAL",
   "UNKNOWN",
-  "NO_KNOWN_IMPACT"
+  "NO_KNOWN_IMPACT",
 ]);
 export type RiskLevel = z.infer<typeof RiskLevelSchema>;
 
@@ -16,7 +16,7 @@ export const WorkflowVerdictSchema = z.enum([
   "UNVERIFIED",
   "FLAKY",
   "NOT_RUN",
-  "CANCELLED"
+  "CANCELLED",
 ]);
 export type WorkflowVerdict = z.infer<typeof WorkflowVerdictSchema>;
 
@@ -26,7 +26,7 @@ export const RunResultVerdictSchema = z.enum([
   "FAILED",
   "INCOMPLETE",
   "INTEGRITY_FAILED",
-  "NO_MATCHING_CHANGES"
+  "NO_MATCHING_CHANGES",
 ]);
 export type RunResultVerdict = z.infer<typeof RunResultVerdictSchema>;
 
@@ -36,6 +36,6 @@ export const JobStateSchema = z.enum([
   "completed",
   "failed",
   "blocked",
-  "cancelled"
+  "cancelled",
 ]);
 export type JobState = z.infer<typeof JobStateSchema>;

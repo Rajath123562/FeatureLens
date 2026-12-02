@@ -11,27 +11,28 @@
 
 ## 1. Monorepo Source Locations & Modules
 
-| Workspace / Package | Source Directory | Primary Purpose | Status |
-| :--- | :--- | :--- | :--- |
-| `apps/workbench` | `apps/workbench/src` | React 18 / Vite 6 unslop developer workbench UI | Verified |
-| `packages/core` | `packages/core/src` | Canonical schemas (Zod), types, canonical JSON | Verified |
-| `packages/storage` | `packages/storage/src` | SQLite WAL storage engine, migrations, artifact store | Verified |
-| `packages/recorder` | `packages/recorder/src` | CDP action recorder, element locator generator | Verified |
-| `packages/replay` | `packages/replay/src` | Headless Chromium replay & 11 deterministic assertions | Verified |
-| `packages/impact` | `packages/impact/src` | Git NUL-diff parser, TypeScript AST dependency graph | Verified |
-| `packages/report` | `packages/report/src` | HTML/Markdown report generator, SafeZip bundle packager | Verified |
-| `packages/local-server` | `packages/local-server/src` | HTTP/SSE loopback server, capability authentication | Verified |
-| `packages/vite-plugin` | `packages/vite-plugin/src` | Dev-only JSX source locator injector & prod stripper | Verified |
-| `packages/node-sdk` | `packages/node-sdk/src` | Express middleware & W3C traceparent propagation | Verified |
-| `packages/mcp` | `packages/mcp/src` | Stdio JSON-RPC 2.0 MCP server for AI coding agents | Verified |
-| `packages/cli` | `packages/cli/src` | Unified CLI dispatcher & lifecycle commands | Verified |
-| `packages/featurelens` | `packages/featurelens/src` | Public umbrella package entrypoint | Verified |
+| Workspace / Package     | Source Directory            | Primary Purpose                                         | Status   |
+| :---------------------- | :-------------------------- | :------------------------------------------------------ | :------- |
+| `apps/workbench`        | `apps/workbench/src`        | React 18 / Vite 6 unslop developer workbench UI         | Verified |
+| `packages/core`         | `packages/core/src`         | Canonical schemas (Zod), types, canonical JSON          | Verified |
+| `packages/storage`      | `packages/storage/src`      | SQLite WAL storage engine, migrations, artifact store   | Verified |
+| `packages/recorder`     | `packages/recorder/src`     | CDP action recorder, element locator generator          | Verified |
+| `packages/replay`       | `packages/replay/src`       | Headless Chromium replay & 11 deterministic assertions  | Verified |
+| `packages/impact`       | `packages/impact/src`       | Git NUL-diff parser, TypeScript AST dependency graph    | Verified |
+| `packages/report`       | `packages/report/src`       | HTML/Markdown report generator, SafeZip bundle packager | Verified |
+| `packages/local-server` | `packages/local-server/src` | HTTP/SSE loopback server, capability authentication     | Verified |
+| `packages/vite-plugin`  | `packages/vite-plugin/src`  | Dev-only JSX source locator injector & prod stripper    | Verified |
+| `packages/node-sdk`     | `packages/node-sdk/src`     | Express middleware & W3C traceparent propagation        | Verified |
+| `packages/mcp`          | `packages/mcp/src`          | Stdio JSON-RPC 2.0 MCP server for AI coding agents      | Verified |
+| `packages/cli`          | `packages/cli/src`          | Unified CLI dispatcher & lifecycle commands             | Verified |
+| `packages/featurelens`  | `packages/featurelens/src`  | Public umbrella package entrypoint                      | Verified |
 
 ---
 
 ## 2. Baseline Public Commands & API Schemas
 
 ### CLI Commands (`packages/cli/src/cli.ts`)
+
 - `doctor`: Inspects Node, Git, Chromium, config validity, loopback ports, and disk permissions.
 - `init [--url <url>]`: Stack detection (Vite / Express) and `featurelens.config.json` generation.
 - `trust [--revoke] [--yes]`: SHA-256 fingerprinting and repository authorization.
@@ -48,6 +49,7 @@
 - `stop`: Graceful process termination.
 
 ### REST / SSE API Endpoints (`packages/local-server/src/server.ts`)
+
 - `GET /sse`: Server-Sent Events stream for real-time progress and notifications.
 - `GET /api/v1/project`: Project metadata, configuration, and trust status.
 - `GET /api/v1/features`: List all recorded workflows.

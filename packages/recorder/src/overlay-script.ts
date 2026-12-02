@@ -7,6 +7,19 @@ export const OVERLAY_CLIENT_SCRIPT = `
   let mode = 'inspect';
   let highlightedElement = null;
 
+  function clearHighlight(el) {
+    if (!(el instanceof Element) || !el.style) return;
+    if (el.dataset && el.dataset.flPrevOutline !== undefined) {
+      el.style.outline = el.dataset.flPrevOutline;
+      el.style.outlineOffset = el.dataset.flPrevOutlineOffset || '';
+      delete el.dataset.flPrevOutline;
+      delete el.dataset.flPrevOutlineOffset;
+    } else {
+      el.style.outline = '';
+      el.style.outlineOffset = '';
+    }
+  }
+
   function setupDock() {
     if (document.getElementById('featurelens-overlay-host')) return;
     const parent = document.body || document.documentElement;
@@ -50,17 +63,21 @@ export const OVERLAY_CLIENT_SCRIPT = `
     setupDock();
   }
 
-  // Outline element during inspect
   document.addEventListener('mouseover', (e) => {
     if (mode !== 'inspect') return;
+    if (!(e.target instanceof Element)) return;
     const host = document.getElementById('featurelens-overlay-host');
     if (host && host.contains(e.target)) return;
 
     if (highlightedElement && highlightedElement !== e.target) {
-      highlightedElement.style.outline = '';
+      clearHighlight(highlightedElement);
     }
     highlightedElement = e.target;
-    if (highlightedElement && highlightedElement.style) {
+    if (highlightedElement.style) {
+      if (highlightedElement.dataset && highlightedElement.dataset.flPrevOutline === undefined) {
+        highlightedElement.dataset.flPrevOutline = highlightedElement.style.outline || '';
+        highlightedElement.dataset.flPrevOutlineOffset = highlightedElement.style.outlineOffset || '';
+      }
       highlightedElement.style.outline = '2px solid #1758B6';
       highlightedElement.style.outlineOffset = '-2px';
     }
@@ -68,15 +85,17 @@ export const OVERLAY_CLIENT_SCRIPT = `
 
   document.addEventListener('mouseout', (e) => {
     if (mode !== 'inspect') return;
-    if (e.target && e.target.style) {
-      e.target.style.outline = '';
+    if (e.target instanceof Element) {
+      clearHighlight(e.target);
     }
   }, true);
 
-  // Click-to-Code in inspect mode / Record click
   document.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element)) return;
     const host = document.getElementById('featurelens-overlay-host');
     if (host && host.contains(e.target)) return;
+
+    const text = typeof e.target.textContent === 'string' ? e.target.textContent.trim().slice(0, 50) : undefined;
 
     if (mode === 'inspect') {
       e.preventDefault();
@@ -99,53 +118,62 @@ export const OVERLAY_CLIENT_SCRIPT = `
         window.__FEATURELENS_ON_INSPECT__({
           flId: flId,
           isAncestor: isAncestor && flId !== null,
-          tagName: e.target.tagName,
+          tagName: e.target.tagName || 'DIV',
           testId: e.target.getAttribute('data-testid') || undefined,
           role: e.target.getAttribute('role') || undefined,
-          text: e.target.innerText ? e.target.innerText.slice(0, 50) : undefined
+          text: text || undefined
         });
       }
     } else if (mode === 'record') {
       if (window.__FEATURELENS_ON_ACTION__) {
         window.__FEATURELENS_ON_ACTION__({
           type: 'click',
-          tagName: e.target.tagName,
+          tagName: e.target.tagName || 'DIV',
           testId: e.target.getAttribute('data-testid') || undefined,
           role: e.target.getAttribute('role') || undefined,
-          text: e.target.innerText ? e.target.innerText.slice(0, 50) : undefined
+          text: text || undefined
         });
       }
     }
   }, true);
 
-  // Record input / fill
   document.addEventListener('input', (e) => {
     if (mode !== 'record') return;
+    if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement)) return;
     const host = document.getElementById('featurelens-overlay-host');
     if (host && host.contains(e.target)) return;
 
-    const isPassword = e.target.type === 'password' || /pass|secret|token/i.test(e.target.name || '');
+    const sensitiveHints = [
+      e.target.type,
+      e.target.name,
+      e.target.id,
+      e.target.getAttribute('autocomplete'),
+      e.target.getAttribute('aria-label'),
+      e.target.getAttribute('data-testid')
+    ].filter(Boolean).join(' ');
+
+    const isSecret = e.target.type === 'password' || /pass|secret|token|api[-_]?key|cvv|ssn/i.test(sensitiveHints);
     if (window.__FEATURELENS_ON_ACTION__) {
       window.__FEATURELENS_ON_ACTION__({
         type: 'fill',
         tagName: e.target.tagName,
         testId: e.target.getAttribute('data-testid') || undefined,
         name: e.target.name || undefined,
-        isSecret: isPassword,
-        value: isPassword ? '[VARIABLE:PASSWORD]' : e.target.value
+        isSecret: isSecret,
+        value: isSecret ? '[VARIABLE:PASSWORD]' : e.target.value
       });
     }
   }, true);
 
   window.__FEATURELENS_SET_MODE__ = function(nextMode) {
-    mode = nextMode;
+    mode = String(nextMode || 'inspect');
     const host = document.getElementById('featurelens-overlay-host');
     if (host && host.shadowRoot) {
       const badge = host.shadowRoot.getElementById('fl-mode-badge');
-      if (badge) badge.innerText = nextMode.toUpperCase();
+      if (badge) badge.innerText = mode.toUpperCase();
     }
-    if (highlightedElement && highlightedElement.style) {
-      highlightedElement.style.outline = '';
+    if (highlightedElement) {
+      clearHighlight(highlightedElement);
     }
   };
 })();

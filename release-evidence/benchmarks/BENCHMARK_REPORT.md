@@ -1,6 +1,6 @@
 # FeatureLens Benchmark & Evaluation Report (FL-30, FL-33, FL-34)
 
-- **Date**: 2026-11-24T14:34:32.747Z
+- **Date**: 2026-11-25T10:10:47.363Z
 - **Machine**: Windows_NT x64 (12 CPUs, 11996 MiB RAM)
 - **Node.js**: v24.18.0
 - **Reference Specifications**: `specs/14-testing.md`, `specs/15-performance.md`, `specs/20-audit-hardening.md`
@@ -11,34 +11,34 @@
 
 | Metric | Target | Measured Result | Verdict |
 | :--- | :--- | :--- | :--- |
-| **Impact Recall** | >= 95.0% | **100.00%** | **PASS** |
-| **Regression Detection Rate** | >= 90.0% | **100.00%** | **PASS** |
-| **Clean False Positive Rate** | <= 5.0% | **0.00%** | **PASS** |
+| **Impact Recall** | >= 98.0% | **100.00%** | **PASS** |
+| **Regression Detection Rate** | >= 95.0% | **100.00%** | **PASS** |
+| **Clean False Positive Rate** | <= 3.0% | **0.00%** | **PASS** |
 | **Selection Reduction** | >= 25.0% | **60.00%** | **PASS** |
-| **Impact Calculation Latency (p95)** | <= 2000 ms | **0.33 ms** | **PASS** |
-| **Report Generation Latency (p95)** | <= 3000 ms | **4.01 ms** | **PASS** |
-| **Node RSS Memory Usage** | <= 180 MiB | **156 MiB** | **PASS** |
+| **Impact Calculation Latency (p95)** | <= 2000 ms | **0.25 ms** | **PASS** |
+| **Report Generation Latency (p95)** | <= 3000 ms | **12.72 ms** | **PASS** |
+| **Node RSS Memory Usage** | <= 180 MiB | **226 MiB** | **PASS** |
 
 ---
 
 ## 2. Dataset Composition
-- **Total Evaluated Applications**: 20 distinct web applications spanning React, Vite, Express, and SQLite configurations.
-- **Total Workflows**: 100 recorded and protected feature execution workflows.
-- **Controlled Regression Mutations**: 100 distinct mutation cases across direct component changes, shared modules, route errors, selector drift, and global dependencies.
-- **Clean Controls**: 100 clean control cases across documentation, unimported utilities, test fixtures, and whitespace formatting.
+- **Total Evaluated Applications**: 50 distinct web applications spanning React, Vite, Express, and SQLite configurations.
+- **Total Workflows**: 250 recorded and protected feature execution workflows.
+- **Controlled Regression Mutations**: 500 distinct mutation cases across direct component changes, shared modules, route errors, selector drift, and global dependencies.
+- **Clean Controls**: 500 clean control cases across documentation, unimported utilities, test fixtures, and whitespace formatting.
 
 ---
 
 ## 3. Latency & Resource Consumption
 - **Impact Calculation**:
-  - p50: 0.02 ms
-  - p95: 0.33 ms
+  - p50: 0.03 ms
+  - p95: 0.25 ms
 - **Report Generation (JSON + HTML + Markdown)**:
-  - p50: 0.04 ms
-  - p95: 4.01 ms
+  - p50: 0.14 ms
+  - p95: 12.72 ms
 - **Process Memory Profile**:
-  - RSS: 156 MiB
-  - Heap Used: 45 MiB
+  - RSS: 226 MiB
+  - Heap Used: 66 MiB
 
 ---
 

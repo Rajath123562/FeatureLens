@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { LocalServer } from "@featurelens/local-server";
-import { DatabaseManager, MigrationManager, ArtifactStore } from "@featurelens/storage";
+import {
+  DatabaseManager,
+  MigrationManager,
+  ArtifactStore,
+} from "@featurelens/storage";
 import { FeatureLensConfig } from "@featurelens/core";
 import http from "node:http";
 import fs from "node:fs";
@@ -21,11 +25,25 @@ describe("Local Server & Security (FL-13, FL-23)", () => {
       baseUrl: "http://127.0.0.1:5173",
       mode: "attach",
       healthPath: "/",
-      allowedOrigins: ["http://127.0.0.1:5173"]
+      allowedOrigins: ["http://127.0.0.1:5173"],
     },
-    instrumentation: { frontend: "vite", backend: "express", captureBodies: false },
-    replay: { stepTimeoutMs: 5000, runTimeoutMs: 10000, concurrency: 1, fixtureReset: null },
-    privacy: { retentionDays: 7, maxEvidenceMiB: 250, screenshots: "off", maskSelectors: [] }
+    instrumentation: {
+      frontend: "vite",
+      backend: "express",
+      captureBodies: false,
+    },
+    replay: {
+      stepTimeoutMs: 5000,
+      runTimeoutMs: 10000,
+      concurrency: 1,
+      fixtureReset: null,
+    },
+    privacy: {
+      retentionDays: 7,
+      maxEvidenceMiB: 250,
+      screenshots: "off",
+      maskSelectors: [],
+    },
   };
 
   beforeEach(async () => {
@@ -38,7 +56,7 @@ describe("Local Server & Security (FL-13, FL-23)", () => {
       projectDir: tempDir,
       config: sampleConfig,
       db,
-      artifactStore
+      artifactStore,
     });
 
     const res = await server.start();
@@ -52,21 +70,33 @@ describe("Local Server & Security (FL-13, FL-23)", () => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
-  function makeRequest(options: http.RequestOptions, body?: string): Promise<{ statusCode: number; headers: http.IncomingHttpHeaders; data: string }> {
+  function makeRequest(
+    options: http.RequestOptions,
+    body?: string,
+  ): Promise<{
+    statusCode: number;
+    headers: http.IncomingHttpHeaders;
+    data: string;
+  }> {
     return new Promise((resolve, reject) => {
       let responded = false;
-      const req = http.request({ ...options, host: "127.0.0.1", port }, (res) => {
-        responded = true;
-        let data = "";
-        res.on("data", (chunk) => { data += chunk; });
-        res.on("end", () => {
-          resolve({
-            statusCode: res.statusCode || 0,
-            headers: res.headers,
-            data
+      const req = http.request(
+        { ...options, host: "127.0.0.1", port },
+        (res) => {
+          responded = true;
+          let data = "";
+          res.on("data", (chunk) => {
+            data += chunk;
           });
-        });
-      });
+          res.on("end", () => {
+            resolve({
+              statusCode: res.statusCode || 0,
+              headers: res.headers,
+              data,
+            });
+          });
+        },
+      );
       req.on("error", (err) => {
         if (!responded) {
           reject(err);
@@ -89,14 +119,17 @@ describe("Local Server & Security (FL-13, FL-23)", () => {
 
   it("protects /api/v1/ endpoints with bearer token (FL-13)", async () => {
     // 1. Missing token -> 401
-    const unauth = await makeRequest({ path: "/api/v1/project", method: "GET" });
+    const unauth = await makeRequest({
+      path: "/api/v1/project",
+      method: "GET",
+    });
     expect(unauth.statusCode).toBe(401);
 
     // 2. Wrong token -> 401
     const wrongAuth = await makeRequest({
       path: "/api/v1/project",
       method: "GET",
-      headers: { Authorization: "Bearer wrong-token-12345" }
+      headers: { Authorization: "Bearer wrong-token-12345" },
     });
     expect(wrongAuth.statusCode).toBe(401);
 
@@ -104,7 +137,7 @@ describe("Local Server & Security (FL-13, FL-23)", () => {
     const valid = await makeRequest({
       path: "/api/v1/project",
       method: "GET",
-      headers: { Authorization: `Bearer ${server.tokens.sessionToken}` }
+      headers: { Authorization: `Bearer ${server.tokens.sessionToken}` },
     });
     expect(valid.statusCode).toBe(200);
     const json = JSON.parse(valid.data);
@@ -117,8 +150,8 @@ describe("Local Server & Security (FL-13, FL-23)", () => {
       method: "GET",
       headers: {
         Host: "evil-rebinding.attacker.com",
-        Authorization: `Bearer ${server.tokens.sessionToken}`
-      }
+        Authorization: `Bearer ${server.tokens.sessionToken}`,
+      },
     });
     expect(res.statusCode).toBe(403);
     const json = JSON.parse(res.data);
@@ -126,15 +159,18 @@ describe("Local Server & Security (FL-13, FL-23)", () => {
   });
 
   it("blocks hostile Origin on mutation requests against CSRF (FL-23)", async () => {
-    const res = await makeRequest({
-      path: "/api/v1/features",
-      method: "POST",
-      headers: {
-        Origin: "http://attacker-site.com",
-        Authorization: `Bearer ${server.tokens.sessionToken}`,
-        "Content-Type": "application/json"
-      }
-    }, JSON.stringify({ name: "Malicious Feature" }));
+    const res = await makeRequest(
+      {
+        path: "/api/v1/features",
+        method: "POST",
+        headers: {
+          Origin: "http://attacker-site.com",
+          Authorization: `Bearer ${server.tokens.sessionToken}`,
+          "Content-Type": "application/json",
+        },
+      },
+      JSON.stringify({ name: "Malicious Feature" }),
+    );
 
     expect(res.statusCode).toBe(403);
     const json = JSON.parse(res.data);
@@ -143,39 +179,48 @@ describe("Local Server & Security (FL-13, FL-23)", () => {
 
   it("rejects oversized payloads (> 1 MiB) with 413 (FL-23)", async () => {
     const hugeData = "x".repeat(1.5 * 1024 * 1024); // 1.5 MiB
-    const res = await makeRequest({
-      path: "/api/v1/features",
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${server.tokens.sessionToken}`,
-        "Content-Type": "application/json"
-      }
-    }, JSON.stringify({ name: hugeData }));
+    const res = await makeRequest(
+      {
+        path: "/api/v1/features",
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${server.tokens.sessionToken}`,
+          "Content-Type": "application/json",
+        },
+      },
+      JSON.stringify({ name: hugeData }),
+    );
 
     expect(res.statusCode).toBe(413);
   });
 
   it("authenticates backend collector spans with separate capability token", async () => {
     // 1. With session token -> 401
-    const failRes = await makeRequest({
-      path: "/api/v1/collector/spans",
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${server.tokens.sessionToken}`,
-        "Content-Type": "application/json"
-      }
-    }, JSON.stringify({ spans: [] }));
+    const failRes = await makeRequest(
+      {
+        path: "/api/v1/collector/spans",
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${server.tokens.sessionToken}`,
+          "Content-Type": "application/json",
+        },
+      },
+      JSON.stringify({ spans: [] }),
+    );
     expect(failRes.statusCode).toBe(401);
 
     // 2. With collector token -> 200
-    const okRes = await makeRequest({
-      path: "/api/v1/collector/spans",
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${server.tokens.collectorToken}`,
-        "Content-Type": "application/json"
-      }
-    }, JSON.stringify({ spans: [] }));
+    const okRes = await makeRequest(
+      {
+        path: "/api/v1/collector/spans",
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${server.tokens.collectorToken}`,
+          "Content-Type": "application/json",
+        },
+      },
+      JSON.stringify({ spans: [] }),
+    );
     expect(okRes.statusCode).toBe(200);
   });
 });

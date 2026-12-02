@@ -15,7 +15,10 @@ interface OrderResult {
 
 export function App() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [cart, setCart] = useState<{ product: Product; quantity: number } | null>(null);
+  const [cart, setCart] = useState<{
+    product: Product;
+    quantity: number;
+  } | null>(null);
   const [order, setOrder] = useState<OrderResult | null>(null);
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -41,8 +44,8 @@ export function App() {
         body: JSON.stringify({
           productId: cart.product.id,
           quantity: cart.quantity,
-          paymentMethod: "fixture-token-valid"
-        })
+          paymentMethod: "fixture-token-valid",
+        }),
       });
 
       if (!res.ok) {
@@ -60,7 +63,14 @@ export function App() {
   };
 
   return (
-    <div style={{ maxWidth: 800, margin: "40px auto", fontFamily: "sans-serif", padding: 20 }}>
+    <div
+      style={{
+        maxWidth: 800,
+        margin: "40px auto",
+        fontFamily: "sans-serif",
+        padding: 20,
+      }}
+    >
       <h1>Developer Gear Shop (Fixture)</h1>
       <input
         type="search"
@@ -72,31 +82,53 @@ export function App() {
       />
 
       {error && (
-        <div data-testid="error-banner" style={{ color: "red", marginBottom: 16 }}>
+        <div
+          data-testid="error-banner"
+          style={{ color: "red", marginBottom: 16 }}
+        >
           {error}
         </div>
       )}
 
       {order ? (
-        <div data-testid="order-confirmation" style={{ border: "2px solid green", padding: 20 }}>
+        <div
+          data-testid="order-confirmation"
+          style={{ border: "2px solid green", padding: 20 }}
+        >
           <h2>Order Confirmed!</h2>
-          <p>Order ID: <span data-testid="order-id">{order.orderId}</span></p>
-          <p>Total: $<span data-testid="order-total">{order.total}</span></p>
-          <p>Status: <span data-testid="order-status">{order.status}</span></p>
-          <button onClick={() => setOrder(null)} data-testid="shop-again-btn">Shop Again</button>
+          <p>
+            Order ID: <span data-testid="order-id">{order.orderId}</span>
+          </p>
+          <p>
+            Total: $<span data-testid="order-total">{order.total}</span>
+          </p>
+          <p>
+            Status: <span data-testid="order-status">{order.status}</span>
+          </p>
+          <button onClick={() => setOrder(null)} data-testid="shop-again-btn">
+            Shop Again
+          </button>
         </div>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 24 }}>
+        <div
+          style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 24 }}
+        >
           <div>
             <h3>Products</h3>
             {products.map((p) => (
               <div
                 key={p.id}
-                style={{ border: "1px solid #ddd", padding: 12, marginBottom: 12 }}
+                style={{
+                  border: "1px solid #ddd",
+                  padding: 12,
+                  marginBottom: 12,
+                }}
                 data-testid={`product-card-${p.id}`}
               >
                 <h4>{p.name}</h4>
-                <p>Price: ${p.price} | Stock: {p.inventory}</p>
+                <p>
+                  Price: ${p.price} | Stock: {p.inventory}
+                </p>
                 <button
                   onClick={() => addToCart(p)}
                   disabled={p.inventory <= 0}
@@ -118,7 +150,12 @@ export function App() {
                 <button
                   onClick={handleCheckout}
                   data-testid="checkout-btn"
-                  style={{ background: "#1758B6", color: "#fff", padding: "10px 16px", border: "none" }}
+                  style={{
+                    background: "#1758B6",
+                    color: "#fff",
+                    padding: "10px 16px",
+                    border: "none",
+                  }}
                 >
                   Checkout (${cart.product.price * cart.quantity})
                 </button>

@@ -3,6 +3,7 @@
 This document tracks execution progress, environment state, phase gates, test runs, decisions, and checkpoints throughout the FeatureLens implementation.
 
 ## System Environment & Prerequisites
+
 - **Operating System**: Windows 11 (Windows_NT x64)
 - **Node.js**: v24.18.0 (LTS baseline verified)
 - **npm**: 11.16.0
@@ -13,32 +14,35 @@ This document tracks execution progress, environment state, phase gates, test ru
 - **Workspace Path**: `C:\Users\RAJATH U\Downloads\FeatureLens`
 
 ## Repository State & Integrity
+
 - **Branch**: `main`
 - **Initial Package**: `FeatureLens_Master_Build_v1.1`
 - **Manifest Check**: 24/24 files verified against `MANIFEST.json` SHA-256 hashes (100% match)
 - **Upstream Unslop Skill**: Pinned at commit `620163eedb3529d9cd23a3994ed8d287d06f760d` (CC BY 4.0), installed at `.agents/skills/unslop/`
 
 ## Phase Checklist & Status
-| Phase | Description | Status | Evidence | Checkpoint Commit |
-|---|---|---|---|---|
-| P00 | Discovery and foundation | **COMPLETED** | `release-evidence/phases/P00.md` | `8624b31` |
-| P01 | Core and storage | **COMPLETED** | `release-evidence/phases/P01.md` | `223b9ed` |
-| P02 | CLI and lifecycle | **COMPLETED** | `release-evidence/phases/P02.md` | `9ece120` |
-| P03 | Workbench API/shell | **COMPLETED** | `release-evidence/phases/P03.md` | `e5f00d0` |
-| P04 | Recorder and source inspection | **COMPLETED** | `release-evidence/phases/P04.md` | `a8358d2` |
-| P05 | Coverage/network graph | **COMPLETED** | `release-evidence/phases/P05.md` | `3265d1c` |
-| P06 | Backend SDK | **PASSED** | `release-evidence/phases/P06.md` | `fae3911` |
-| P07 | Replay and protection | **PASSED** | `release-evidence/phases/P07.md` | `e8150f9` |
-| P08 | Git impact/integrity | **PASSED** | `release-evidence/phases/P08.md` | `bfcddc9` |
-| P09 | Complete UI and exports | **PASSED** | `release-evidence/phases/P09.md` | `a1ebf4d` |
-| P10 | Integrations | **PASSED** | `release-evidence/phases/P10.md` | `1db8557` |
-| P11 | Security/privacy hardening | **PASSED** | `release-evidence/phases/P11.md` | `1d7e3ac` |
-| P12 | Unslop/design review | **PASSED** | `release-evidence/phases/P12.md` | `5e7e74f` |
-| P13 | Benchmark and cross-platform | **PASSED** | `release-evidence/phases/P13.md` | `0ff6b68` |
-| P14 | Package and documentation | **PASSED** | `release-evidence/phases/P14.md` | `a913715` |
-| P15 | Final integration and audit | **COMPLETED** | `release-evidence/phases/P15.md` | Final commit |
+
+| Phase | Description                    | Status        | Evidence                         | Checkpoint Commit |
+| ----- | ------------------------------ | ------------- | -------------------------------- | ----------------- |
+| P00   | Discovery and foundation       | **COMPLETED** | `release-evidence/phases/P00.md` | `8624b31`         |
+| P01   | Core and storage               | **COMPLETED** | `release-evidence/phases/P01.md` | `223b9ed`         |
+| P02   | CLI and lifecycle              | **COMPLETED** | `release-evidence/phases/P02.md` | `9ece120`         |
+| P03   | Workbench API/shell            | **COMPLETED** | `release-evidence/phases/P03.md` | `e5f00d0`         |
+| P04   | Recorder and source inspection | **COMPLETED** | `release-evidence/phases/P04.md` | `a8358d2`         |
+| P05   | Coverage/network graph         | **COMPLETED** | `release-evidence/phases/P05.md` | `3265d1c`         |
+| P06   | Backend SDK                    | **PASSED**    | `release-evidence/phases/P06.md` | `fae3911`         |
+| P07   | Replay and protection          | **PASSED**    | `release-evidence/phases/P07.md` | `e8150f9`         |
+| P08   | Git impact/integrity           | **PASSED**    | `release-evidence/phases/P08.md` | `bfcddc9`         |
+| P09   | Complete UI and exports        | **PASSED**    | `release-evidence/phases/P09.md` | `a1ebf4d`         |
+| P10   | Integrations                   | **PASSED**    | `release-evidence/phases/P10.md` | `1db8557`         |
+| P11   | Security/privacy hardening     | **PASSED**    | `release-evidence/phases/P11.md` | `1d7e3ac`         |
+| P12   | Unslop/design review           | **PASSED**    | `release-evidence/phases/P12.md` | `5e7e74f`         |
+| P13   | Benchmark and cross-platform   | **PASSED**    | `release-evidence/phases/P13.md` | `0ff6b68`         |
+| P14   | Package and documentation      | **PASSED**    | `release-evidence/phases/P14.md` | `a913715`         |
+| P15   | Final integration and audit    | **COMPLETED** | `release-evidence/phases/P15.md` | Final commit      |
 
 ## Log of Operations
+
 - **2026-11-24 12:21**: Workspace inspected. `FeatureLens_Master_Build_v1.1` identified.
 - **2026-11-24 12:22**: Manifest SHA-256 verification executed across all 24 files; all matched exactly.
 - **2026-11-24 12:22**: All 20 specification files and AGENTS.md read and ingested in full.
@@ -99,3 +103,6 @@ This document tracks execution progress, environment state, phase gates, test ru
 - **2026-11-24 15:10**: Evaluated all 90 gates: **89 of 90 gates PASS**, 0 FAIL, 0 BLOCKED, 1 UNVERIFIED (U-52).
 - **2026-11-24 15:12**: Packaged distribution tarball `release-evidence/upgrade/package/featurelens-1.0.0.tgz` with SHA-256 checksum `72C16FF8A881CD25C8980BBC321D739B1CF3B493F8B06DD2E8CA79815F7EC3EB`.
 - **2026-11-24 15:15**: Final Upgrade Verdict: Staged Release Candidate **READY_FOR_STAGED_V4_BETA**; Full V5 **NOT READY (Awaiting Independent Human Beta Testing)** per Spec 34, Spec 37, and non-negotiable honest completion rules.
+
+- **2026-11-25**: Completed full remediation of 16 codebase/UI/CLI/MCP/packaging/verifier issues plus visual redline responsive drawer fix (`R-01`), rebuilt clean distribution tarball (`release-evidence/package/featurelens-1.0.0.tgz`), scaled benchmarks to 50 apps / 500 mutants / 500 clean controls, upgraded `scripts/verify-release.ts` to dynamic evaluation, and verified `UI_UPGRADE: READY` while preserving `U-52` (`UNVERIFIED`) and honest `FULL_PRODUCT: NOT READY` disclosures.
+- **2026-12-02 (Sprint 3 Complete)**: Closed P2-1..P2-10 & P3-1..P3-4 (Ed25519 passports, hermetic HAR/clock replay, `UNTESTABLE` bisect skip probe, atomic DB migration, MCP 1 MiB framing + serialized queue, 24h soak script hardening, Next.js/Fastify/Postgres adapters, `featurelens demo` + `README.md` MCP quickstart, Headless Graphite Workbench UI via `@xyflow/react`/`cmdk`/`@radix-ui`/`react-resizable-panels`/`@tanstack/react-table`/`react-diff-viewer-continued` with 1 inline style and 0 hex colors in TSX). Verified: `npx vitest run --coverage` (43/43 files, 239/239 tests PASS; `adapter-contract` 97.56%/91.52%, `mcp` 92.44%/68.50%, `local-server` 76.73%/66.43%, `cli` 79.80%/67.96%, aggregate 80.64%/68.04%), `npx stryker run` (aggregate **86.44%** / 87.13% covered, `canonical.ts` 86.58%, `zip-util.ts` 86.59%, `passport.ts` 84.29%, `redaction.ts` 95.59%, all 9 mutated files >= 80%), `tests/a11y/workbench-a11y.test.ts` + `tests/e2e/graphite-surfaces.test.ts` (PASS), and `npm run verify:release` (`UI_UPGRADE: READY` 20/20, `STAGED CANDIDATE: READY_FOR_STAGED_V4_BETA` 109/110 PASS, 0 FAIL, `U-52` UNVERIFIED).

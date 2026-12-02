@@ -84,7 +84,7 @@ describe("Reporting, Artifacts & Bundle Exports (FL-05, FL-24)", () => {
 
   describe("HTML Escaping & XSS Protection (FL-23)", () => {
     it("escapes special HTML characters properly", () => {
-      const malicious = '<script>alert("pwned")</script> & \'test\'';
+      const malicious = "<script>alert(\"pwned\")</script> & 'test'";
       const escaped = escapeHtml(malicious);
       expect(escaped).not.toContain("<script>");
       expect(escaped).toContain("&lt;script&gt;");
@@ -120,7 +120,9 @@ describe("Reporting, Artifacts & Bundle Exports (FL-05, FL-24)", () => {
       expect(md).toContain("# FeatureLens Verification Report");
       expect(md).toContain("| `wf-checkout` | DIRECT | **FAIL** |");
       expect(md).toContain("| `wf-login` | NO_KNOWN_IMPACT | **NOT_RUN** |");
-      expect(md).toContain("Target app did not provide full OTel backend tracing");
+      expect(md).toContain(
+        "Target app did not provide full OTel backend tracing",
+      );
     });
   });
 
@@ -128,18 +130,23 @@ describe("Reporting, Artifacts & Bundle Exports (FL-05, FL-24)", () => {
     it("generates prompt with expected vs actual, reproduction details, and anti-tamper constraint", () => {
       const prompt = renderFixPrompt(sampleReport, {
         sourceSnippets: {
-          "src/components/Checkout.tsx": "export const Checkout = () => <div>Total: $0.00</div>;",
+          "src/components/Checkout.tsx":
+            "export const Checkout = () => <div>Total: $0.00</div>;",
         },
       });
 
-      expect(prompt).toContain("# FeatureLens Bug Repair Task: Regression Detected");
+      expect(prompt).toContain(
+        "# FeatureLens Bug Repair Task: Regression Detected",
+      );
       expect(prompt).toContain("wf-checkout");
-      expect(prompt).toContain('Total: $42.00');
-      expect(prompt).toContain('Total: $0.00');
+      expect(prompt).toContain("Total: $42.00");
+      expect(prompt).toContain("Total: $0.00");
       expect(prompt).toContain("src/components/Checkout.tsx");
 
       // STRICT CONSTRAINT (FL-05): Forbid weakening assertions or altering baselines
-      expect(prompt).toContain("DO NOT weaken, remove, or modify the protected test assertions");
+      expect(prompt).toContain(
+        "DO NOT weaken, remove, or modify the protected test assertions",
+      );
     });
   });
 

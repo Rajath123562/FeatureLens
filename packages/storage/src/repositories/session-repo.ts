@@ -29,11 +29,15 @@ export class SessionRepository {
     this.db = db;
   }
 
-  public create(projectId: string, mode: string, featureId?: string): SessionRecord {
+  public create(
+    projectId: string,
+    mode: string,
+    featureId?: string,
+  ): SessionRecord {
     const id = crypto.randomUUID();
     const startedAt = new Date().toISOString();
     const stmt = this.db.prepare(
-      "INSERT INTO sessions (id, project_id, feature_id, mode, state, started_at, ended_at, completeness_json) VALUES (?, ?, ?, ?, 'active', ?, NULL, NULL)"
+      "INSERT INTO sessions (id, project_id, feature_id, mode, state, started_at, ended_at, completeness_json) VALUES (?, ?, ?, ?, 'active', ?, NULL, NULL)",
     );
     stmt.run(id, projectId, featureId ?? null, mode, startedAt);
 
@@ -45,7 +49,7 @@ export class SessionRepository {
       state: "active",
       started_at: startedAt,
       ended_at: null,
-      completeness_json: null
+      completeness_json: null,
     };
   }
 
@@ -55,20 +59,39 @@ export class SessionRepository {
     return row ?? null;
   }
 
-  public updateState(id: string, state: string, endedAt?: string, completeness?: Record<string, unknown>): void {
+  public updateState(
+    id: string,
+    state: string,
+    endedAt?: string,
+    completeness?: Record<string, unknown>,
+  ): void {
     const completenessJson = completeness ? JSON.stringify(completeness) : null;
+    const isTerminal =
+      state === "stopped" ||
+      state === "completed" ||
+      state === "failed" ||
+      state === "cancelled" ||
+      state === "incomplete";
+    const resolvedEndedAt = isTerminal
+      ? (endedAt ?? new Date().toISOString())
+      : (endedAt ?? null);
     const stmt = this.db.prepare(
-      "UPDATE sessions SET state = ?, ended_at = ?, completeness_json = ? WHERE id = ?"
+      "UPDATE sessions SET state = ?, ended_at = ?, completeness_json = ? WHERE id = ?",
     );
-    stmt.run(state, endedAt ?? new Date().toISOString(), completenessJson, id);
+    stmt.run(state, resolvedEndedAt, completenessJson, id);
   }
 
-  public addStep(sessionId: string, ordinal: number, type: string, payload: unknown): StepRecord {
+  public addStep(
+    sessionId: string,
+    ordinal: number,
+    type: string,
+    payload: unknown,
+  ): StepRecord {
     const id = crypto.randomUUID();
     const timestamp = new Date().toISOString();
     const payloadJson = JSON.stringify(payload);
     const stmt = this.db.prepare(
-      "INSERT INTO steps (id, session_id, ordinal, type, sanitized_payload_json, timestamp) VALUES (?, ?, ?, ?, ?, ?)"
+      "INSERT INTO steps (id, session_id, ordinal, type, sanitized_payload_json, timestamp) VALUES (?, ?, ?, ?, ?, ?)",
     );
     stmt.run(id, sessionId, ordinal, type, payloadJson, timestamp);
 
@@ -78,18 +101,20 @@ export class SessionRepository {
       ordinal,
       type,
       sanitized_payload_json: payloadJson,
-      timestamp
+      timestamp,
     };
   }
 
   public listSteps(sessionId: string): StepRecord[] {
-    const stmt = this.db.prepare("SELECT * FROM steps WHERE session_id = ? ORDER BY ordinal ASC");
+    const stmt = this.db.prepare(
+      "SELECT * FROM steps WHERE session_id = ? ORDER BY ordinal ASC",
+    );
     return stmt.all(sessionId) as unknown as StepRecord[];
   }
 
   public addObservation(observation: Observation): void {
     const stmt = this.db.prepare(
-      "INSERT INTO observations (id, session_id, step_id, kind, sanitized_payload_json, timestamp, completeness) VALUES (?, ?, ?, ?, ?, ?, ?)"
+      "INSERT INTO observations (id, session_id, step_id, kind, sanitized_payload_json, timestamp, completeness) VALUES (?, ?, ?, ?, ?, ?, ?)",
     );
     stmt.run(
       observation.id,
@@ -98,7 +123,7 @@ export class SessionRepository {
       observation.kind,
       JSON.stringify(observation.payload),
       observation.at,
-      observation.completeness
+      observation.completeness,
     );
   }
 
@@ -111,13 +136,15 @@ export class SessionRepository {
     timestamp: string;
     completeness: string;
   }> {
-    const stmt = this.db.prepare("SELECT * FROM observations WHERE session_id = ? ORDER BY timestamp ASC");
+    const stmt = this.db.prepare(
+      "SELECT * FROM observations WHERE session_id = ? ORDER BY timestamp ASC",
+    );
     return stmt.all(sessionId) as any[];
   }
 
   public addGraphNode(node: GraphNode): void {
     const stmt = this.db.prepare(
-      "INSERT INTO graph_nodes (id, session_id, kind, label, source_ref_json, evidence_kind, metadata_json) VALUES (?, ?, ?, ?, ?, ?, ?)"
+      "INSERT INTO graph_nodes (id, session_id, kind, label, source_ref_json, evidence_kind, metadata_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
     );
     stmt.run(
       node.id,
@@ -126,13 +153,13 @@ export class SessionRepository {
       node.label,
       node.sourceRef ? JSON.stringify(node.sourceRef) : null,
       node.evidenceKind,
-      node.metadata ? JSON.stringify(node.metadata) : null
+      node.metadata ? JSON.stringify(node.metadata) : null,
     );
   }
 
   public addGraphEdge(edge: GraphEdge): void {
     const stmt = this.db.prepare(
-      "INSERT INTO graph_edges (id, session_id, from_id, to_id, kind, evidence_kind, evidence_ref) VALUES (?, ?, ?, ?, ?, ?, ?)"
+      "INSERT INTO graph_edges (id, session_id, from_id, to_id, kind, evidence_kind, evidence_ref) VALUES (?, ?, ?, ?, ?, ?, ?)",
     );
     stmt.run(
       edge.id,
@@ -141,24 +168,39 @@ export class SessionRepository {
       edge.toId,
       edge.kind,
       edge.evidenceKind,
-      edge.evidenceRef ?? null
+      edge.evidenceRef ?? null,
     );
   }
 
-  public getGraph(sessionId: string): { nodes: GraphNode[]; edges: GraphEdge[] } {
-    const nodeStmt = this.db.prepare("SELECT * FROM graph_nodes WHERE session_id = ?");
+  public getGraph(sessionId: string): {
+    nodes: GraphNode[];
+    edges: GraphEdge[];
+  } {
+    const nodeStmt = this.db.prepare(
+      "SELECT * FROM graph_nodes WHERE session_id = ?",
+    );
     const rawNodes = nodeStmt.all(sessionId) as any[];
+    const safeParse = (raw: string | null) => {
+      if (!raw) return undefined;
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return undefined;
+      }
+    };
     const nodes: GraphNode[] = rawNodes.map((r) => ({
       id: r.id,
       sessionId: r.session_id,
       kind: r.kind,
       label: r.label,
-      sourceRef: r.source_ref_json ? JSON.parse(r.source_ref_json) : undefined,
+      sourceRef: safeParse(r.source_ref_json),
       evidenceKind: r.evidence_kind,
-      metadata: r.metadata_json ? JSON.parse(r.metadata_json) : undefined
+      metadata: safeParse(r.metadata_json),
     }));
 
-    const edgeStmt = this.db.prepare("SELECT * FROM graph_edges WHERE session_id = ?");
+    const edgeStmt = this.db.prepare(
+      "SELECT * FROM graph_edges WHERE session_id = ?",
+    );
     const rawEdges = edgeStmt.all(sessionId) as any[];
     const edges: GraphEdge[] = rawEdges.map((r) => ({
       id: r.id,
@@ -167,7 +209,7 @@ export class SessionRepository {
       toId: r.to_id,
       kind: r.kind,
       evidenceKind: r.evidence_kind,
-      evidenceRef: r.evidence_ref ?? undefined
+      evidenceRef: r.evidence_ref ?? undefined,
     }));
 
     return { nodes, edges };

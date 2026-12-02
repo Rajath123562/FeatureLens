@@ -25,7 +25,9 @@ Overview of the FeatureLens architecture and design system.
 ```
 
 ## Design Tokens & Theme Foundations
+
 Follows `specs/10-design-system.md` and upstream `heydamir/unslop`:
+
 - **Palette**: Neutral graphite canvas, surface, and inset containers with high-contrast text and crisp hairlines.
 - **Accents**: Accessible blue (`#1758B6` light / `#81ADFF` dark) meeting WCAG AA contrast (>= 4.5:1).
 - **Semantics**: Green for Pass, Red for Fail, Amber for Warning, Muted for Unknown.

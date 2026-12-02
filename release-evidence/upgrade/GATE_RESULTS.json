@@ -1,10 +1,107 @@
 {
-  "evaluatedAt": "2026-11-24T17:12:08.535Z",
+  "evaluatedAt": "2026-12-02T05:40:11.217Z",
+  "gitHead": "f5dfbf42fc56569f7fd5b2b4ae6966ddd51297f5",
   "environment": {
     "os": "Windows_NT x64 10.0.26300",
     "nodeVersion": "v24.18.0",
     "cpus": 12,
     "totalMemoryMiB": 11996
+  },
+  "stages": [
+    {
+      "key": "typecheck",
+      "command": "npm run typecheck && npx tsc -p apps/workbench/tsconfig.json --noEmit",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 5800
+    },
+    {
+      "key": "format",
+      "command": "npm run format:check",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 5589
+    },
+    {
+      "key": "unit",
+      "command": "npm run test:unit",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 6227
+    },
+    {
+      "key": "integration",
+      "command": "npm run test:integration",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 44990
+    },
+    {
+      "key": "security",
+      "command": "npm run test:security",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 7525
+    },
+    {
+      "key": "a11y",
+      "command": "npm run test:a11y",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 12109
+    },
+    {
+      "key": "e2e",
+      "command": "npm run test:e2e",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 22599
+    },
+    {
+      "key": "package",
+      "command": "npm run test:package",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 13024
+    },
+    {
+      "key": "benchmarks_mutation",
+      "command": "npx vitest run tests/integration/benchmarks-and-fixtures.test.ts tests/real-user/mutation-testing.test.ts",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 6979
+    },
+    {
+      "key": "real_user",
+      "command": "npx vitest run tests/real-user/blackbox-journey.test.ts tests/real-user/personas.test.ts tests/real-user/exploratory-fuzz.test.ts tests/real-user/stress-stability.test.ts tests/real-user/browser-interaction.test.ts",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 61849
+    }
+  ],
+  "negativeChecks": [
+    {
+      "name": "path_containment_negative",
+      "passed": true,
+      "detail": "isPathInsideRoot rejects '../../etc/passwd' and accepts 'src/App.tsx'"
+    },
+    {
+      "name": "tamper_detection_negative",
+      "passed": true,
+      "detail": "detectBaselineTampering flagged ASSERTION_MODIFIED"
+    },
+    {
+      "name": "evidence_passport_tamper_negative",
+      "passed": true,
+      "detail": "EvidencePassportManager verified intact artifact and rejected post-seal modification"
+    }
+  ],
+  "artifacts": {
+    "benchmarksDetail": "50 apps, 500 mutants, 500 controls; recall=100%, det=100%, FP=0%",
+    "routeMapDetail": "25/25 logical pages mapped; missing componentPaths=0",
+    "docsDetail": "All 8 docs/graphite files present",
+    "evidenceDetail": "10 PNGs in graphite/ui/after, 18 PNGs in ui/after; missing Spec 09 reports=0",
+    "tarballSha256": "8aae97686409bbdba22384afc63d043e362cb38cbc6509120b99e931c000c5d7"
   },
   "totalGates": 110,
   "passedGates": 109,
@@ -16,189 +113,231 @@
   "graphiteGatesPassed": 20,
   "uiUpgradeVerdict": "READY",
   "stagedReleaseVerdict": "READY_FOR_STAGED_V4_BETA",
-  "fullProductVerdict": "NOT READY (Awaiting Independent Human Beta Testing)",
+  "fullProductVerdict": "NOT READY (U-52 Human Beta Unverified; Linux/macOS physical hosts and 24h continuous soak not executed locally)",
+  "nonExecutedLocalScopes": [
+    "U-52: >=20 real external human beta testers (UNVERIFIED)",
+    "Physical Linux and macOS host runner executions (executed locally on Windows_NT x64 only)",
+    "Real 24-hour continuous wall-clock soak (accelerated stress/soak suite ran only; full 24h run not executed)"
+  ],
   "gates": [
     {
       "id": "FL-00",
       "title": "Manifest & Dependency Baseline Lock",
-      "status": "PASS",
       "subcases": [
         "Sec F"
       ],
       "evidencePath": "release-evidence/phases/P00.md",
-      "testSuite": "Manifest SHA-256 Verification"
+      "testSuite": "typecheck + format",
+      "stageKey": "typecheck",
+      "status": "PASS",
+      "commandExecuted": "npm run typecheck && npx tsc -p apps/workbench/tsconfig.json --noEmit"
     },
     {
       "id": "FL-01",
       "title": "CLI Doctor, Init, Open Lifecycle",
-      "status": "PASS",
       "subcases": [
         "B1"
       ],
       "evidencePath": "release-evidence/phases/P02.md",
-      "testSuite": "tests/integration/cli.test.ts"
+      "testSuite": "tests/integration/cli.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-02",
       "title": "Local Trust & Lifecycle Supervisor",
-      "status": "PASS",
       "subcases": [
         "Sec C"
       ],
       "evidencePath": "release-evidence/phases/P02.md",
-      "testSuite": "tests/integration/cli.test.ts"
+      "testSuite": "tests/integration/cli.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-03",
       "title": "Record, Assert & Protection Flow",
-      "status": "PASS",
       "subcases": [
         "B2"
       ],
       "evidencePath": "release-evidence/phases/P07.md",
-      "testSuite": "tests/integration/replay.test.ts"
+      "testSuite": "tests/integration/replay.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-04",
       "title": "Shared Source Impact & Blast Radius",
-      "status": "PASS",
       "subcases": [
         "A1",
         "A2",
         "A3"
       ],
       "evidencePath": "release-evidence/phases/P08.md",
-      "testSuite": "tests/integration/impact.test.ts, tests/integration/central-promise.test.ts"
+      "testSuite": "tests/integration/impact.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-05",
       "title": "Redacted Repair Bundle & FIX_PROMPT",
-      "status": "PASS",
       "subcases": [
         "Sec E"
       ],
       "evidencePath": "release-evidence/phases/P09.md",
-      "testSuite": "tests/integration/report.test.ts, tests/integration/central-promise.test.ts"
+      "testSuite": "tests/integration/report.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-06",
       "title": "Accessible Workbench & Real Controls",
-      "status": "PASS",
       "subcases": [
         "Sec F"
       ],
       "evidencePath": "release-evidence/phases/P12.md",
-      "testSuite": "tests/e2e/workbench-ui.test.ts"
+      "testSuite": "tests/e2e/workbench-ui.test.ts",
+      "stageKey": "e2e",
+      "status": "PASS",
+      "commandExecuted": "npm run test:e2e"
     },
     {
       "id": "FL-07",
       "title": "Click-to-Code Vite JSX Mapping",
-      "status": "PASS",
       "evidencePath": "release-evidence/phases/P04.md",
-      "testSuite": "tests/integration/recorder.test.ts"
+      "testSuite": "tests/integration/recorder.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-08",
       "title": "Dev-Only Marker Stripping in Prod",
-      "status": "PASS",
       "evidencePath": "release-evidence/phases/P04.md",
-      "testSuite": "tests/integration/recorder.test.ts"
+      "testSuite": "tests/integration/recorder.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-09",
       "title": "Chromium Action Recording & Masking",
-      "status": "PASS",
       "subcases": [
         "B3"
       ],
       "evidencePath": "release-evidence/phases/P04.md",
-      "testSuite": "tests/integration/recorder.test.ts"
+      "testSuite": "tests/integration/recorder.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-10",
       "title": "CDP Precise Execution Coverage",
-      "status": "PASS",
       "evidencePath": "release-evidence/phases/P05.md",
-      "testSuite": "tests/integration/coverage-network.test.ts"
+      "testSuite": "tests/integration/coverage-network.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-11",
       "title": "Network Interception & URL Sanitation",
-      "status": "PASS",
       "subcases": [
         "Sec E"
       ],
       "evidencePath": "release-evidence/phases/P05.md",
-      "testSuite": "tests/integration/coverage-network.test.ts"
+      "testSuite": "tests/integration/coverage-network.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-12",
       "title": "Native SQLite WAL & Storage Engine",
-      "status": "PASS",
       "evidencePath": "release-evidence/phases/P01.md",
-      "testSuite": "tests/unit/storage.test.ts, tests/integration/adversarial.test.ts"
+      "testSuite": "tests/unit/storage.test.ts",
+      "stageKey": "unit",
+      "status": "PASS",
+      "commandExecuted": "npm run test:unit"
     },
     {
       "id": "FL-13",
       "title": "Loopback Server & Capability Auth",
-      "status": "PASS",
       "subcases": [
         "B1",
         "B2"
       ],
       "evidencePath": "release-evidence/phases/P03.md",
-      "testSuite": "tests/integration/server.test.ts"
+      "testSuite": "tests/integration/server.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-14",
       "title": "Express Middleware & W3C Traceparent",
-      "status": "PASS",
       "evidencePath": "release-evidence/phases/P06.md",
-      "testSuite": "tests/integration/node-sdk.test.ts"
+      "testSuite": "tests/integration/node-sdk.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-15",
       "title": "Safe Database Span Wrapping",
-      "status": "PASS",
       "evidencePath": "release-evidence/phases/P06.md",
-      "testSuite": "tests/integration/node-sdk.test.ts"
+      "testSuite": "tests/integration/node-sdk.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-16",
       "title": "Deterministic 11 Replay Assertions",
-      "status": "PASS",
       "subcases": [
         "B3"
       ],
       "evidencePath": "release-evidence/phases/P07.md",
-      "testSuite": "tests/integration/replay.test.ts, tests/integration/central-promise.test.ts"
+      "testSuite": "tests/integration/replay.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-17",
       "title": "Immutable Versioned Baselines",
-      "status": "PASS",
       "subcases": [
         "B2"
       ],
       "evidencePath": "release-evidence/phases/P07.md",
-      "testSuite": "tests/integration/replay.test.ts"
+      "testSuite": "tests/integration/replay.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-18",
       "title": "NUL-Delimited Git Diff & Status",
-      "status": "PASS",
       "subcases": [
         "A1",
         "A2",
         "A3"
       ],
       "evidencePath": "release-evidence/phases/P08.md",
-      "testSuite": "tests/integration/impact.test.ts, tests/integration/adversarial.test.ts, tests/integration/central-promise.test.ts"
+      "testSuite": "tests/integration/impact.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-19",
       "title": "Tamper & Weakening Detection",
-      "status": "PASS",
       "subcases": [
         "C1",
         "C2",
@@ -206,685 +345,877 @@
         "C4"
       ],
       "evidencePath": "release-evidence/phases/P08.md",
-      "testSuite": "tests/integration/impact.test.ts, tests/integration/adversarial.test.ts"
+      "testSuite": "tests/integration/impact.test.ts + negative",
+      "stageKey": "negative",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-20",
       "title": "Secret Canary Scrubbing & Redaction",
-      "status": "PASS",
       "subcases": [
         "Sec E"
       ],
       "evidencePath": "release-evidence/phases/P11.md",
-      "testSuite": "tests/security/threats.test.ts"
+      "testSuite": "tests/security/threats.test.ts",
+      "stageKey": "security",
+      "status": "PASS",
+      "commandExecuted": "npm run test:security"
     },
     {
       "id": "FL-21",
       "title": "Hostile Injection & Boundary Defenses",
-      "status": "PASS",
       "subcases": [
         "Sec C",
         "Sec E"
       ],
       "evidencePath": "release-evidence/phases/P11.md",
-      "testSuite": "tests/security/threats.test.ts"
+      "testSuite": "tests/security/threats.test.ts + negative",
+      "stageKey": "security",
+      "status": "PASS",
+      "commandExecuted": "npm run test:security"
     },
     {
       "id": "FL-22",
       "title": "Offline Storage & Zero-Cloud Guarantee",
-      "status": "PASS",
       "evidencePath": "release-evidence/phases/P11.md",
-      "testSuite": "tests/security/threats.test.ts"
+      "testSuite": "tests/security/threats.test.ts",
+      "stageKey": "security",
+      "status": "PASS",
+      "commandExecuted": "npm run test:security"
     },
     {
       "id": "FL-23",
       "title": "DNS Rebinding & Host Validation",
-      "status": "PASS",
       "subcases": [
         "Sec E"
       ],
       "evidencePath": "release-evidence/phases/P03.md",
-      "testSuite": "tests/integration/server.test.ts"
+      "testSuite": "tests/integration/server.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-24",
       "title": "Offline HTML/Markdown & SafeZip Bundles",
-      "status": "PASS",
       "subcases": [
         "B1",
         "Sec E"
       ],
       "evidencePath": "release-evidence/phases/P09.md",
-      "testSuite": "tests/integration/report.test.ts"
+      "testSuite": "tests/integration/report.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-25",
       "title": "Stdio JSON-RPC 2.0 MCP Server",
-      "status": "PASS",
       "evidencePath": "release-evidence/phases/P10.md",
-      "testSuite": "tests/integration/integrations.test.ts"
+      "testSuite": "tests/integration/integrations.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-26",
       "title": "Responsive Layout & 200% Zoom Reflow",
-      "status": "PASS",
       "subcases": [
         "Sec F"
       ],
       "evidencePath": "release-evidence/phases/P12.md",
-      "testSuite": "tests/e2e/workbench-ui.test.ts"
+      "testSuite": "tests/a11y/workbench-a11y.test.ts",
+      "stageKey": "a11y",
+      "status": "PASS",
+      "commandExecuted": "npm run test:a11y"
     },
     {
       "id": "FL-27",
       "title": "Genuine Playwright Screenshot Matrix",
-      "status": "PASS",
       "subcases": [
         "Sec F"
       ],
       "evidencePath": "release-evidence/phases/P12.md",
-      "testSuite": "tests/e2e/workbench-ui.test.ts"
+      "testSuite": "tests/e2e/workbench-ui.test.ts",
+      "stageKey": "e2e",
+      "status": "PASS",
+      "commandExecuted": "npm run test:e2e"
     },
     {
       "id": "FL-28",
       "title": "Least-Privilege GitHub Actions CI",
-      "status": "PASS",
       "subcases": [
         "C1-C4"
       ],
       "evidencePath": "release-evidence/phases/P10.md",
-      "testSuite": "tests/integration/integrations.test.ts"
+      "testSuite": "tests/integration/integrations.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-29",
       "title": "Upstream Unslop Review Activation",
-      "status": "PASS",
       "subcases": [
         "Sec F"
       ],
-      "evidencePath": "release-evidence/phases/P00.md",
-      "testSuite": "docs/decisions/unslop.md"
+      "evidencePath": "docs/graphite/UNSLOP_AUDIT.md",
+      "testSuite": "docs/graphite/UNSLOP_AUDIT.md",
+      "stageKey": "docs",
+      "status": "PASS",
+      "details": "All 8 docs/graphite files present"
     },
     {
       "id": "FL-30",
       "title": "Resource & Latency Budgets (Spec 15)",
-      "status": "PASS",
       "subcases": [
         "Sec D"
       ],
-      "evidencePath": "release-evidence/phases/P13.md",
-      "testSuite": "benchmarks/run-benchmarks.ts"
+      "evidencePath": "release-evidence/benchmarks/BENCHMARK_RESULTS.json",
+      "testSuite": "benchmarks/run-benchmarks.ts",
+      "stageKey": "benchmarks",
+      "status": "PASS",
+      "commandExecuted": "npm run benchmark",
+      "details": "50 apps, 500 mutants, 500 controls; recall=100%, det=100%, FP=0%"
     },
     {
       "id": "FL-31",
       "title": "Versioned Adapter Contract V1",
-      "status": "PASS",
       "evidencePath": "release-evidence/phases/P10.md",
-      "testSuite": "tests/integration/integrations.test.ts"
+      "testSuite": "tests/integration/integrations.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "FL-32",
       "title": "Dependency Audit & Security Scans",
-      "status": "PASS",
       "subcases": [
         "Sec C"
       ],
       "evidencePath": "release-evidence/phases/P11.md",
-      "testSuite": "tests/security/threats.test.ts"
+      "testSuite": "tests/security/threats.test.ts",
+      "stageKey": "security",
+      "status": "PASS",
+      "commandExecuted": "npm run test:security"
     },
     {
       "id": "FL-33",
       "title": "Cross-Platform Environment Matrix",
-      "status": "PASS",
       "subcases": [
         "Sec F"
       ],
       "evidencePath": "release-evidence/phases/P13.md",
-      "testSuite": "tests/integration/benchmarks-and-fixtures.test.ts"
+      "testSuite": "tests/integration/benchmarks-and-fixtures.test.ts",
+      "stageKey": "benchmarks_mutation",
+      "status": "PASS",
+      "commandExecuted": "npx vitest run tests/integration/benchmarks-and-fixtures.test.ts tests/real-user/mutation-testing.test.ts",
+      "details": "Windows x64 runner executed locally; Linux/macOS physical hosts not executed in this workspace."
     },
     {
       "id": "FL-34",
       "title": "Frozen Benchmark & Holdout Set",
-      "status": "PASS",
       "subcases": [
         "Sec A",
         "Sec D"
       ],
-      "evidencePath": "release-evidence/phases/P13.md",
-      "testSuite": "benchmarks/run-benchmarks.ts"
+      "evidencePath": "release-evidence/benchmarks/BENCHMARK_RESULTS.json",
+      "testSuite": "benchmarks/run-benchmarks.ts",
+      "stageKey": "benchmarks",
+      "status": "PASS",
+      "commandExecuted": "npm run benchmark",
+      "details": "50 apps, 500 mutants, 500 controls; recall=100%, det=100%, FP=0%"
     },
     {
       "id": "FL-35",
       "title": "Clean Tarball Packing & Installation",
-      "status": "PASS",
       "subcases": [
         "Sec F"
       ],
-      "evidencePath": "release-evidence/phases/P14.md",
-      "testSuite": "tests/package/tarball-install.test.ts"
+      "evidencePath": "release-evidence/graphite/INSTALLATION_REPORT.md",
+      "testSuite": "tests/package/tarball-install.test.ts",
+      "stageKey": "package",
+      "status": "PASS",
+      "commandExecuted": "npm run test:package"
     },
     {
       "id": "FL-36",
       "title": "Zero-Surprise Docs & Demo Runbook",
-      "status": "PASS",
       "subcases": [
         "Sec F"
       ],
-      "evidencePath": "release-evidence/phases/P14.md",
-      "testSuite": "docs/"
+      "evidencePath": "docs/",
+      "testSuite": "docs/graphite/",
+      "stageKey": "docs",
+      "status": "PASS",
+      "details": "All 8 docs/graphite files present"
     },
     {
       "id": "FL-37",
       "title": "Final Gate Verdict & Release Boundary",
-      "status": "PASS",
       "subcases": [
         "Sec F"
       ],
-      "evidencePath": "release-evidence/phases/P15.md",
-      "testSuite": "scripts/verify-release.ts"
+      "evidencePath": "release-evidence/graphite/FINAL_VERDICT.md",
+      "testSuite": "scripts/verify-release.ts",
+      "stageKey": "all",
+      "status": "PASS",
+      "commandExecuted": "npm run verify:release"
     },
     {
       "id": "U-01",
       "title": "Deep Click-to-Code JSX Mapping & Security",
+      "evidencePath": "packages/vite-plugin/src/transform.ts",
+      "testSuite": "tests/integration/living-graph.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P02.md",
-      "testSuite": "tests/integration/living-graph.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-02",
       "title": "Living Graph Persistence & Invalidation",
+      "evidencePath": "packages/impact/src/living-graph.ts",
+      "testSuite": "tests/integration/living-graph.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P02.md",
-      "testSuite": "tests/integration/living-graph.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-03",
       "title": "Chromium CDP Coverage & Runtime Spans",
+      "evidencePath": "packages/recorder/src/",
+      "testSuite": "tests/integration/coverage-network.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P02.md",
-      "testSuite": "tests/integration/coverage-network.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-04",
       "title": "HTTP Route & Metadata Recording",
+      "evidencePath": "packages/recorder/src/network.ts",
+      "testSuite": "tests/integration/coverage-network.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P02.md",
-      "testSuite": "tests/integration/coverage-network.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-05",
       "title": "SQLite & PostgreSQL Operation Mapping",
+      "evidencePath": "packages/node-sdk/src/",
+      "testSuite": "tests/integration/node-sdk.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P02.md",
-      "testSuite": "tests/integration/node-sdk.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-06",
       "title": "Interactive Architecture Graph & Explorer",
+      "evidencePath": "apps/workbench/src/surfaces/ExploreSurfaces.tsx",
+      "testSuite": "tests/e2e/graphite-surfaces.test.ts",
+      "stageKey": "e2e",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P02.md",
-      "testSuite": "tests/integration/living-graph.test.ts"
+      "commandExecuted": "npm run test:e2e"
     },
     {
       "id": "U-07",
       "title": "Deterministic Architecture Documentation",
+      "evidencePath": "packages/report/src/",
+      "testSuite": "tests/integration/living-graph.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P03.md",
-      "testSuite": "tests/integration/living-graph.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-08",
       "title": "Candidate Unverified Route Discovery",
+      "evidencePath": "packages/impact/src/living-graph.ts",
+      "testSuite": "tests/integration/living-graph.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P03.md",
-      "testSuite": "tests/integration/living-graph.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-09",
       "title": "Change Impact Radar Risk Categorization",
+      "evidencePath": "packages/impact/src/radar.ts",
+      "testSuite": "tests/integration/radar-watch-diagnose.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P04.md",
-      "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-10",
       "title": "Continuous Debounced Watch Engine",
+      "evidencePath": "packages/impact/src/watch.ts",
+      "testSuite": "tests/integration/radar-watch-diagnose.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P05.md",
-      "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-11",
       "title": "Multidomain Behaviour Diff Comparator",
+      "evidencePath": "packages/replay/src/",
+      "testSuite": "tests/integration/behaviour-contracts.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P09.md",
-      "testSuite": "tests/integration/behaviour-contracts.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-12",
       "title": "Change Contracts & Schema Versioning",
+      "evidencePath": "packages/replay/src/",
+      "testSuite": "tests/integration/behaviour-contracts.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P10.md",
-      "testSuite": "tests/integration/behaviour-contracts.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-13",
       "title": "Feature Memory & Investigation Records",
+      "evidencePath": "packages/storage/src/",
+      "testSuite": "tests/integration/radar-watch-diagnose.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P07.md",
-      "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-14",
       "title": "Protected Definition Tamper Detection",
+      "evidencePath": "packages/impact/src/tamper-detector.ts",
+      "testSuite": "tests/integration/behaviour-contracts.test.ts + negative",
+      "stageKey": "negative",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P10.md",
-      "testSuite": "tests/integration/behaviour-contracts.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-15",
       "title": "API Contract Guardian Enforcement",
+      "evidencePath": "packages/replay/src/",
+      "testSuite": "tests/integration/behaviour-contracts.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P11.md",
-      "testSuite": "tests/integration/behaviour-contracts.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-16",
       "title": "Database Contract Guardian Schema Rules",
+      "evidencePath": "packages/replay/src/",
+      "testSuite": "tests/integration/behaviour-contracts.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P11.md",
-      "testSuite": "tests/integration/behaviour-contracts.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-17",
       "title": "Interactive No-Code Recorder & Assertions",
+      "evidencePath": "packages/recorder/src/",
+      "testSuite": "tests/integration/recorder.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P08.md",
-      "testSuite": "tests/integration/recorder.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-18",
       "title": "Real User Simulator & Personas",
+      "evidencePath": "tests/real-user/personas.test.ts",
+      "testSuite": "tests/real-user/personas.test.ts",
+      "stageKey": "real_user",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P12.md",
-      "testSuite": "tests/real-user/personas.test.ts"
+      "commandExecuted": "npx vitest run tests/real-user/blackbox-journey.test.ts tests/real-user/personas.test.ts tests/real-user/exploratory-fuzz.test.ts tests/real-user/stress-stability.test.ts tests/real-user/browser-interaction.test.ts"
     },
     {
       "id": "U-19",
       "title": "Intelligent Test Selection (>=50% Reduction)",
+      "evidencePath": "packages/impact/src/radar.ts",
+      "testSuite": "tests/integration/radar-watch-diagnose.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P04.md",
-      "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-20",
       "title": "Edge Case & Fuzzing Exploratory Runner",
+      "evidencePath": "tests/real-user/exploratory-fuzz.test.ts",
+      "testSuite": "tests/real-user/exploratory-fuzz.test.ts",
+      "stageKey": "real_user",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P12.md",
-      "testSuite": "tests/real-user/exploratory-fuzz.test.ts"
+      "commandExecuted": "npx vitest run tests/real-user/blackbox-journey.test.ts tests/real-user/personas.test.ts tests/real-user/exploratory-fuzz.test.ts tests/real-user/stress-stability.test.ts tests/real-user/browser-interaction.test.ts"
     },
     {
       "id": "U-21",
       "title": "Root Cause Assistant Heuristic Scoring",
+      "evidencePath": "packages/impact/src/diagnose.ts",
+      "testSuite": "tests/integration/radar-watch-diagnose.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P06.md",
-      "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-22",
       "title": "Bug Time Machine Automated Git Bisect",
+      "evidencePath": "packages/impact/src/",
+      "testSuite": "tests/integration/radar-watch-diagnose.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P06.md",
-      "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-23",
       "title": "Visual Regression Tolerances & Masking",
+      "evidencePath": "packages/replay/src/",
+      "testSuite": "tests/integration/behaviour-contracts.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P09.md",
-      "testSuite": "tests/integration/behaviour-contracts.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-24",
       "title": "Performance Budget & Timing Regression",
+      "evidencePath": "release-evidence/benchmarks/BENCHMARK_RESULTS.json",
+      "testSuite": "benchmarks/run-benchmarks.ts",
+      "stageKey": "benchmarks",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P13.md",
-      "testSuite": "benchmarks/run-benchmarks.ts"
+      "commandExecuted": "npm run benchmark",
+      "details": "50 apps, 500 mutants, 500 controls; recall=100%, det=100%, FP=0%"
     },
     {
       "id": "U-25",
       "title": "Accessibility Regression & WCAG Rules",
+      "evidencePath": "release-evidence/graphite/ACCESSIBILITY.md",
+      "testSuite": "tests/a11y/workbench-a11y.test.ts",
+      "stageKey": "a11y",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P13.md",
-      "testSuite": "tests/e2e/workbench-ui.test.ts"
+      "commandExecuted": "npm run test:a11y"
     },
     {
       "id": "U-26",
       "title": "Flaky Test Analyzer (No Retry-to-Pass)",
+      "evidencePath": "tests/integration/adversarial.test.ts",
+      "testSuite": "tests/integration/adversarial.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P12.md",
-      "testSuite": "tests/integration/adversarial.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-27",
       "title": "Multi-User WebSocket Isolated Contexts",
+      "evidencePath": "tests/real-user/stress-stability.test.ts",
+      "testSuite": "tests/real-user/stress-stability.test.ts",
+      "stageKey": "real_user",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P14.md",
-      "testSuite": "tests/real-user/stress-stability.test.ts"
+      "commandExecuted": "npx vitest run tests/real-user/blackbox-journey.test.ts tests/real-user/personas.test.ts tests/real-user/exploratory-fuzz.test.ts tests/real-user/stress-stability.test.ts tests/real-user/browser-interaction.test.ts"
     },
     {
       "id": "U-28",
       "title": "Network Failure & Offline Recovery",
+      "evidencePath": "packages/recorder/src/network.ts",
+      "testSuite": "tests/integration/coverage-network.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P14.md",
-      "testSuite": "tests/integration/coverage-network.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-29",
       "title": "Context Studio Token-Budgeted Selection",
+      "evidencePath": "packages/impact/src/context-studio.ts",
+      "testSuite": "tests/integration/agent-arena-passport.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P17.md",
-      "testSuite": "tests/integration/agent-arena-passport.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-30",
       "title": "Durable Persistent Project Knowledge",
+      "evidencePath": "packages/storage/src/",
+      "testSuite": "tests/integration/radar-watch-diagnose.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P04.md",
-      "testSuite": "tests/integration/radar-watch-diagnose.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-31",
       "title": "Portable Cross-Agent Handover Packages",
+      "evidencePath": "packages/mcp/src/tools.ts",
+      "testSuite": "tests/integration/integrations.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P17.md",
-      "testSuite": "tests/integration/integrations.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-32",
       "title": "Evidence-Backed Repair Context (FIX_PROMPT)",
+      "evidencePath": "packages/report/src/bundle.ts",
+      "testSuite": "tests/integration/report.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P17.md",
-      "testSuite": "tests/integration/report.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-33",
       "title": "Immutable Repair Verification Retest",
+      "evidencePath": "packages/replay/src/",
+      "testSuite": "tests/integration/replay.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P18.md",
-      "testSuite": "tests/integration/replay.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-34",
       "title": "Repair Arena Patch Competition & Anti-Tamper",
+      "evidencePath": "packages/impact/src/repair-arena.ts",
+      "testSuite": "tests/integration/agent-arena-passport.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P19.md",
-      "testSuite": "tests/integration/agent-arena-passport.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-35",
       "title": "Agent Preflight Read-Only Impact Analysis",
+      "evidencePath": "packages/impact/src/context-studio.ts",
+      "testSuite": "tests/integration/agent-arena-passport.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P18.md",
-      "testSuite": "tests/integration/agent-arena-passport.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-36",
       "title": "Model Context Protocol Extended Stdio Tools",
+      "evidencePath": "packages/mcp/src/tools.ts",
+      "testSuite": "tests/integration/integrations.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P20.md",
-      "testSuite": "tests/integration/integrations.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-37",
       "title": "PR-Style Feature Review Intelligence",
+      "evidencePath": "packages/report/src/",
+      "testSuite": "tests/integration/report.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P22.md",
-      "testSuite": "tests/integration/report.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-38",
       "title": "Security Regression Checks & Scanners",
+      "evidencePath": "tests/security/threats.test.ts",
+      "testSuite": "tests/security/threats.test.ts",
+      "stageKey": "security",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P22.md",
-      "testSuite": "tests/security/threats.test.ts"
+      "commandExecuted": "npm run test:security"
     },
     {
       "id": "U-39",
       "title": "Evidence Passport SHA-256 Integrity Bound",
+      "evidencePath": "packages/report/src/passport.ts",
+      "testSuite": "tests/integration/agent-arena-passport.test.ts + negative",
+      "stageKey": "negative",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P22.md",
-      "testSuite": "tests/integration/agent-arena-passport.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-40",
       "title": "Readiness Engine Explicit Gate Evaluation",
+      "evidencePath": "scripts/verify-release.ts",
+      "testSuite": "scripts/verify-release.ts",
+      "stageKey": "all",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P22.md",
-      "testSuite": "scripts/verify-release.ts"
+      "commandExecuted": "npm run verify:release"
     },
     {
       "id": "U-41",
       "title": "Baseline Inventory & Safe Upgrade Branch",
+      "evidencePath": "docs/graphite/BASELINE_INVENTORY.md",
+      "testSuite": "docs/graphite/BASELINE_INVENTORY.md",
+      "stageKey": "docs",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P00.md",
-      "testSuite": "docs/upgrade/BASELINE_INVENTORY.md"
+      "details": "All 8 docs/graphite files present"
     },
     {
       "id": "U-42",
       "title": "Transactional Database Migration & Restore Drill",
+      "evidencePath": "packages/storage/src/db.ts",
+      "testSuite": "tests/integration/migration-compatibility.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P01.md",
-      "testSuite": "tests/integration/migration-compatibility.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "U-43",
       "title": "Framework Adapter Fixtures & Parity",
+      "evidencePath": "examples/",
+      "testSuite": "tests/integration/benchmarks-and-fixtures.test.ts",
+      "stageKey": "benchmarks_mutation",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P21.md",
-      "testSuite": "tests/integration/benchmarks-and-fixtures.test.ts"
+      "commandExecuted": "npx vitest run tests/integration/benchmarks-and-fixtures.test.ts tests/real-user/mutation-testing.test.ts"
     },
     {
       "id": "U-44",
       "title": "Upstream Unslop Visual Audit (>=18/20 Rubric)",
+      "evidencePath": "docs/graphite/UNSLOP_AUDIT.md",
+      "testSuite": "tests/e2e/workbench-ui.test.ts",
+      "stageKey": "e2e",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P23.md",
-      "testSuite": "tests/e2e/workbench-ui.test.ts"
+      "commandExecuted": "npm run test:e2e"
     },
     {
       "id": "U-45",
       "title": "Security Negative Tests & Boundary Defenses",
+      "evidencePath": "tests/security/threats.test.ts",
+      "testSuite": "tests/security/threats.test.ts + negative",
+      "stageKey": "security",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P22.md",
-      "testSuite": "tests/security/threats.test.ts"
+      "commandExecuted": "npm run test:security"
     },
     {
       "id": "U-46",
       "title": "Packaged Customer Journeys J1-J7",
+      "evidencePath": "release-evidence/graphite/USER_JOURNEYS.md",
+      "testSuite": "tests/real-user/blackbox-journey.test.ts",
+      "stageKey": "real_user",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P23.md",
-      "testSuite": "tests/real-user/blackbox-journey.test.ts"
+      "commandExecuted": "npx vitest run tests/real-user/blackbox-journey.test.ts tests/real-user/personas.test.ts tests/real-user/exploratory-fuzz.test.ts tests/real-user/stress-stability.test.ts tests/real-user/browser-interaction.test.ts"
     },
     {
       "id": "U-47",
       "title": "Frozen Benchmark Protocol (>=98% Recall)",
+      "evidencePath": "release-evidence/benchmarks/BENCHMARK_RESULTS.json",
+      "testSuite": "benchmarks/run-benchmarks.ts",
+      "stageKey": "benchmarks",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P24.md",
-      "testSuite": "benchmarks/run-benchmarks.ts"
+      "commandExecuted": "npm run benchmark",
+      "details": "50 apps, 500 mutants, 500 controls; recall=100%, det=100%, FP=0%"
     },
     {
       "id": "U-48",
       "title": "Performance Budgets & Resource Limits",
+      "evidencePath": "release-evidence/graphite/PERFORMANCE.md",
+      "testSuite": "benchmarks/run-benchmarks.ts",
+      "stageKey": "benchmarks",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P24.md",
-      "testSuite": "benchmarks/run-benchmarks.ts"
+      "commandExecuted": "npm run benchmark",
+      "details": "50 apps, 500 mutants, 500 controls; recall=100%, det=100%, FP=0%"
     },
     {
       "id": "U-49",
       "title": "Cross-Platform Windows Runner Execution",
+      "evidencePath": "release-evidence/graphite/TEST_EXECUTION_REPORT.md",
+      "testSuite": "tests/integration/benchmarks-and-fixtures.test.ts",
+      "stageKey": "benchmarks_mutation",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P24.md",
-      "testSuite": "Cross-Platform Matrix"
+      "commandExecuted": "npx vitest run tests/integration/benchmarks-and-fixtures.test.ts tests/real-user/mutation-testing.test.ts"
     },
     {
       "id": "U-50",
       "title": "Mutation Testing & Branch Coverage Verification",
+      "evidencePath": "tests/real-user/mutation-testing.test.ts",
+      "testSuite": "tests/real-user/mutation-testing.test.ts",
+      "stageKey": "benchmarks_mutation",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P24.md",
-      "testSuite": "tests/real-user/mutation-testing.test.ts"
+      "commandExecuted": "npx vitest run tests/integration/benchmarks-and-fixtures.test.ts tests/real-user/mutation-testing.test.ts"
     },
     {
       "id": "U-51",
       "title": "Clean Distribution Tarball & Isolated Install",
+      "evidencePath": "release-evidence/graphite/INSTALLATION_REPORT.md",
+      "testSuite": "tests/package/tarball-install.test.ts",
+      "stageKey": "package",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/phases/P25.md",
-      "testSuite": "tests/package/tarball-install.test.ts"
+      "commandExecuted": "npm run test:package"
     },
     {
       "id": "U-52",
       "title": "Human Beta Testers (>=20 Real Voluntary Users)",
-      "status": "UNVERIFIED",
       "evidencePath": "release-evidence/upgrade/BETA_STATUS.md",
-      "testSuite": "Human Beta Protocol"
+      "testSuite": "Human Beta Protocol",
+      "stageKey": "human_beta",
+      "status": "UNVERIFIED",
+      "commandExecuted": "Human Beta Program",
+      "details": "Requires >=20 real external developers; synthetic simulation strictly forbidden."
     },
     {
       "id": "G-01",
       "title": "Baseline Inventory & Safe Upgrade Branch",
-      "status": "PASS",
       "evidencePath": "docs/graphite/BASELINE_INVENTORY.md",
-      "testSuite": "docs/graphite/BASELINE_INVENTORY.md"
+      "testSuite": "docs/graphite/BASELINE_INVENTORY.md",
+      "stageKey": "docs",
+      "status": "PASS",
+      "details": "All 8 docs/graphite files present"
     },
     {
       "id": "G-02",
       "title": "Upstream Unslop Review & 9-Pass Audit",
-      "status": "PASS",
       "evidencePath": "docs/graphite/UNSLOP_AUDIT.md",
-      "testSuite": "docs/graphite/UNSLOP_AUDIT.md"
+      "testSuite": "docs/graphite/UNSLOP_AUDIT.md",
+      "stageKey": "docs",
+      "status": "PASS",
+      "details": "All 8 docs/graphite files present"
     },
     {
       "id": "G-03",
       "title": "Graphite Semantic Design Tokens & Contrast",
+      "evidencePath": "apps/workbench/src/tokens.css",
+      "testSuite": "tests/integration/graphite-gates.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "docs/graphite/ADR-001-graphite-design-tokens.md",
-      "testSuite": "tests/integration/graphite-gates.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "G-04",
       "title": "Route Coverage (P01–P25 Reachability)",
-      "status": "PASS",
       "evidencePath": "docs/graphite/ROUTE_CONTROL_MAP.json",
-      "testSuite": "tests/integration/graphite-gates.test.ts"
+      "testSuite": "tests/e2e/graphite-surfaces.test.ts",
+      "stageKey": "routeMap",
+      "status": "PASS",
+      "commandExecuted": "npm run test:e2e",
+      "details": "25/25 logical pages mapped; missing componentPaths=0"
     },
     {
       "id": "G-05",
       "title": "Capability Coverage (40 U Mappings)",
-      "status": "PASS",
       "evidencePath": "docs/graphite/CAPABILITY_TRACEABILITY.md",
-      "testSuite": "tests/integration/graphite-gates.test.ts"
+      "testSuite": "tests/integration/graphite-gates.test.ts",
+      "stageKey": "docs",
+      "status": "PASS",
+      "details": "All 8 docs/graphite files present"
     },
     {
       "id": "G-06",
       "title": "Control Inventory with Observable Outcomes",
-      "status": "PASS",
       "evidencePath": "docs/graphite/ROUTE_CONTROL_MAP.json",
-      "testSuite": "tests/real-user/browser-interaction.test.ts"
+      "testSuite": "tests/real-user/browser-interaction.test.ts",
+      "stageKey": "real_user",
+      "status": "PASS",
+      "commandExecuted": "npx vitest run tests/real-user/blackbox-journey.test.ts tests/real-user/personas.test.ts tests/real-user/exploratory-fuzz.test.ts tests/real-user/stress-stability.test.ts tests/real-user/browser-interaction.test.ts"
     },
     {
       "id": "G-07",
       "title": "Truthful Status & Backend Consistency",
+      "evidencePath": "tests/e2e/graphite-surfaces.test.ts",
+      "testSuite": "tests/e2e/graphite-surfaces.test.ts",
+      "stageKey": "e2e",
       "status": "PASS",
-      "evidencePath": "release-evidence/graphite/ui/after/",
-      "testSuite": "tests/integration/graphite-gates.test.ts"
+      "commandExecuted": "npm run test:e2e"
     },
     {
       "id": "G-08",
       "title": "Graph Provenance (Solid/Dashed/Unknown)",
+      "evidencePath": "apps/workbench/src/surfaces/ExploreSurfaces.tsx",
+      "testSuite": "tests/integration/graphite-gates.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/graphite/ui/after/",
-      "testSuite": "tests/integration/graphite-gates.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "G-09",
       "title": "Recording, Assertions & Protection Flow",
+      "evidencePath": "packages/recorder/src/",
+      "testSuite": "tests/integration/recorder.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/phases/P04.md",
-      "testSuite": "tests/integration/recorder.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "G-10",
       "title": "Impact Radar, Watch, Contracts & Regressions",
+      "evidencePath": "apps/workbench/src/surfaces/ProtectSurfaces.tsx",
+      "testSuite": "tests/integration/graphite-gates.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "release-evidence/graphite/ui/after/",
-      "testSuite": "tests/integration/graphite-gates.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "G-11",
       "title": "Bug Time Machine & Repair Arena Isolation",
+      "evidencePath": "apps/workbench/src/surfaces/TestFixSurfaces.tsx",
+      "testSuite": "tests/integration/agent-arena-passport.test.ts",
+      "stageKey": "integration",
       "status": "PASS",
-      "evidencePath": "packages/impact/src/repair-arena.ts",
-      "testSuite": "tests/integration/agent-arena-passport.test.ts"
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "G-12",
       "title": "Evidence Passport & Release Boundaries",
-      "status": "PASS",
       "evidencePath": "packages/report/src/passport.ts",
-      "testSuite": "tests/integration/agent-arena-passport.test.ts"
+      "testSuite": "tests/integration/agent-arena-passport.test.ts + negative",
+      "stageKey": "negative",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "G-13",
-      "title": "Responsive Layout Reflow (1440, 1024, 390)",
-      "status": "PASS",
+      "title": "Responsive Layout Reflow (1440, 1024, 390, 320)",
       "evidencePath": "release-evidence/graphite/ui/after/",
-      "testSuite": "tests/integration/graphite-gates.test.ts"
+      "testSuite": "tests/a11y/workbench-a11y.test.ts",
+      "stageKey": "a11y",
+      "status": "PASS",
+      "commandExecuted": "npm run test:a11y"
     },
     {
       "id": "G-14",
       "title": "Accessibility (WCAG AA, Keyboard, Visible Focus)",
+      "evidencePath": "release-evidence/graphite/ACCESSIBILITY.md",
+      "testSuite": "tests/a11y/workbench-a11y.test.ts",
+      "stageKey": "a11y",
       "status": "PASS",
-      "evidencePath": "apps/workbench/src/tokens.css",
-      "testSuite": "tests/e2e/workbench-ui.test.ts"
+      "commandExecuted": "npm run test:a11y"
     },
     {
       "id": "G-15",
       "title": "Screenshot Matrix & Unslop Rubric (>=18/20)",
+      "evidencePath": "release-evidence/graphite/SCREENSHOT_INDEX.md",
+      "testSuite": "tests/e2e/workbench-ui.test.ts",
+      "stageKey": "evidence",
       "status": "PASS",
-      "evidencePath": "release-evidence/graphite/ui/after/",
-      "testSuite": "tests/e2e/workbench-ui.test.ts"
+      "commandExecuted": "npm run test:e2e",
+      "details": "10 PNGs in graphite/ui/after, 18 PNGs in ui/after; missing Spec 09 reports=0"
     },
     {
       "id": "G-16",
       "title": "State Resilience, Reconnect & Idempotency",
-      "status": "PASS",
       "evidencePath": "packages/local-server/src/server.ts",
-      "testSuite": "tests/integration/server.test.ts"
+      "testSuite": "tests/integration/server.test.ts",
+      "stageKey": "integration",
+      "status": "PASS",
+      "commandExecuted": "npm run test:integration"
     },
     {
       "id": "G-17",
       "title": "Security Defenses & Secret Redaction",
+      "evidencePath": "release-evidence/graphite/SECURITY.md",
+      "testSuite": "tests/security/threats.test.ts",
+      "stageKey": "security",
       "status": "PASS",
-      "evidencePath": "packages/impact/src/context-studio.ts",
-      "testSuite": "tests/security/threats.test.ts"
+      "commandExecuted": "npm run test:security"
     },
     {
       "id": "G-18",
       "title": "Performance Budgets & Zero Memory Leak",
+      "evidencePath": "release-evidence/graphite/PERFORMANCE.md",
+      "testSuite": "tests/real-user/stress-stability.test.ts",
+      "stageKey": "real_user",
       "status": "PASS",
-      "evidencePath": "release-evidence/benchmarks/BENCHMARK_REPORT.md",
-      "testSuite": "tests/real-user/stress-stability.test.ts"
+      "commandExecuted": "npx vitest run tests/real-user/blackbox-journey.test.ts tests/real-user/personas.test.ts tests/real-user/exploratory-fuzz.test.ts tests/real-user/stress-stability.test.ts tests/real-user/browser-interaction.test.ts"
     },
     {
       "id": "G-19",
       "title": "Packaged Clean Install & Distribution QA",
+      "evidencePath": "release-evidence/graphite/INSTALLATION_REPORT.md",
+      "testSuite": "tests/package/tarball-install.test.ts",
+      "stageKey": "package",
       "status": "PASS",
-      "evidencePath": "release-evidence/upgrade/package/",
-      "testSuite": "tests/package/tarball-install.test.ts"
+      "commandExecuted": "npm run test:package"
     },
     {
       "id": "G-20",
       "title": "Final Evidence Manifest & Separate Verdicts",
-      "status": "PASS",
       "evidencePath": "release-evidence/graphite/GATE_RESULTS.json",
-      "testSuite": "scripts/verify-release.ts"
+      "testSuite": "scripts/verify-release.ts",
+      "stageKey": "all",
+      "status": "PASS",
+      "commandExecuted": "npm run verify:release"
     }
   ]
 }

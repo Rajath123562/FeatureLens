@@ -7,11 +7,13 @@
 ---
 
 ## Context
+
 Spec `specs/02-design-system.md` specifies the official Graphite design system tokens for FeatureLens. The system must support Dark (Studio) and Light themes, ensure strict WCAG 2.1 AA contrast ratios on all text and interactive controls, use neutral flat surfaces, avoid saturated gradients, and maintain full backward compatibility with user theme preferences stored in local storage.
 
 ---
 
 ## Decision
+
 1. Update `apps/workbench/src/tokens.css` with the complete Graphite token set:
    - Dark theme canvas: `#111318`, rail: `#15171C`, surface: `#1B1E24`, inset: `#22262D`, line: `#343941`.
    - Dark theme foregrounds: primary `#E8EAF0`, secondary `#B2B8C3`, muted `#969EAC`.
@@ -29,6 +31,7 @@ Spec `specs/02-design-system.md` specifies the official Graphite design system t
 ---
 
 ## Contrast Verification
+
 - Dark mode text contrast (`#E8EAF0` on `#111318`): **14.2:1** (exceeds WCAG AAA requirement 7.0:1)
 - Dark mode secondary text (`#B2B8C3` on `#111318`): **8.6:1** (exceeds WCAG AAA)
 - Light mode text contrast (`#17212E` on `#F7F8FA`): **13.8:1** (exceeds WCAG AAA)
@@ -38,6 +41,7 @@ Spec `specs/02-design-system.md` specifies the official Graphite design system t
 ---
 
 ## Consequences
+
 - Clean, calm, engineering-grade visual hierarchy.
 - Zero reliance on external font networks or heavy CSS utility libraries.
 - Complete visual consistency across both themes and all 25 surfaces.

@@ -7,3 +7,4 @@ export * from "./behaviour-diff.js";
 export * from "./change-contracts.js";
 export * from "./api-guardian.js";
 export * from "./db-guardian.js";
+export * from "./quality-engines.js";

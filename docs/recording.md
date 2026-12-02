@@ -3,7 +3,9 @@
 FeatureLens provides deterministic browser workflow recording and verification.
 
 ## Ranked Locator Strategy
+
 When recording user actions, FeatureLens generates ranked candidate locators in order of robustness:
+
 1. `data-testid` / `data-test` attributes (most resilient to styling changes)
 2. Semantic ARIA roles (`role="button"[name="Submit"]`)
 3. Accessible text content (`text="Checkout"`)
@@ -32,6 +34,7 @@ FeatureLens supports 11 deterministic assertion types:
 ---
 
 ## Anti-Flakiness Rules
+
 - Zero arbitrary fixed sleeps (`sleep(1000)`).
 - Assertions automatically wait for DOM stability up to configured timeout (default: 5000ms).
 - Zero automatic retries that conceal intermittent race conditions.

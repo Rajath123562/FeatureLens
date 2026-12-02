@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-12-02T05:40:11.217Z",
+  "algorithm": "sha256",
+  "files": {
+    "release-evidence/package/featurelens-1.0.0.tgz": {
+      "sha256": "8aae97686409bbdba22384afc63d043e362cb38cbc6509120b99e931c000c5d7",
+      "bytes": 3287
+    },
+    "apps/workbench/dist/index.html": {
+      "sha256": "740ae4f1379081d6105c8a17769240b4cad27485a7eba0a4e2098a1a590b6ce4",
+      "bytes": 406
+    },
+    "release-evidence/benchmarks/BENCHMARK_RESULTS.json": {
+      "sha256": "8155cd1d6268d6fcee647135fd56cdfdf31bdf3d92a27edf038fbb34a9e80c4a",
+      "bytes": 921
+    },
+    "release-evidence/graphite/GATE_RESULTS.json": {
+      "sha256": "502e30f763d8ef677e8536126d97f6abb98d73ac045ae2a8ca23f6cfbd37f2d6",
+      "bytes": 42007
+    },
+    "release-evidence/graphite/FINAL_VERDICT.md": {
+      "sha256": "09f038b517da4141cb0bd55fcdd7f338ee542474e97401f4e8fb2fe1478be8ec",
+      "bytes": 3002
+    },
+    "release-evidence/graphite/TEST_EXECUTION_REPORT.md": {
+      "sha256": "519b0ec29439e120678c2d80dec565023aefadfbe75b03e81e1048a3949b1345",
+      "bytes": 1872
+    },
+    "release-evidence/graphite/INTERACTION_COVERAGE.json": {
+      "sha256": "846e47062782f1ddce1ee94c6652b5c733a978ae189caffd71d2d0ccaef9b119",
+      "bytes": 5807
+    },
+    "docs/graphite/ROUTE_CONTROL_MAP.json": {
+      "sha256": "9af2069283c7f779413e5032197695d79261f097dcdaeb11adc0754c48ec4b4d",
+      "bytes": 16605
+    },
+    "docs/graphite/CAPABILITY_TRACEABILITY.md": {
+      "sha256": "7e9539ed9b680445aaaebbd373272ae41a3ebfb2d4781331a1b92a97a0249069",
+      "bytes": 9217
+    },
+    "docs/graphite/UNSLOP_AUDIT.md": {
+      "sha256": "563fe326235fd180658cd71e75cfca0f43edfd8ddc7d345b7cc1d78902dc132c",
+      "bytes": 4240
+    },
+    "release-evidence/graphite/ui/after/graphite_workspace_1440x900_light.png": {
+      "sha256": "c682d5efeeeef3276c8d42709c435e958b9eebe642b87780fefb45f48ec005bc",
+      "bytes": 87431
+    },
+    "release-evidence/graphite/ui/after/mobile_390x844_dark.png": {
+      "sha256": "7305f36a204a67d3d30f2cf35a85b8e612ea3cd3601d5cc204b8d17ce5a33bb4",
+      "bytes": 31460
+    },
+    "release-evidence/graphite/ui/after/p01_overview_1440x900_light.png": {
+      "sha256": "3e3675f932d8c5688dbcaa2c124fc835a54d68b08c87025dd5939d2ccf65618f",
+      "bytes": 85633
+    },
+    "release-evidence/graphite/ui/after/p02_features_1440x900_light.png": {
+      "sha256": "699768bfafe69d86539e1deb9229894e03e8486d4d7f3e54deba6a2d0e8250b3",
+      "bytes": 84300
+    },
+    "release-evidence/graphite/ui/after/p03_graph_1440x900_light.png": {
+      "sha256": "dd7103c186fcde33d0e4c72b4e73c19390715629ad439df72cb543765de6eb73",
+      "bytes": 82078
+    },
+    "release-evidence/graphite/ui/after/p04_inspector_1440x900_light.png": {
+      "sha256": "bec512740b37d7b05b1be9404d40a05c0ce3922aed61a6a396cb48e739ec7893",
+      "bytes": 68331
+    },
+    "release-evidence/graphite/ui/after/p05_click_to_code_1440x900_light.png": {
+      "sha256": "67f29cab2b5acc70281c98d9421574115c4c4126d42955196b4d0a24778457b8",
+      "bytes": 67317
+    },
+    "release-evidence/graphite/ui/after/p06_radar_1440x900_light.png": {
+      "sha256": "5f06651c74ff7802134dac4895744ee5b65783a5658398ce33da2503ec2d270e",
+      "bytes": 75172
+    },
+    "release-evidence/graphite/ui/after/p17_release_1440x900_light.png": {
+      "sha256": "0b0024d75266ef7da7d74e41d14094f84d7d03974c74297cc0f9522fd47d75fc",
+      "bytes": 70593
+    },
+    "release-evidence/graphite/ui/after/p18_settings_1440x900_light.png": {
+      "sha256": "de73897eb169dcac70763ffdcc87fe54daf3bf09353f60ba051c724b40fdc971",
+      "bytes": 91883
+    }
+  }
+}

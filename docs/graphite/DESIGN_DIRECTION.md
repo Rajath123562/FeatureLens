@@ -1,6 +1,7 @@
 # FeatureLens Graphite — Approved Design Direction (D01)
 
 ## 1. Product Identity & Character
+
 - **Product**: Local developer workbench that maps, compares, and protects real software behavior for human developers and coding-agent users.
 - **Character**: Exact, quiet, instrument-like.
 - **World**: Engineering instruments, source inspection, trace timelines; neutral graphite and restrained blue selection.
@@ -15,6 +16,7 @@
 ## 2. Palette & Semantic Surfaces
 
 ### Dark Theme (Default Studio Mode)
+
 - **Canvas**: `#111318` (deep matte graphite)
 - **Rail / Sidebar**: `#15171C` (structural navigation pane)
 - **Surface**: `#1B1E24` (primary container & card surface)
@@ -32,6 +34,7 @@
   - Unknown / Stale: `#969EAC` ink, `#1F2732` bg
 
 ### Light Theme
+
 - **Canvas**: `#F7F8FA`
 - **Rail / Sidebar**: `#F0F2F5`
 - **Surface**: `#FFFFFF`
@@ -51,6 +54,7 @@
 ---
 
 ## 3. Typography & Spacing Hierarchy
+
 - **Font Stack**: System UI (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`) with fallback to Consolas / SFMono for code and tabular figures. Zero runtime external CDN fonts.
 - **Sizes**:
   - Body: 14px / 20px
@@ -65,6 +69,7 @@
 ---
 
 ## 4. Prohibited Visual Anti-Patterns
+
 - ❌ No version pills or marketing badges ("v5.0", "Ultimate", "Pro Tier").
 - ❌ No greetings or fake personal avatars ("Welcome back, Rajath!").
 - ❌ No decorative multi-stop gradients, neon glowing borders, or blur glassmorphism.

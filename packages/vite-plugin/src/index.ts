@@ -6,7 +6,9 @@ export interface FeatureLensPluginOptions {
   enabled?: boolean;
 }
 
-export function featureLensVitePlugin(options: FeatureLensPluginOptions = {}): Plugin {
+export function featureLensVitePlugin(
+  options: FeatureLensPluginOptions = {},
+): Plugin {
   let isDev = false;
 
   return {
@@ -19,25 +21,41 @@ export function featureLensVitePlugin(options: FeatureLensPluginOptions = {}): P
     },
 
     configureServer(server) {
-      // Endpoint to resolve data-fl-id to source location
+      if (options.enabled === false) {
+        return;
+      }
       server.middlewares.use("/__featurelens/source", (req, res) => {
-        const url = new URL(req.url || "/", "http://localhost");
-        const id = url.searchParams.get("id");
-        if (id) {
-          const loc = globalSourceManifest.resolve(id);
-          if (loc) {
-            res.setHeader("Content-Type", "application/json");
-            res.end(JSON.stringify({ status: "ok", data: loc }));
-            return;
+        res.setHeader("Content-Type", "application/json");
+        try {
+          const url = new URL(req.url || "/", "http://localhost");
+          const id = url.searchParams.get("id");
+          if (id) {
+            const loc = globalSourceManifest.resolve(id);
+            if (loc) {
+              res.end(JSON.stringify({ status: "ok", data: loc }));
+              return;
+            }
           }
+          res.statusCode = 404;
+          res.end(
+            JSON.stringify({
+              status: "error",
+              message: "Source location not found",
+            }),
+          );
+        } catch {
+          res.statusCode = 400;
+          res.end(
+            JSON.stringify({
+              status: "error",
+              message: "Malformed source lookup URL",
+            }),
+          );
         }
-        res.statusCode = 404;
-        res.end(JSON.stringify({ status: "error", message: "Source location not found" }));
       });
     },
 
     transform(code, id) {
-      // Only transform in dev mode
       if (!isDev || options.enabled === false) {
         return null;
       }
@@ -46,11 +64,11 @@ export function featureLensVitePlugin(options: FeatureLensPluginOptions = {}): P
       if (result.transformed) {
         return {
           code: result.code,
-          map: null // source map composition
+          map: null,
         };
       }
       return null;
-    }
+    },
   };
 }
 

@@ -25,14 +25,14 @@ describe("Living Architecture Graph & Click-to-Code (P02, P03 / U-01, U-02, U-06
     fs.writeFileSync(
       path.join(tempDir, "src", "components", "CheckoutButton.tsx"),
       `import React from "react";\nexport function CheckoutButton() {\n  return <button>Confirm Purchase</button>;\n}\n`,
-      "utf-8"
+      "utf-8",
     );
 
     // Mock Express router file
     fs.writeFileSync(
       path.join(tempDir, "src", "api", "orders.ts"),
       `import express from "express";\nconst router = express.Router();\nrouter.post("/api/checkout", (req, res) => res.json({ status: "ok" }));\n`,
-      "utf-8"
+      "utf-8",
     );
   });
 
@@ -49,7 +49,9 @@ describe("Living Architecture Graph & Click-to-Code (P02, P03 / U-01, U-02, U-06
     const graph = new LivingArchitectureGraph("proj-test-1", tempDir);
 
     // 1. Valid marker
-    const validResult = graph.resolveClickToCode("src/components/CheckoutButton.tsx:3:10");
+    const validResult = graph.resolveClickToCode(
+      "src/components/CheckoutButton.tsx:3:10",
+    );
     expect(validResult.provenance).toBe("OBSERVED");
     expect(validResult.filePath).toBe("src/components/CheckoutButton.tsx");
     expect(validResult.line).toBe(3);
@@ -62,7 +64,9 @@ describe("Living Architecture Graph & Click-to-Code (P02, P03 / U-01, U-02, U-06
     expect(traversalResult.error).toContain("escapes project root");
 
     // 3. Stale / non-existent file
-    const staleResult = graph.resolveClickToCode("src/components/DeletedComponent.tsx:1:1");
+    const staleResult = graph.resolveClickToCode(
+      "src/components/DeletedComponent.tsx:1:1",
+    );
     expect(staleResult.provenance).toBe("UNKNOWN");
     expect(staleResult.isStale).toBe(true);
     expect(staleResult.error).toContain("does not exist");
@@ -70,12 +74,16 @@ describe("Living Architecture Graph & Click-to-Code (P02, P03 / U-01, U-02, U-06
 
   it("U-02 & U-06: Living Graph persists across snapshots and restores entities & relations", () => {
     // Seed project in DB for foreign key
-    db.exec(`INSERT INTO projects (id, canonical_root, config_hash, created_at) VALUES ('proj-test-1', '${tempDir.replace(/\\/g, "/")}', 'cfg-hash', '2026-11-24T00:00:00Z')`);
+    db.exec(
+      `INSERT INTO projects (id, canonical_root, config_hash, created_at) VALUES ('proj-test-1', '${tempDir.replace(/\\/g, "/")}', 'cfg-hash', '2026-11-24T00:00:00Z')`,
+    );
 
     const graph = new LivingArchitectureGraph("proj-test-1", tempDir);
 
     // Add entities and relations
-    graph.addEntity("UI_CONTROL", "Confirm Purchase Button", { provenance: "OBSERVED" });
+    graph.addEntity("UI_CONTROL", "Confirm Purchase Button", {
+      provenance: "OBSERVED",
+    });
     graph.addEntity("ROUTE", "POST /api/checkout", { provenance: "OBSERVED" });
     graph.addEntity("DB_ENTITY", "orders_table", { provenance: "OBSERVED" });
 
@@ -83,18 +91,22 @@ describe("Living Architecture Graph & Click-to-Code (P02, P03 / U-01, U-02, U-06
       { kind: "UI_CONTROL", stableKey: "Confirm Purchase Button" },
       { kind: "ROUTE", stableKey: "POST /api/checkout" },
       "HTTP_OBSERVED",
-      "OBSERVED"
+      "OBSERVED",
     );
 
     graph.addRelation(
       { kind: "ROUTE", stableKey: "POST /api/checkout" },
       { kind: "DB_ENTITY", stableKey: "orders_table" },
       "DB_OBSERVED",
-      "OBSERVED"
+      "OBSERVED",
     );
 
     // Save snapshot to database
-    const snapshotId = graph.saveSnapshot(db, "commit-hash-abc", "adapter-vite-express");
+    const snapshotId = graph.saveSnapshot(
+      db,
+      "commit-hash-abc",
+      "adapter-vite-express",
+    );
     expect(snapshotId).toMatch(/^snap-/);
 
     // Create a new graph instance and load snapshot
@@ -104,7 +116,10 @@ describe("Living Architecture Graph & Click-to-Code (P02, P03 / U-01, U-02, U-06
     expect(restoredGraph.getAllEntities().length).toBe(3);
     expect(restoredGraph.getAllRelations().length).toBe(2);
 
-    const btn = restoredGraph.getEntity("UI_CONTROL", "Confirm Purchase Button");
+    const btn = restoredGraph.getEntity(
+      "UI_CONTROL",
+      "Confirm Purchase Button",
+    );
     expect(btn).toBeDefined();
 
     const route = restoredGraph.getEntity("ROUTE", "POST /api/checkout");
@@ -119,14 +134,16 @@ describe("Living Architecture Graph & Click-to-Code (P02, P03 / U-01, U-02, U-06
       { kind: "ROUTE", stableKey: "POST /api/checkout" },
       { kind: "SERVICE", stableKey: "OrderService" },
       "CONTAINS",
-      "OBSERVED"
+      "OBSERVED",
     );
 
     const docs = graph.generateArchitectureDocs("git-rev-123");
     expect(docs).toContain("# Application Architecture & Dependency Graph");
     expect(docs).toContain("**Total Entities**: 2");
     expect(docs).toContain("**Total Observed Relations**: 1");
-    expect(docs).toContain("`POST /api/checkout` --[CONTAINS]--> `OrderService`");
+    expect(docs).toContain(
+      "`POST /api/checkout` --[CONTAINS]--> `OrderService`",
+    );
   });
 
   it("U-08: Candidate discovery finds unverified routes and buttons without marking PASS", () => {
@@ -135,11 +152,16 @@ describe("Living Architecture Graph & Click-to-Code (P02, P03 / U-01, U-02, U-06
 
     expect(candidates.length).toBeGreaterThanOrEqual(2);
 
-    const routeCandidate = candidates.find((c) => c.kind === "ROUTE" && c.identifier === "POST /api/checkout");
+    const routeCandidate = candidates.find(
+      (c) => c.kind === "ROUTE" && c.identifier === "POST /api/checkout",
+    );
     expect(routeCandidate).toBeDefined();
     expect(routeCandidate?.status).toBe("UNVERIFIED");
 
-    const btnCandidate = candidates.find((c) => c.kind === "UI_CONTROL" && c.identifier.includes("Confirm Purchase"));
+    const btnCandidate = candidates.find(
+      (c) =>
+        c.kind === "UI_CONTROL" && c.identifier.includes("Confirm Purchase"),
+    );
     expect(btnCandidate).toBeDefined();
     expect(btnCandidate?.status).toBe("UNVERIFIED");
   });

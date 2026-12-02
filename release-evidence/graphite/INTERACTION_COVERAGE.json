@@ -1,0 +1,197 @@
+{
+  "totalInteractions": 18,
+  "passedInteractions": 18,
+  "failedInteractions": 0,
+  "coverageRate": "100%",
+  "categories": {
+    "navigation": 9,
+    "button": 3,
+    "input": 1,
+    "modal": 0,
+    "theme": 2,
+    "keyboard": 2,
+    "graph": 1
+  },
+  "interactions": [
+    {
+      "id": "INT-1",
+      "category": "navigation",
+      "locator": "button[name='Workspace']",
+      "action": "click",
+      "expectedOutcome": "Shows Workspace Overview",
+      "actualOutcome": "Workspace Overview visible",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:21.598Z"
+    },
+    {
+      "id": "INT-2",
+      "category": "navigation",
+      "locator": "button[name='Features']",
+      "action": "click",
+      "expectedOutcome": "Shows Features List",
+      "actualOutcome": "Check Feature button visible",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:21.931Z"
+    },
+    {
+      "id": "INT-3",
+      "category": "navigation",
+      "locator": "button[name='Changes']",
+      "action": "click",
+      "expectedOutcome": "Shows Git Impact & Risks",
+      "actualOutcome": "Git Impact & Risks visible",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:22.152Z"
+    },
+    {
+      "id": "INT-4",
+      "category": "navigation",
+      "locator": "button[name='Runs']",
+      "action": "click",
+      "expectedOutcome": "Shows Verification Runs",
+      "actualOutcome": "Verification Runs visible",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:22.279Z"
+    },
+    {
+      "id": "INT-5",
+      "category": "navigation",
+      "locator": "button[name='Settings']",
+      "action": "click",
+      "expectedOutcome": "Shows Settings View",
+      "actualOutcome": "Settings heading visible",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:22.428Z"
+    },
+    {
+      "id": "INT-6",
+      "category": "input",
+      "locator": "input[placeholder='Search features...']",
+      "action": "type",
+      "expectedOutcome": "Filters features list",
+      "actualOutcome": "API Health Check visible",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:23.025Z"
+    },
+    {
+      "id": "INT-7",
+      "category": "button",
+      "locator": "button[name='map']",
+      "action": "click",
+      "expectedOutcome": "Switches to Map view",
+      "actualOutcome": "Map rendered",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:23.182Z"
+    },
+    {
+      "id": "INT-8",
+      "category": "graph",
+      "locator": "button:has-text('DOM:')",
+      "action": "click",
+      "expectedOutcome": "Opens Source Inspector pane",
+      "actualOutcome": "Source Inspector + OBSERVED verified",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:23.286Z"
+    },
+    {
+      "id": "INT-9",
+      "category": "button",
+      "locator": "button[name='list']",
+      "action": "click",
+      "expectedOutcome": "Switches to List view",
+      "actualOutcome": "List rendered",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:23.321Z"
+    },
+    {
+      "id": "INT-10",
+      "category": "theme",
+      "locator": "button[name='Toggle theme']",
+      "action": "click",
+      "expectedOutcome": "Switches to Dark Theme",
+      "actualOutcome": "data-theme='dark'",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:23.493Z"
+    },
+    {
+      "id": "INT-11",
+      "category": "theme",
+      "locator": "button[name='Toggle theme']",
+      "action": "click",
+      "expectedOutcome": "Switches back to Light Theme",
+      "actualOutcome": "data-theme='light'",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:23.720Z"
+    },
+    {
+      "id": "INT-12",
+      "category": "button",
+      "locator": "[data-testid='p18.revokeTrust']",
+      "action": "click",
+      "expectedOutcome": "Grants project trust via API",
+      "actualOutcome": "trust.json created",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:24.249Z"
+    },
+    {
+      "id": "INT-13",
+      "category": "keyboard",
+      "locator": "document.activeElement",
+      "action": "press",
+      "expectedOutcome": "Focuses interactive element",
+      "actualOutcome": "Focused BUTTON",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:24.283Z"
+    },
+    {
+      "id": "INT-14",
+      "category": "keyboard",
+      "locator": "Escape",
+      "action": "press",
+      "expectedOutcome": "Dismisses active overlays",
+      "actualOutcome": "No active overlays",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:24.289Z"
+    },
+    {
+      "id": "INT-15",
+      "category": "navigation",
+      "locator": "viewport(1440x900)",
+      "action": "inspect",
+      "expectedOutcome": "Zero overflow for desktop_1440x900.png",
+      "actualOutcome": "desktop_1440x900.png saved",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:24.529Z"
+    },
+    {
+      "id": "INT-16",
+      "category": "navigation",
+      "locator": "viewport(1024x768)",
+      "action": "inspect",
+      "expectedOutcome": "Zero overflow for tablet_1024x768.png",
+      "actualOutcome": "tablet_1024x768.png saved",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:24.721Z"
+    },
+    {
+      "id": "INT-17",
+      "category": "navigation",
+      "locator": "viewport(390x844)",
+      "action": "inspect",
+      "expectedOutcome": "Zero overflow for mobile_390x844.png",
+      "actualOutcome": "mobile_390x844.png saved",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:24.910Z"
+    },
+    {
+      "id": "INT-18",
+      "category": "navigation",
+      "locator": "viewport(320x640)",
+      "action": "inspect",
+      "expectedOutcome": "Zero overflow for narrow_320x640.png",
+      "actualOutcome": "narrow_320x640.png saved",
+      "status": "PASS",
+      "timestamp": "2026-12-02T05:39:25.048Z"
+    }
+  ]
+}

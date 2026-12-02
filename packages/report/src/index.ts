@@ -6,3 +6,4 @@ export * from "./markdown-report.js";
 export * from "./fix-prompt.js";
 export * from "./bundle.js";
 export * from "./passport.js";
+export * from "./pr-review.js";

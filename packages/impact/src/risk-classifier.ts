@@ -1,5 +1,10 @@
 import { Workflow, RiskLevel } from "@featurelens/core";
-import { ChangedFile, WorkflowEvidenceMap, ImpactAnalysisResult, ImpactEvaluationItem } from "./types.js";
+import {
+  ChangedFile,
+  WorkflowEvidenceMap,
+  ImpactAnalysisResult,
+  ImpactEvaluationItem,
+} from "./types.js";
 import { StaticDependencyGraph } from "./static-graph.js";
 
 const GLOBAL_TRIGGER_PATTERNS = [
@@ -33,7 +38,9 @@ export interface RiskClassifierOptions {
  * - INDIRECT: changed file is transitively imported by an observed source in the workflow -> selects workflow.
  * - NO_KNOWN_IMPACT: unselected workflows are marked with NO_KNOWN_IMPACT and NOT_RUN (NEVER "Safe").
  */
-export function classifyImpact(options: RiskClassifierOptions): ImpactAnalysisResult {
+export function classifyImpact(
+  options: RiskClassifierOptions,
+): ImpactAnalysisResult {
   const { changedFiles, workflows, evidenceMaps, staticGraph } = options;
 
   const evaluations: ImpactEvaluationItem[] = [];
@@ -41,7 +48,9 @@ export function classifyImpact(options: RiskClassifierOptions): ImpactAnalysisRe
   let fallbackReason: string | undefined;
 
   // 1. Check for GLOBAL changes (e.g. package.json, lockfiles, global config)
-  const globalChangedFiles = changedFiles.filter((f) => isGlobalTrigger(f.path));
+  const globalChangedFiles = changedFiles.filter((f) =>
+    isGlobalTrigger(f.path),
+  );
   if (globalChangedFiles.length > 0) {
     isAllFallback = true;
     fallbackReason = `Global dependency/config modified: ${globalChangedFiles.map((f) => f.path).join(", ")}`;
@@ -63,18 +72,27 @@ export function classifyImpact(options: RiskClassifierOptions): ImpactAnalysisRe
     const evidence = evidenceMaps.get(wf.id);
 
     // If evidence is missing or flagged incomplete -> UNKNOWN -> fallback to select
-    if (!evidence || evidence.incomplete || !evidence.observedFiles || evidence.observedFiles.length === 0) {
+    if (
+      !evidence ||
+      evidence.incomplete ||
+      !evidence.observedFiles ||
+      evidence.observedFiles.length === 0
+    ) {
       evaluations.push({
         workflow: wf,
         risk: "UNKNOWN",
         selected: true,
-        reason: evidence?.incompleteReason || "Workflow has incomplete or missing runtime source mapping",
+        reason:
+          evidence?.incompleteReason ||
+          "Workflow has incomplete or missing runtime source mapping",
         matchedFiles: [],
       });
       continue;
     }
 
-    const observedSet = new Set(evidence.observedFiles.map((p) => p.replace(/\\/g, "/")));
+    const observedSet = new Set(
+      evidence.observedFiles.map((p) => p.replace(/\\/g, "/")),
+    );
     const matchedDirect: string[] = [];
     const matchedIndirect: string[] = [];
     let hasUnknownRisk = false;
@@ -147,7 +165,9 @@ export function classifyImpact(options: RiskClassifierOptions): ImpactAnalysisRe
     }
   }
 
-  const selectedWorkflows = evaluations.filter((e) => e.selected).map((e) => e.workflow);
+  const selectedWorkflows = evaluations
+    .filter((e) => e.selected)
+    .map((e) => e.workflow);
 
   let directCount = 0;
   let indirectCount = 0;

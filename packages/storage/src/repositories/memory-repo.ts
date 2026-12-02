@@ -1,7 +1,13 @@
 import crypto from "node:crypto";
+import { canonicalJsonStringify } from "@featurelens/core";
 import { DatabaseManager } from "../db.js";
 
-export type MemoryType = "decision" | "known_limitation" | "observed_relationship" | "verified_behavior" | "defect";
+export type MemoryType =
+  | "decision"
+  | "known_limitation"
+  | "observed_relationship"
+  | "verified_behavior"
+  | "defect";
 export type ReviewStatus = "DRAFT" | "REVIEWED" | "HISTORICAL" | "REVOKED";
 
 export interface MemoryEntry {
@@ -25,22 +31,38 @@ export class MemoryRepository {
     revision: string,
     payload: Record<string, unknown>,
     sourceRef?: string,
-    reviewStatus: ReviewStatus = "REVIEWED"
+    reviewStatus: ReviewStatus = "REVIEWED",
   ): MemoryEntry {
     const id = `mem-${crypto.randomBytes(8).toString("hex")}`;
     const now = new Date().toISOString();
-    const canonicalJson = JSON.stringify(payload);
+    const canonicalJson = canonicalJsonStringify(payload);
 
-    // Get current version for this type
-    const verRow = this.db.prepare(
-      "SELECT MAX(version) as max_ver FROM memory_entries WHERE project_id = ? AND type = ?"
-    ).get(projectId, type) as { max_ver: number | null } | undefined;
-    const version = (verRow?.max_ver ?? 0) + 1;
+    const version = this.db.transaction(() => {
+      const verRow = this.db
+        .prepare(
+          "SELECT MAX(version) as max_ver FROM memory_entries WHERE project_id = ? AND type = ?",
+        )
+        .get(projectId, type) as { max_ver: number | null } | undefined;
+      const nextVersion = (verRow?.max_ver ?? 0) + 1;
 
-    this.db.prepare(
-      `INSERT INTO memory_entries (id, project_id, type, version, revision, source_ref, review_status, canonical_json, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(id, projectId, type, version, revision, sourceRef ?? null, reviewStatus, canonicalJson, now);
+      this.db
+        .prepare(
+          `INSERT INTO memory_entries (id, project_id, type, version, revision, source_ref, review_status, canonical_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run(
+          id,
+          projectId,
+          type,
+          nextVersion,
+          revision,
+          sourceRef ?? null,
+          reviewStatus,
+          canonicalJson,
+          now,
+        );
+      return nextVersion;
+    });
 
     return {
       id,
@@ -51,7 +73,7 @@ export class MemoryRepository {
       sourceRef,
       reviewStatus,
       canonicalJson,
-      createdAt: now
+      createdAt: now,
     };
   }
 
@@ -60,7 +82,9 @@ export class MemoryRepository {
       ? "SELECT * FROM memory_entries WHERE project_id = ? AND type = ? ORDER BY version DESC"
       : "SELECT * FROM memory_entries WHERE project_id = ? ORDER BY created_at DESC";
 
-    const rows = type ? (this.db.prepare(query).all(projectId, type) as any[]) : (this.db.prepare(query).all(projectId) as any[]);
+    const rows = type
+      ? (this.db.prepare(query).all(projectId, type) as any[])
+      : (this.db.prepare(query).all(projectId) as any[]);
     return rows.map((r) => ({
       id: r.id,
       projectId: r.project_id,
@@ -70,12 +94,14 @@ export class MemoryRepository {
       sourceRef: r.source_ref ?? undefined,
       reviewStatus: r.review_status,
       canonicalJson: r.canonical_json,
-      createdAt: r.created_at
+      createdAt: r.created_at,
     }));
   }
 
   public getEntry(id: string): MemoryEntry | undefined {
-    const r = this.db.prepare("SELECT * FROM memory_entries WHERE id = ?").get(id) as any;
+    const r = this.db
+      .prepare("SELECT * FROM memory_entries WHERE id = ?")
+      .get(id) as any;
     if (!r) return undefined;
     return {
       id: r.id,
@@ -86,7 +112,7 @@ export class MemoryRepository {
       sourceRef: r.source_ref ?? undefined,
       reviewStatus: r.review_status,
       canonicalJson: r.canonical_json,
-      createdAt: r.created_at
+      createdAt: r.created_at,
     };
   }
 }

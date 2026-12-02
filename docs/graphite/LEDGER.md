@@ -10,6 +10,7 @@
 ## Checkpoints
 
 ### Phase D00 — Baseline & Inventory
+
 - **Timestamp**: 2026-11-24 22:22 UTC
 - **Commit**: `3561cc3`
 - **Actions**:
@@ -23,6 +24,7 @@
 - **Status**: **COMPLETE**
 
 ### Phase D01 — Unslop Audit & Semantic Token System
+
 - **Timestamp**: 2026-11-24 22:25 UTC
 - **Actions**:
   1. Verified upstream `heydamir/unslop` pinned at `620163eedb3529d9cd23a3994ed8d287d06f760d` in `.agents/skills/unslop/` under CC BY 4.0 license.
@@ -34,6 +36,7 @@
 - **Status**: **COMPLETE**
 
 ### Phase D02 — Shared Shell, Navigation Layout & Command Palette
+
 - **Timestamp**: 2026-11-24 22:30 UTC
 - **Actions**:
   1. Built unified Graphite layout in `apps/workbench/src/App.tsx`: 48px topbar, 224px rail (collapsing to 52px), 28px bottom status bar, and resizable right inspector.
@@ -45,6 +48,7 @@
 - **Status**: **COMPLETE**
 
 ### Phase D03 — Explore Surfaces (P01–P05)
+
 - **Timestamp**: 2026-11-24 22:32 UTC
 - **Actions**:
   1. Implemented **P01 Overview**: Computed project stats, freshness indicators, recent runs table, quick actions.
@@ -56,6 +60,7 @@
 - **Status**: **COMPLETE**
 
 ### Phase D04 — Protect Surfaces (P06–P09, P19)
+
 - **Timestamp**: 2026-11-24 22:33 UTC
 - **Actions**:
   1. Implemented **P06 Impact Radar**: Changed files table, risk level categorization (`DIRECT`, `INDIRECT`, `GLOBAL`), selective workflow replay.
@@ -67,6 +72,7 @@
 - **Status**: **COMPLETE**
 
 ### Phase D05 — Test Surfaces (P10–P12, P20, P25)
+
 - **Timestamp**: 2026-11-24 22:34 UTC
 - **Actions**:
   1. Implemented **P10 Real User Simulator**: Scenario list, multi-user context, network latency injection.
@@ -78,6 +84,7 @@
 - **Status**: **COMPLETE**
 
 ### Phase D06 — Fix Surfaces (P13–P15)
+
 - **Timestamp**: 2026-11-24 22:35 UTC
 - **Actions**:
   1. Implemented **P13 Bug Time Machine**: Good/bad revision selectors, commit timeline, trial logs, boundary pinpointing.
@@ -87,6 +94,7 @@
 - **Status**: **COMPLETE**
 
 ### Phase D07 — Intelligence Surfaces (P16–P18, P21–P24)
+
 - **Timestamp**: 2026-11-24 22:36 UTC
 - **Actions**:
   1. Implemented **P16 Evidence Passport**: SHA-256 evidence passport manifest, signature validation, artifact checksum matrix.
@@ -100,6 +108,7 @@
 - **Status**: **COMPLETE**
 
 ### Phase D08 — Accessibility & Responsive Reflow Polish
+
 - **Timestamp**: 2026-11-24 22:37 UTC
 - **Actions**:
   1. Audited semantic landmarks (`header`, `nav`, `main`, `aside`, `footer`).
@@ -110,6 +119,7 @@
 - **Status**: **COMPLETE**
 
 ### Phase D09 — Real User Testing & Playwright Verification
+
 - **Timestamp**: 2026-11-24 22:38 UTC
 - **Actions**:
   1. Executed full real browser Playwright UI interaction suite (`tests/real-user/browser-interaction.test.ts`, 7/7 passed).
@@ -119,6 +129,7 @@
 - **Status**: **COMPLETE**
 
 ### Phase D10 — Combined 110-Gate Master Verification
+
 - **Timestamp**: 2026-11-24 22:39 UTC
 - **Actions**:
   1. Executed `npm run verify:release` evaluating all 110 criteria (38 FL, 52 U, 20 G).
@@ -129,3 +140,14 @@
      - **FULL_PRODUCT: NOT READY (Awaiting Independent Human Beta Testing)** (U-52 UNVERIFIED)
 - **Exit Evidence**: 109 / 110 PASS, 0 FAIL, 0 BLOCKED, 1 UNVERIFIED.
 - **Status**: **COMPLETE**
+
+### Remediation & Full Verification Checkpoint (2026-11-25)
+
+- **Fixes Applied**:
+  - Core path containment (`isPathInsideRoot`, `resolvePathInsideRoot`) unified across `packages/core`, `impact`, `report`, and `local-server`.
+  - Replaced fragile Vite JSX regex transform with TypeScript AST traversal (`ScriptKind.TSX`/`JSX`) and switched `NetworkRecorder` `activeRequests` to `WeakMap<Request, ...>`.
+  - Unified project database path via `resolveProjectDbPath` (`.featurelens/featurelens.sqlite` with automatic migration from legacy `featurelens.db`) and added `PRAGMA wal_checkpoint(TRUNCATE)` on `DatabaseManager.close()`.
+  - Wired all `/api/v1/*` routes in `LocalServer`, CLI commands (`cli.ts`), and MCP tools (`tools.ts`) to real SQLite repositories and `@featurelens/impact`/`replay`/`report` engines.
+  - Rebuilt `apps/workbench` with URL fragment `#token=` extraction -> Bearer auth, `P01..P25` deep routing + `popstate`, Essential/Professional disclosure, `Ctrl+K` keyboard palette + Escape focus restore, responsive inspector drawer collapse `<= 1120px` (resolving Redline Finding R-01), removal of prohibited `"Graphite"` badge pill, and zero `alert()` stubs.
+  - Scaled `benchmarks/run-benchmarks.ts` to 50 apps / 500 mutants / 500 controls (`100%` recall/detection, `0%` FP), upgraded `scripts/verify-release.ts` to dynamic gate/negative/artifact/SHA-256 checks, aligned `ROUTE_CONTROL_MAP.json`, added `.prettierignore`, and populated Spec 09 reports.
+- **Verdicts**: `UI_UPGRADE: READY`; `FULL_PRODUCT: NOT READY` (`U-52` human beta unverified; physical Linux/macOS host runners and 24h continuous wall-clock soak not executed locally).

@@ -15,12 +15,24 @@ export function renderHtmlReport(report: RunReport): string {
 
   const workflowRows = report.results
     .map((res) => {
-      const vClass = res.verdict === "PASS" ? "pass" : res.verdict === "FAIL" ? "fail" : "neutral";
-      const reasonsList = res.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("");
+      const vClass =
+        res.verdict === "PASS"
+          ? "pass"
+          : res.verdict === "FAIL"
+            ? "fail"
+            : "neutral";
+      const reasonsList = res.reasons
+        .map((r) => `<li>${escapeHtml(r)}</li>`)
+        .join("");
 
       const stepRows = res.stepResults
         .map((s) => {
-          const stepClass = s.verdict === "PASS" ? "pass" : s.verdict === "FAIL" ? "fail" : "neutral";
+          const stepClass =
+            s.verdict === "PASS"
+              ? "pass"
+              : s.verdict === "FAIL"
+                ? "fail"
+                : "neutral";
           return `
             <tr>
               <td>${s.ordinal}</td>

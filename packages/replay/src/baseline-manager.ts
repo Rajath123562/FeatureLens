@@ -9,8 +9,13 @@ export class BaselineApprovalError extends Error {
 }
 
 export class CandidateTamperedError extends BaselineApprovalError {
-  constructor(public readonly expectedHash: string, public readonly actualHash: string) {
-    super(`Candidate workflow was modified after validation run (expected hash ${expectedHash}, received ${actualHash})`);
+  constructor(
+    public readonly expectedHash: string,
+    public readonly actualHash: string,
+  ) {
+    super(
+      `Candidate workflow was modified after validation run (expected hash ${expectedHash}, received ${actualHash})`,
+    );
     this.name = "CandidateTamperedError";
   }
 }
@@ -28,8 +33,11 @@ export class BaselineManager {
    * 4. Idempotency: duplicate request with same key returns existing record.
    * 5. Immutable version history: existing records are never modified, only superseded by version N+1.
    */
-  public async approveBaseline(request: ApprovalRequest): Promise<BaselineRecord> {
-    const { workflow, lastRunResult, reason, approvedBy, idempotencyKey } = request;
+  public async approveBaseline(
+    request: ApprovalRequest,
+  ): Promise<BaselineRecord> {
+    const { workflow, lastRunResult, reason, approvedBy, idempotencyKey } =
+      request;
 
     // Idempotency check
     if (idempotencyKey && this.idempotencyCache.has(idempotencyKey)) {
@@ -42,14 +50,20 @@ export class BaselineManager {
     }
 
     // Rule 2: Must have at least 1 explicit assertion
-    const hasAssertion = workflow.steps.some((s) => s.type === "assert" || s.assertion);
+    const hasAssertion = workflow.steps.some(
+      (s) => s.type === "assert" || s.assertion,
+    );
     if (!hasAssertion) {
-      throw new BaselineApprovalError("Workflow candidate has zero assertions; at least one assertion is mandatory for baseline protection");
+      throw new BaselineApprovalError(
+        "Workflow candidate has zero assertions; at least one assertion is mandatory for baseline protection",
+      );
     }
 
     // Rule 3: Replay must have PASSED
     if (lastRunResult.status !== "PASS") {
-      throw new BaselineApprovalError(`Cannot approve candidate with status '${lastRunResult.status}'; candidate must PASS replay before approval`);
+      throw new BaselineApprovalError(
+        `Cannot approve candidate with status '${lastRunResult.status}'; candidate must PASS replay before approval`,
+      );
     }
 
     // Rule 4: Candidate tamper check (Spec 20 B2)
@@ -59,7 +73,8 @@ export class BaselineManager {
     }
 
     const history = this.baselines.get(workflow.id) || [];
-    const nextVersion = history.length > 0 ? history[history.length - 1]!.version + 1 : 1;
+    const nextVersion =
+      history.length > 0 ? history[history.length - 1]!.version + 1 : 1;
 
     // Mark previous latest version as superseded
     if (history.length > 0) {
@@ -91,7 +106,10 @@ export class BaselineManager {
     return baselineRecord;
   }
 
-  public getBaseline(workflowId: string, version?: number): BaselineRecord | null {
+  public getBaseline(
+    workflowId: string,
+    version?: number,
+  ): BaselineRecord | null {
     const history = this.baselines.get(workflowId);
     if (!history || history.length === 0) return null;
 

@@ -1,3 +1,5 @@
+import { DatabaseSync } from "node:sqlite";
+
 export interface ColumnDef {
   name: string;
   type: string;
@@ -17,7 +19,8 @@ export interface DbSchemaSnapshot {
 export interface DbSchemaViolation {
   table: string;
   column?: string;
-  type: "DROPPED_COLUMN" | "DROPPED_TABLE" | "TYPE_CHANGED" | "NON_NULL_NO_DEFAULT";
+  type:
+    "DROPPED_COLUMN" | "DROPPED_TABLE" | "TYPE_CHANGED" | "NON_NULL_NO_DEFAULT";
   message: string;
   breaking: boolean;
 }
@@ -28,12 +31,47 @@ export interface DbGuardianResult {
   additiveChanges: string[];
 }
 
+export function inspectSqliteSchema(dbPath: string): DbSchemaSnapshot {
+  const db = new DatabaseSync(dbPath);
+  try {
+    const tables = db
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+      )
+      .all() as Array<{ name: string }>;
+
+    const defs: TableDef[] = [];
+    for (const tbl of tables) {
+      const escapedName = tbl.name.replace(/"/g, '""');
+      const cols = db
+        .prepare(`PRAGMA table_info("${escapedName}")`)
+        .all() as Array<{
+        name: string;
+        type: string;
+        notnull: number;
+        dflt_value: unknown;
+      }>;
+      defs.push({
+        name: tbl.name,
+        columns: cols.map((c) => ({
+          name: c.name,
+          type: c.type || "ANY",
+          nullable: c.notnull === 0,
+          hasDefault: c.dflt_value !== null && c.dflt_value !== undefined,
+        })),
+      });
+    }
+    return { tables: defs };
+  } finally {
+    db.close();
+  }
+}
+
 export class DbContractGuardian {
-  /**
-   * Compares candidate database schema against baseline schema.
-   * Enforces zero breaking migrations (dropped columns, non-null without default, type changes).
-   */
-  public evaluateMigration(baseline: DbSchemaSnapshot, candidate: DbSchemaSnapshot): DbGuardianResult {
+  public evaluateMigration(
+    baseline: DbSchemaSnapshot,
+    candidate: DbSchemaSnapshot,
+  ): DbGuardianResult {
     const violations: DbSchemaViolation[] = [];
     const additiveChanges: string[] = [];
 
@@ -47,7 +85,7 @@ export class DbContractGuardian {
           table: tableName,
           type: "DROPPED_TABLE",
           message: `Table '${tableName}' was dropped`,
-          breaking: true
+          breaking: true,
         });
         continue;
       }
@@ -55,7 +93,6 @@ export class DbContractGuardian {
       const baseColMap = new Map(baseTable.columns.map((c) => [c.name, c]));
       const candColMap = new Map(candTable.columns.map((c) => [c.name, c]));
 
-      // 1. Check for dropped columns
       for (const [colName, baseCol] of baseColMap) {
         const candCol = candColMap.get(colName);
         if (!candCol) {
@@ -64,38 +101,52 @@ export class DbContractGuardian {
             column: colName,
             type: "DROPPED_COLUMN",
             message: `Column '${colName}' in table '${tableName}' was dropped`,
-            breaking: true
+            breaking: true,
           });
         } else {
-          // Check for incompatible type change
           if (candCol.type.toUpperCase() !== baseCol.type.toUpperCase()) {
             violations.push({
               table: tableName,
               column: colName,
               type: "TYPE_CHANGED",
               message: `Column '${colName}' type changed from '${baseCol.type}' to '${candCol.type}'`,
-              breaking: true
+              breaking: true,
+            });
+          }
+          if (baseCol.nullable && !candCol.nullable && !candCol.hasDefault) {
+            violations.push({
+              table: tableName,
+              column: colName,
+              type: "NON_NULL_NO_DEFAULT",
+              message: `Column '${colName}' narrowed from NULL to NOT NULL without default`,
+              breaking: true,
             });
           }
         }
       }
 
-      // 2. Check for additive columns
       for (const [colName, candCol] of candColMap) {
         if (!baseColMap.has(colName)) {
-          // If new column is NOT NULL and has NO default, it breaks existing inserts
           if (!candCol.nullable && !candCol.hasDefault) {
             violations.push({
               table: tableName,
               column: colName,
               type: "NON_NULL_NO_DEFAULT",
               message: `Additive column '${colName}' in table '${tableName}' is NOT NULL with no default`,
-              breaking: true
+              breaking: true,
             });
           } else {
-            additiveChanges.push(`Added safe column '${colName}' (${candCol.type}) to '${tableName}'`);
+            additiveChanges.push(
+              `Added safe column '${colName}' (${candCol.type}) to '${tableName}'`,
+            );
           }
         }
+      }
+    }
+
+    for (const [tableName] of candTableMap) {
+      if (!baseTableMap.has(tableName)) {
+        additiveChanges.push(`Added new table '${tableName}'`);
       }
     }
 
@@ -104,7 +155,7 @@ export class DbContractGuardian {
     return {
       verdict,
       violations,
-      additiveChanges
+      additiveChanges,
     };
   }
 }

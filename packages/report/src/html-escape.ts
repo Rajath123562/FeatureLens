@@ -21,7 +21,10 @@ export function escapePromptText(str: unknown): string {
   const s = String(str);
   return s
     .replace(/```/g, "'''")
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "[REDACTED_SCRIPT]")
+    .replace(
+      /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
+      "[REDACTED_SCRIPT]",
+    )
     .replace(/system:/gi, "system_note:")
     .replace(/assistant:/gi, "assistant_note:");
 }

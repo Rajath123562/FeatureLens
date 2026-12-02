@@ -5,9 +5,11 @@
 - **Deciders**: Lead Software Architect, QA Lead, Product Designer
 
 ## Context
+
 Spec `specs/11-unslop.md` and `specs/20-audit-hardening.md` mandate the retrieval, verification, and installation of the official upstream `heydamir/unslop` design skill by Damir Sokolovsky. The bundled package included only the project-specific wrapper `.agents/skills/featurelens-design-gate/SKILL.md`, requiring the agent to clone, verify, audit, and install the upstream skill at a pinned commit.
 
 ## Decision
+
 1. Cloned `https://github.com/heydamir/unslop.git` into a temporary workspace directory `temp/unslop-upstream`.
 2. Resolved and pinned exact commit: `620163eedb3529d9cd23a3994ed8d287d06f760d`.
 3. Reviewed upstream files, references, and scripts (`snapshot.mjs`, `story-path.mjs`, `story.mjs`). Confirmed no malicious instructions, no external uploads, no paid tools, no private data exfiltration. The scripts rely on optional local playwright/ffmpeg and are not executed automatically.
@@ -16,6 +18,7 @@ Spec `specs/11-unslop.md` and `specs/20-audit-hardening.md` mandate the retrieva
 6. Kept third-party CC BY 4.0 license strictly distinct from FeatureLens's Apache-2.0 license.
 
 ## Installed File Checksums (SHA-256)
+
 - `LICENSE`: `d07988f4be47912f75a73b44da8a9c0b602bf6c8ced69de858b848f379ecd973`
 - `SKILL.md`: `313522e7233030030e0c74e2e6ece42df700bbf2c7625b56f876f05bdce013b8`
 - `agents/openai.yaml`: `4e1da5f2a19ef9421ebd7fdc8c8382b6fc68e3df1838d34a0ada2b514ea53ab3`
@@ -35,5 +38,6 @@ Spec `specs/11-unslop.md` and `specs/20-audit-hardening.md` mandate the retrieva
 - `scripts/story.mjs`: `a30a9c3580b53e0454e1dc32e70b36c4567f1cf415874bb34b71f4ce0e53ae11`
 
 ## Consequences
+
 - The real upstream skill is now locally available to Antigravity at `.agents/skills/unslop/SKILL.md`.
 - Both `.agents/skills/unslop/` and `.agents/skills/featurelens-design-gate/` will be actively used during UI design, redline review, and release verification.

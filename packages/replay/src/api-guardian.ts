@@ -2,6 +2,8 @@ export interface ApiFieldDef {
   name: string;
   type: "string" | "number" | "boolean" | "object" | "array";
   required: boolean;
+  nullable?: boolean;
+  fields?: ApiFieldDef[];
 }
 
 export interface ApiContractSchema {
@@ -13,7 +15,11 @@ export interface ApiContractSchema {
 
 export interface ApiEvaluationViolation {
   field?: string;
-  type: "MISSING_REQUIRED" | "TYPE_MISMATCH" | "UNEXPECTED_STATUS" | "SCHEMA_MUTATION";
+  type:
+    | "MISSING_REQUIRED"
+    | "TYPE_MISMATCH"
+    | "UNEXPECTED_STATUS"
+    | "SCHEMA_MUTATION";
   message: string;
   breaking: boolean;
 }
@@ -27,60 +33,109 @@ export interface ApiGuardianResult {
 }
 
 export class ApiContractGuardian {
-  /**
-   * Compares an actual API response payload against the versioned API contract.
-   * Catches breaking changes while permitting backward-compatible additive fields.
-   */
+  private validateObjectFields(
+    defs: ApiFieldDef[],
+    payload: Record<string, unknown>,
+    prefix: string,
+    violations: ApiEvaluationViolation[],
+    additiveFields: string[],
+  ): void {
+    for (const field of defs) {
+      const fqName = prefix ? `${prefix}.${field.name}` : field.name;
+      const hasProp = Object.prototype.hasOwnProperty.call(payload, field.name);
+      const actualVal = payload[field.name];
+
+      if (!hasProp || actualVal === undefined) {
+        if (field.required) {
+          violations.push({
+            field: fqName,
+            type: "MISSING_REQUIRED",
+            message: `Required response field '${fqName}' is missing`,
+            breaking: true,
+          });
+        }
+        continue;
+      }
+
+      if (actualVal === null) {
+        if (!field.nullable) {
+          if (field.required) {
+            violations.push({
+              field: fqName,
+              type: "TYPE_MISMATCH",
+              message: `Non-nullable field '${fqName}' returned null`,
+              breaking: true,
+            });
+          }
+        }
+        continue;
+      }
+
+      const actualType = Array.isArray(actualVal) ? "array" : typeof actualVal;
+      if (actualType !== field.type) {
+        violations.push({
+          field: fqName,
+          type: "TYPE_MISMATCH",
+          message: `Field '${fqName}' type altered from '${field.type}' to '${actualType}'`,
+          breaking: true,
+        });
+      } else if (
+        field.type === "object" &&
+        field.fields &&
+        typeof actualVal === "object"
+      ) {
+        this.validateObjectFields(
+          field.fields,
+          actualVal as Record<string, unknown>,
+          fqName,
+          violations,
+          additiveFields,
+        );
+      }
+    }
+
+    const contractFieldNames = new Set(defs.map((f) => f.name));
+    for (const key of Object.keys(payload)) {
+      if (!contractFieldNames.has(key)) {
+        additiveFields.push(prefix ? `${prefix}.${key}` : key);
+      }
+    }
+  }
+
   public evaluateResponse(
     contract: ApiContractSchema,
     actualStatus: number,
-    actualPayload: Record<string, unknown>
+    actualPayload: Record<string, unknown>,
   ): ApiGuardianResult {
     const violations: ApiEvaluationViolation[] = [];
     const additiveFields: string[] = [];
 
-    // 1. Status code check
     if (actualStatus !== contract.expectedStatus) {
       violations.push({
         type: "UNEXPECTED_STATUS",
         message: `Expected HTTP ${contract.expectedStatus}, received HTTP ${actualStatus}`,
-        breaking: true
+        breaking: true,
       });
     }
 
-    // 2. Validate expected contract fields
-    for (const field of contract.responseFields) {
-      const actualVal = actualPayload[field.name];
-
-      if (actualVal === undefined || actualVal === null) {
-        if (field.required) {
-          violations.push({
-            field: field.name,
-            type: "MISSING_REQUIRED",
-            message: `Required response field '${field.name}' is missing`,
-            breaking: true
-          });
-        }
-      } else {
-        // Type check
-        const actualType = Array.isArray(actualVal) ? "array" : typeof actualVal;
-        if (actualType !== field.type) {
-          violations.push({
-            field: field.name,
-            type: "TYPE_MISMATCH",
-            message: `Field '${field.name}' type altered from '${field.type}' to '${actualType}'`,
-            breaking: true
-          });
-        }
-      }
-    }
-
-    // 3. Check for additive fields
-    const contractFieldNames = new Set(contract.responseFields.map((f) => f.name));
-    for (const key of Object.keys(actualPayload)) {
-      if (!contractFieldNames.has(key)) {
-        additiveFields.push(key);
-      }
+    if (
+      !actualPayload ||
+      typeof actualPayload !== "object" ||
+      Array.isArray(actualPayload)
+    ) {
+      violations.push({
+        type: "SCHEMA_MUTATION",
+        message: "Response root payload must be a JSON object",
+        breaking: true,
+      });
+    } else {
+      this.validateObjectFields(
+        contract.responseFields,
+        actualPayload,
+        "",
+        violations,
+        additiveFields,
+      );
     }
 
     const verdict = violations.some((v) => v.breaking) ? "FAIL" : "PASS";
@@ -90,7 +145,7 @@ export class ApiContractGuardian {
       method: contract.method,
       verdict,
       violations,
-      additiveFields
+      additiveFields,
     };
   }
 }

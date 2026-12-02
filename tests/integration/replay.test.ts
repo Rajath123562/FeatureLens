@@ -65,7 +65,9 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
         res.end(testHtml);
       } else if (pathname === "/api/submit" && req.method === "POST") {
         res.writeHead(200, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ success: true, user: { id: 42, role: "member" } }));
+        res.end(
+          JSON.stringify({ success: true, user: { id: 42, role: "member" } }),
+        );
       } else {
         res.writeHead(404);
         res.end("Not Found");
@@ -89,39 +91,57 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
   });
 
   afterAll(async () => {
+    await page?.close().catch(() => {});
     await browser.close().catch(() => {});
+    server.closeAllConnections?.();
     await new Promise<void>((resolve) => {
       server.close(() => resolve());
     });
-  });
+  }, 60000);
 
   describe("Locator Resolution & Fallback (FL-09, FL-16)", () => {
     it("resolves unique locators across testid, label, role, attribute and css", async () => {
       // testid
-      const res1 = await resolveLocator(page, { kind: "testid", value: "page-title" });
+      const res1 = await resolveLocator(page, {
+        kind: "testid",
+        value: "page-title",
+      });
       expect(res1.fallbackUsed).toBe(false);
       expect(await res1.locator.textContent()).toBe("FeatureLens Replay Test");
 
       // label
-      const res2 = await resolveLocator(page, { kind: "label", value: "Subscribe to updates" });
+      const res2 = await resolveLocator(page, {
+        kind: "label",
+        value: "Subscribe to updates",
+      });
       expect(await res2.locator.isChecked()).toBe(true);
 
       // role
-      const res3 = await resolveLocator(page, { kind: "role", value: "button", text: "Submit Form" });
+      const res3 = await resolveLocator(page, {
+        kind: "role",
+        value: "button",
+        text: "Submit Form",
+      });
       expect(await res3.locator.count()).toBe(1);
 
       // attribute
-      const res4 = await resolveLocator(page, { kind: "attribute", value: "[placeholder='Enter password']" });
+      const res4 = await resolveLocator(page, {
+        kind: "attribute",
+        value: "[placeholder='Enter password']",
+      });
       expect(await res4.locator.count()).toBe(1);
 
       // css
-      const res5 = await resolveLocator(page, { kind: "css", value: ".user-info" });
+      const res5 = await resolveLocator(page, {
+        kind: "css",
+        value: ".user-info",
+      });
       expect(await res5.locator.count()).toBe(1);
     });
 
     it("throws AmbiguousLocatorError when locator matches multiple elements without clicking first (Spec 06)", async () => {
       await expect(
-        resolveLocator(page, { kind: "css", value: ".multi-btn" })
+        resolveLocator(page, { kind: "css", value: ".multi-btn" }),
       ).rejects.toThrow(AmbiguousLocatorError);
     });
 
@@ -137,7 +157,10 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
 
     it("throws LocatorNotFoundError when all candidates fail", async () => {
       await expect(
-        resolveLocator(page, [{ kind: "testid", value: "missing-1" }, { kind: "css", value: ".missing-2" }])
+        resolveLocator(page, [
+          { kind: "testid", value: "missing-1" },
+          { kind: "css", value: ".missing-2" },
+        ]),
       ).rejects.toThrow(LocatorNotFoundError);
     });
   });
@@ -196,7 +219,7 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
           target: { kind: "testid", value: "user-input" },
           expected: "$TEST_USER",
         },
-        { variables: { TEST_USER: "alice" } }
+        { variables: { TEST_USER: "alice" } },
       );
       expect(valRes.pass).toBe(true);
     });
@@ -244,7 +267,7 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
           expected: 200,
           pointer: "POST /api/submit",
         },
-        { responseLog: mockLog }
+        { responseLog: mockLog },
       );
       expect(statusRes.pass).toBe(true);
 
@@ -255,7 +278,7 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
           expected: "member",
           pointer: "/user/role",
         },
-        { responseLog: mockLog }
+        { responseLog: mockLog },
       );
       expect(fieldRes.pass).toBe(true);
     });
@@ -271,7 +294,10 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
         featureId: "feat-auth",
         version: 1,
         name: "Login Workflow",
-        fixture: { id: "default-fixture", viewport: { width: 1280, height: 720 } },
+        fixture: {
+          id: "default-fixture",
+          viewport: { width: 1280, height: 720 },
+        },
         required: true,
         declaredDependencies: [],
         steps: [
@@ -370,8 +396,18 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
         required: true,
         declaredDependencies: [],
         steps: [
-          { id: "s1", ordinal: 0, type: "goto", value: { literal: "https://evil.example.com" } },
-          { id: "s2", ordinal: 1, type: "assert", assertion: { type: "url_path", expected: "/" } },
+          {
+            id: "s1",
+            ordinal: 0,
+            type: "goto",
+            value: { literal: "https://evil.example.com" },
+          },
+          {
+            id: "s2",
+            ordinal: 1,
+            type: "assert",
+            assertion: { type: "url_path", expected: "/" },
+          },
         ],
       };
 
@@ -400,7 +436,12 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
       declaredDependencies: [],
       steps: [
         { id: "s1", ordinal: 0, type: "goto", value: { literal: "/" } },
-        { id: "s2", ordinal: 1, type: "assert", assertion: { type: "url_path", expected: "/" } },
+        {
+          id: "s2",
+          ordinal: 1,
+          type: "assert",
+          assertion: { type: "url_path", expected: "/" },
+        },
       ],
     };
 
@@ -462,7 +503,7 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
           lastRunResult: failedRun,
           reason: "Attempting force-pass",
           approvedBy: "bob",
-        })
+        }),
       ).rejects.toThrow(BaselineApprovalError);
     });
 
@@ -485,7 +526,12 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
         ...validWorkflow,
         steps: [
           ...validWorkflow.steps,
-          { id: "s3-injected", ordinal: 2, type: "click", locator: { kind: "css", value: "#malicious" } },
+          {
+            id: "s3-injected",
+            ordinal: 2,
+            type: "click",
+            locator: { kind: "css", value: "#malicious" },
+          },
         ],
       };
 
@@ -495,7 +541,7 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
           lastRunResult: runResult,
           reason: "Approved after hidden modification",
           approvedBy: "mallory",
-        })
+        }),
       ).rejects.toThrow(CandidateTamperedError);
     });
 
@@ -533,6 +579,74 @@ describe("Replay & Protection Engine (FL-03, FL-16, FL-17, Spec 20 B2)", () => {
       expect(hist.length).toBe(2);
       expect(hist[0]?.supersededBy).toBe(2);
       expect(hist[1]?.supersededBy).toBeUndefined();
+    });
+
+    it("P1-7 blocks HTTP 302 redirect to disallowed external/localhost origin via context.route", async () => {
+      let evilHit = false;
+      const evilServer = http.createServer((_req, res) => {
+        evilHit = true;
+        res.writeHead(200);
+        res.end("evil-secret");
+      });
+      await new Promise<void>((r) =>
+        evilServer.listen(0, "127.0.0.1", () => r()),
+      );
+      const evilPort = (evilServer.address() as any).port;
+
+      const redirServer = http.createServer((req, res) => {
+        if (req.url === "/redir") {
+          res.writeHead(302, {
+            Location: `http://127.0.0.1:${evilPort}/secret`,
+          });
+          res.end();
+          return;
+        }
+        res.writeHead(200);
+        res.end("ok");
+      });
+      await new Promise<void>((r) =>
+        redirServer.listen(0, "127.0.0.1", () => r()),
+      );
+      const port = (redirServer.address() as any).port;
+      const redirBase = `http://127.0.0.1:${port}`;
+      const runner = new ReplayRunner();
+      try {
+        const res = await runner.runWorkflow(
+          {
+            schemaVersion: 1,
+            id: "wf-redir",
+            featureId: "f1",
+            version: 1,
+            name: "Redirect SSRF Guard",
+            fixture: {
+              id: "fx",
+              name: "default",
+              locale: "en-US",
+              viewport: { width: 1280, height: 720 },
+              resetStrategy: "none",
+            },
+            steps: [
+              {
+                id: "s1",
+                ordinal: 0,
+                type: "goto",
+                value: { kind: "literal", literal: "/redir" },
+              },
+            ],
+          } as any,
+          {
+            baseUrl: redirBase,
+            allowlistOrigins: [redirBase],
+            stepTimeoutMs: 5000,
+          },
+        );
+        expect(res.status).toBe("BLOCKED");
+        expect(evilHit).toBe(false);
+      } finally {
+        await runner.close();
+        await new Promise<void>((r) => redirServer.close(() => r()));
+        await new Promise<void>((r) => evilServer.close(() => r()));
+      }
     });
   });
 });

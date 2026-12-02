@@ -33,15 +33,21 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
       // R100\0src/OldName.tsx\0src/New Name.tsx\0
       const raw = Buffer.from(
         "M\0src/App.tsx\0A\0src/utils/unicode 🚀.ts\0D\0old/legacy file.js\0R100\0src/OldName.tsx\0src/New Name.tsx\0",
-        "utf8"
+        "utf8",
       );
 
       const files = parseNulDelimitedDiff(raw);
       expect(files.length).toBe(4);
 
       expect(files[0]).toEqual({ path: "src/App.tsx", status: "modified" });
-      expect(files[1]).toEqual({ path: "src/utils/unicode 🚀.ts", status: "added" });
-      expect(files[2]).toEqual({ path: "old/legacy file.js", status: "deleted" });
+      expect(files[1]).toEqual({
+        path: "src/utils/unicode 🚀.ts",
+        status: "added",
+      });
+      expect(files[2]).toEqual({
+        path: "old/legacy file.js",
+        status: "deleted",
+      });
       expect(files[3]).toEqual({
         path: "src/New Name.tsx",
         oldPath: "src/OldName.tsx",
@@ -52,15 +58,19 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
     it("parses NUL-delimited porcelain v1 status including staged, unstaged, and untracked files", () => {
       const raw = Buffer.from(
         " M src/modified.ts\0M  src/staged.ts\0?? src/new-untracked.ts\0R  src/new-name.ts\0src/old-name.ts\0",
-        "utf8"
+        "utf8",
       );
 
       const files = parseNulDelimitedStatus(raw);
       expect(files.length).toBe(4);
 
-      expect(files.find((f) => f.path === "src/modified.ts")?.status).toBe("modified");
+      expect(files.find((f) => f.path === "src/modified.ts")?.status).toBe(
+        "modified",
+      );
       expect(files.find((f) => f.path === "src/staged.ts")?.staged).toBe(true);
-      expect(files.find((f) => f.path === "src/new-untracked.ts")?.status).toBe("untracked");
+      expect(files.find((f) => f.path === "src/new-untracked.ts")?.status).toBe(
+        "untracked",
+      );
       const renamed = files.find((f) => f.status === "renamed");
       expect(renamed?.path).toBe("src/new-name.ts");
       expect(renamed?.oldPath).toBe("src/old-name.ts");
@@ -74,18 +84,21 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
       fs.mkdirSync(path.join(srcDir, "utils"), { recursive: true });
 
       // utils/format.ts
-      fs.writeFileSync(path.join(srcDir, "utils/format.ts"), "export const format = (s: string) => s;");
+      fs.writeFileSync(
+        path.join(srcDir, "utils/format.ts"),
+        "export const format = (s: string) => s;",
+      );
 
       // components/Button.tsx
       fs.writeFileSync(
         path.join(srcDir, "components/Button.tsx"),
-        'import { format } from "../utils/format";\nexport const Button = () => null;'
+        'import { format } from "../utils/format";\nexport const Button = () => null;',
       );
 
       // components/Checkout.tsx
       fs.writeFileSync(
         path.join(srcDir, "components/Checkout.tsx"),
-        'import { Button } from "./Button";\nexport const Checkout = () => null;'
+        'import { Button } from "./Button";\nexport const Checkout = () => null;',
       );
 
       const graph = new StaticDependencyGraph(tempDir);
@@ -113,7 +126,7 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
 
       fs.writeFileSync(
         path.join(srcDir, "DynamicLoader.ts"),
-        'export const load = (modName: string) => import(`./plugins/${modName}`);'
+        "export const load = (modName: string) => import(`./plugins/${modName}`);",
       );
 
       const graph = new StaticDependencyGraph(tempDir);
@@ -134,7 +147,12 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
       declaredDependencies: [],
       steps: [
         { id: "s1", ordinal: 0, type: "goto", value: { literal: "/checkout" } },
-        { id: "s2", ordinal: 1, type: "assert", assertion: { type: "url_path", expected: "/checkout" } },
+        {
+          id: "s2",
+          ordinal: 1,
+          type: "assert",
+          assertion: { type: "url_path", expected: "/checkout" },
+        },
       ],
     };
 
@@ -149,7 +167,12 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
       declaredDependencies: [],
       steps: [
         { id: "s1", ordinal: 0, type: "goto", value: { literal: "/profile" } },
-        { id: "s2", ordinal: 1, type: "assert", assertion: { type: "url_path", expected: "/profile" } },
+        {
+          id: "s2",
+          ordinal: 1,
+          type: "assert",
+          assertion: { type: "url_path", expected: "/profile" },
+        },
       ],
     };
 
@@ -160,14 +183,20 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
           wfCheckout.id,
           {
             workflowId: wfCheckout.id,
-            observedFiles: ["src/components/Checkout.tsx", "src/services/payment.ts"],
+            observedFiles: [
+              "src/components/Checkout.tsx",
+              "src/services/payment.ts",
+            ],
           },
         ],
         [
           wfUserProfile.id,
           {
             workflowId: wfUserProfile.id,
-            observedFiles: ["src/components/UserProfile.tsx", "src/services/avatar.ts"],
+            observedFiles: [
+              "src/components/UserProfile.tsx",
+              "src/services/avatar.ts",
+            ],
           },
         ],
       ]);
@@ -187,12 +216,16 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
       expect(result.selectedWorkflows.length).toBe(1);
       expect(result.selectedWorkflows[0]?.id).toBe("wf-checkout");
 
-      const checkoutEval = result.evaluations.find((e) => e.workflow.id === "wf-checkout");
+      const checkoutEval = result.evaluations.find(
+        (e) => e.workflow.id === "wf-checkout",
+      );
       expect(checkoutEval?.risk).toBe("DIRECT");
       expect(checkoutEval?.selected).toBe(true);
 
       // Spec 20 Normative requirement: unrelated workflow is NOT_RUN with NO_KNOWN_IMPACT (never "Safe")
-      const profileEval = result.evaluations.find((e) => e.workflow.id === "wf-user-profile");
+      const profileEval = result.evaluations.find(
+        (e) => e.workflow.id === "wf-user-profile",
+      );
       expect(profileEval?.risk).toBe("NO_KNOWN_IMPACT");
       expect(profileEval?.selected).toBe(false);
       expect(profileEval?.reason).toContain("No observed or transitive");
@@ -205,9 +238,18 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
       const srcDir = path.join(tempDir, "src");
       fs.mkdirSync(srcDir, { recursive: true });
 
-      fs.writeFileSync(path.join(srcDir, "shared.ts"), "export const sharedVal = 42;");
-      fs.writeFileSync(path.join(srcDir, "featureA.ts"), 'import { sharedVal } from "./shared";');
-      fs.writeFileSync(path.join(srcDir, "featureB.ts"), 'import { sharedVal } from "./shared";');
+      fs.writeFileSync(
+        path.join(srcDir, "shared.ts"),
+        "export const sharedVal = 42;",
+      );
+      fs.writeFileSync(
+        path.join(srcDir, "featureA.ts"),
+        'import { sharedVal } from "./shared";',
+      );
+      fs.writeFileSync(
+        path.join(srcDir, "featureB.ts"),
+        'import { sharedVal } from "./shared";',
+      );
 
       graph.addFile("src/shared.ts");
       graph.addFile("src/featureA.ts");
@@ -222,7 +264,9 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
         fixture: { id: "fix" },
         required: true,
         declaredDependencies: [],
-        steps: [{ id: "s1", ordinal: 0, type: "goto", value: { literal: "/" } }],
+        steps: [
+          { id: "s1", ordinal: 0, type: "goto", value: { literal: "/" } },
+        ],
       };
 
       const wfB: Workflow = {
@@ -234,7 +278,9 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
         fixture: { id: "fix" },
         required: true,
         declaredDependencies: [],
-        steps: [{ id: "s1", ordinal: 0, type: "goto", value: { literal: "/" } }],
+        steps: [
+          { id: "s1", ordinal: 0, type: "goto", value: { literal: "/" } },
+        ],
       };
 
       const evidenceMaps = new Map([
@@ -242,7 +288,9 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
         [wfB.id, { workflowId: wfB.id, observedFiles: ["src/featureB.ts"] }],
       ]);
 
-      const changedFiles = [{ path: "src/shared.ts", status: "modified" as const }];
+      const changedFiles = [
+        { path: "src/shared.ts", status: "modified" as const },
+      ];
 
       const result = classifyImpact({
         changedFiles,
@@ -265,14 +313,18 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
         fixture: { id: "fix" },
         required: true,
         declaredDependencies: [],
-        steps: [{ id: "s1", ordinal: 0, type: "goto", value: { literal: "/" } }],
+        steps: [
+          { id: "s1", ordinal: 0, type: "goto", value: { literal: "/" } },
+        ],
       };
 
       const evidenceMaps = new Map([
         [wfA.id, { workflowId: wfA.id, observedFiles: ["src/featureA.ts"] }],
       ]);
 
-      const changedFiles = [{ path: "package.json", status: "modified" as const }];
+      const changedFiles = [
+        { path: "package.json", status: "modified" as const },
+      ];
 
       const result = classifyImpact({
         changedFiles,
@@ -298,7 +350,9 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
         fixture: { id: "fix" },
         required: true,
         declaredDependencies: [],
-        steps: [{ id: "s1", ordinal: 0, type: "goto", value: { literal: "/" } }],
+        steps: [
+          { id: "s1", ordinal: 0, type: "goto", value: { literal: "/" } },
+        ],
       };
 
       const evidenceMaps = new Map([
@@ -308,7 +362,8 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
             workflowId: wf.id,
             observedFiles: [],
             incomplete: true,
-            incompleteReason: "Coverage mapping failed due to missing source maps",
+            incompleteReason:
+              "Coverage mapping failed due to missing source maps",
           },
         ],
       ]);
@@ -332,63 +387,96 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
       featureId: "feat-secure",
       version: 1,
       name: "Secure Workflow",
-      fixture: { id: "fix-secure", viewport: { width: 1280, height: 720 }, locale: "en-US" },
+      fixture: {
+        id: "fix-secure",
+        viewport: { width: 1280, height: 720 },
+        locale: "en-US",
+      },
       required: true,
       declaredDependencies: [],
       steps: [
-        { id: "s1", ordinal: 0, type: "goto", value: { literal: "/dashboard" } },
+        {
+          id: "s1",
+          ordinal: 0,
+          type: "goto",
+          value: { literal: "/dashboard" },
+        },
         {
           id: "s2",
           ordinal: 1,
           type: "assert",
-          assertion: { type: "text_equals", target: { kind: "css", value: ".title" }, expected: "Dashboard" },
+          assertion: {
+            type: "text_equals",
+            target: { kind: "css", value: ".title" },
+            expected: "Dashboard",
+          },
         },
       ],
     };
 
     it("verifies intact workflow matches approved baseline without violations", () => {
-      const res = detectBaselineTampering([baseWf], [
-        {
-          workflowId: baseWf.id,
-          workflowHash: "match-hash",
-          workflowDefinition: JSON.parse(JSON.stringify(baseWf)),
-        },
-      ]);
+      const res = detectBaselineTampering(
+        [baseWf],
+        [
+          {
+            workflowId: baseWf.id,
+            workflowHash: "match-hash",
+            workflowDefinition: JSON.parse(JSON.stringify(baseWf)),
+          },
+        ],
+      );
       // Note: canonical hash calculated in detectBaselineTampering
-      expect(res.violations.filter((v) => v.type === "WORKFLOW_DELETED").length).toBe(0);
+      expect(
+        res.violations.filter((v) => v.type === "WORKFLOW_DELETED").length,
+      ).toBe(0);
     });
 
     it("detects deleted protected workflow (FL-19)", () => {
-      const res = detectBaselineTampering([], [
-        {
-          workflowId: "wf-deleted",
-          workflowHash: "hash-1",
-          workflowDefinition: baseWf,
-        },
-      ]);
+      const res = detectBaselineTampering(
+        [],
+        [
+          {
+            workflowId: "wf-deleted",
+            workflowHash: "hash-1",
+            workflowDefinition: baseWf,
+          },
+        ],
+      );
       expect(res.intact).toBe(false);
-      expect(res.violations.some((v) => v.type === "WORKFLOW_DELETED")).toBe(true);
+      expect(res.violations.some((v) => v.type === "WORKFLOW_DELETED")).toBe(
+        true,
+      );
     });
 
     it("detects weakened or altered assertions (FL-19, Spec 20 C1)", () => {
       const tamperedWf: Workflow = {
         ...baseWf,
         steps: [
-          { id: "s1", ordinal: 0, type: "goto", value: { literal: "/dashboard" } },
+          {
+            id: "s1",
+            ordinal: 0,
+            type: "goto",
+            value: { literal: "/dashboard" },
+          },
           // Assertion s2 removed!
         ],
       };
 
-      const res = detectBaselineTampering([tamperedWf], [
-        {
-          workflowId: baseWf.id,
-          workflowHash: "base-hash",
-          workflowDefinition: baseWf,
-        },
-      ]);
+      const res = detectBaselineTampering(
+        [tamperedWf],
+        [
+          {
+            workflowId: baseWf.id,
+            workflowHash: "base-hash",
+            workflowDefinition: baseWf,
+          },
+        ],
+      );
 
       expect(res.intact).toBe(false);
-      expect(res.violations.some((v) => v.type === "ASSERTION_MODIFIED")).toBe(true);
+      expect(res.violations.some((v) => v.type === "ASSERTION_MODIFIED")).toBe(
+        true,
+      );
     });
 
     it("detects altered fixture viewport (FL-19)", () => {
@@ -397,16 +485,21 @@ describe("Git Impact Analysis & Integrity (FL-04, FL-18, FL-19, Spec 20 Subcases
         fixture: { ...baseWf.fixture, viewport: { width: 800, height: 600 } },
       };
 
-      const res = detectBaselineTampering([tamperedWf], [
-        {
-          workflowId: baseWf.id,
-          workflowHash: "base-hash",
-          workflowDefinition: baseWf,
-        },
-      ]);
+      const res = detectBaselineTampering(
+        [tamperedWf],
+        [
+          {
+            workflowId: baseWf.id,
+            workflowHash: "base-hash",
+            workflowDefinition: baseWf,
+          },
+        ],
+      );
 
       expect(res.intact).toBe(false);
-      expect(res.violations.some((v) => v.type === "FIXTURE_MODIFIED")).toBe(true);
+      expect(res.violations.some((v) => v.type === "FIXTURE_MODIFIED")).toBe(
+        true,
+      );
     });
   });
 });

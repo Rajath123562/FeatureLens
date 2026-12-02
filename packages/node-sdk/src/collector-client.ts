@@ -1,4 +1,5 @@
 import http from "node:http";
+import https from "node:https";
 import { BackendSpanPayload } from "./annotation.js";
 
 export interface CollectorConfig {
@@ -13,8 +14,10 @@ export class CollectorClient {
   private queue: BackendSpanPayload[] = [];
   private config: CollectorConfig | null = null;
   private timer: NodeJS.Timeout | null = null;
-  private isProduction = process.env.NODE_ENV === "production";
   private activeFlush: Promise<void> | null = null;
+  private activeRequests = new Set<http.ClientRequest>();
+  private destroyed = false;
+  public lastError: string | null = null;
 
   constructor(config?: CollectorConfig) {
     if (config) {
@@ -23,6 +26,7 @@ export class CollectorClient {
   }
 
   public configure(config: CollectorConfig): void {
+    this.destroyed = false;
     this.config = {
       ...config,
       endpoint: config.collectorUrl || config.endpoint || "",
@@ -38,7 +42,9 @@ export class CollectorClient {
 
     if (this.config.flushIntervalMs && this.config.flushIntervalMs > 0) {
       this.timer = setInterval(() => {
-        this.flush().catch(() => {});
+        this.flush().catch((err) => {
+          this.lastError = err instanceof Error ? err.message : String(err);
+        });
       }, this.config.flushIntervalMs);
       if (this.timer.unref) this.timer.unref();
     }
@@ -49,34 +55,43 @@ export class CollectorClient {
   }
 
   public enqueueSpan(span: BackendSpanPayload): void {
-    if (this.isProduction && !process.env.FEATURELENS_DEV) {
-      // In strict production, drop spans by default
+    if (this.destroyed) return;
+    if (process.env.NODE_ENV === "production" && !process.env.FEATURELENS_DEV) {
       return;
     }
     this.queue.push(span);
     const threshold = this.config?.batchSize ?? 10;
     if (this.queue.length >= threshold) {
-      this.flush().catch(() => {});
+      this.flush().catch((err) => {
+        this.lastError = err instanceof Error ? err.message : String(err);
+      });
     }
   }
 
   public async flush(): Promise<void> {
-    if (this.activeFlush) {
+    while (this.activeFlush) {
       await this.activeFlush;
     }
 
     if (this.queue.length === 0) return;
-    const batch = this.queue.splice(0, this.queue.length);
     const targetUrl = this.config?.endpoint || this.config?.collectorUrl;
     if (!targetUrl) return;
+
+    const batch = this.queue.splice(0, this.queue.length);
 
     this.activeFlush = (async () => {
       try {
         const url = new URL(targetUrl);
+        if (url.protocol !== "http:" && url.protocol !== "https:") {
+          this.lastError = `Unsupported collector protocol: ${url.protocol}`;
+          return;
+        }
         const postData = JSON.stringify(batch);
+        const requester =
+          url.protocol === "https:" ? https.request : http.request;
 
         await new Promise<void>((resolve) => {
-          const req = http.request(
+          const req = requester(
             url,
             {
               method: "POST",
@@ -90,25 +105,37 @@ export class CollectorClient {
               timeout: 2000,
             },
             (res) => {
-              res.resume(); // drain response
+              if (res.statusCode && res.statusCode >= 400) {
+                this.lastError = `Collector HTTP ${res.statusCode}`;
+              } else {
+                this.lastError = null;
+              }
+              res.resume();
               resolve();
-            }
+            },
           );
 
-          req.on("error", () => {
+          this.activeRequests.add(req);
+          req.on("close", () => {
+            this.activeRequests.delete(req);
+          });
+          req.on("error", (err) => {
+            this.lastError = err.message;
+            this.activeRequests.delete(req);
             resolve();
           });
-
           req.on("timeout", () => {
+            this.lastError = "Collector request timed out";
             req.destroy();
+            this.activeRequests.delete(req);
             resolve();
           });
 
           req.write(postData);
           req.end();
         });
-      } catch {
-        // Safe offline discard
+      } catch (err) {
+        this.lastError = err instanceof Error ? err.message : String(err);
       }
     })();
 
@@ -120,10 +147,15 @@ export class CollectorClient {
   }
 
   public destroy(): void {
+    this.destroyed = true;
     if (this.timer) {
       clearInterval(this.timer);
       this.timer = null;
     }
+    for (const req of this.activeRequests) {
+      req.destroy();
+    }
+    this.activeRequests.clear();
     this.queue = [];
   }
 

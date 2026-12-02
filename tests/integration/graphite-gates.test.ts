@@ -1,155 +1,224 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { chromium, Browser, Page } from "playwright";
+import { LocalServer } from "@featurelens/local-server";
+import {
+  DatabaseManager,
+  MigrationManager,
+  ArtifactStore,
+  ProjectRepository,
+} from "@featurelens/storage";
+import { FeatureLensConfig, computeCanonicalHash } from "@featurelens/core";
 
 describe("Graphite UI Transformation Gates (G-01 through G-20)", () => {
-  let server: http.Server;
-  let serverPort: number;
+  let tempDir: string;
+  let db: DatabaseManager;
+  let server: LocalServer;
   let serverUrl: string;
   let browser: Browser;
   let page: Page;
 
-  const distDir = path.resolve("apps/workbench/dist");
-  const graphiteEvidenceDir = path.resolve("release-evidence/graphite");
-  const uiEvidenceDir = path.join(graphiteEvidenceDir, "ui/after");
+  const uiEvidenceDir = path.resolve("release-evidence/graphite/ui/after");
 
   beforeAll(async () => {
     fs.mkdirSync(uiEvidenceDir, { recursive: true });
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "fl-graphite-gates-"));
+    fs.mkdirSync(path.join(tempDir, "src"), { recursive: true });
+    fs.writeFileSync(
+      path.join(tempDir, "src/App.tsx"),
+      `import { CheckoutButton } from "./CheckoutButton";\nexport function App() { return <CheckoutButton />; }\n`,
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(tempDir, "src/CheckoutButton.tsx"),
+      `export function CheckoutButton() { return <button data-testid="pay">Pay</button>; }\n`,
+      "utf8",
+    );
 
-    server = http.createServer((req, res) => {
-      const parsedPath = req.url?.split("?")[0] || "/";
-      let filePath = path.join(distDir, parsedPath === "/" ? "index.html" : parsedPath);
-      if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-        filePath = path.join(distDir, "index.html");
-      }
-      const ext = path.extname(filePath);
-      const mimes: Record<string, string> = {
-        ".html": "text/html",
-        ".js": "application/javascript",
-        ".css": "text/css",
-        ".json": "application/json",
-        ".svg": "image/svg+xml"
-      };
-      res.writeHead(200, { "Content-Type": mimes[ext] || "application/octet-stream" });
-      res.end(fs.readFileSync(filePath));
-    });
+    db = new DatabaseManager({ path: path.join(tempDir, "fl.sqlite") });
+    new MigrationManager(db).migrateToLatest();
+    const config: FeatureLensConfig = {
+      schemaVersion: 1,
+      app: {
+        baseUrl: "http://127.0.0.1:5173",
+        mode: "attach",
+        healthPath: "/",
+        allowedOrigins: ["http://127.0.0.1:5173"],
+      },
+      instrumentation: {
+        frontend: "vite",
+        backend: "express",
+        captureBodies: false,
+      },
+      replay: {
+        stepTimeoutMs: 5000,
+        runTimeoutMs: 10000,
+        concurrency: 1,
+        fixtureReset: null,
+      },
+      privacy: {
+        retentionDays: 7,
+        maxEvidenceMiB: 250,
+        screenshots: "off",
+        maskSelectors: [],
+      },
+    };
+    new ProjectRepository(db).createOrGet(
+      tempDir,
+      computeCanonicalHash(config),
+    );
 
-    await new Promise<void>((resolve) => {
-      server.listen(0, "127.0.0.1", () => {
-        serverPort = (server.address() as any).port;
-        serverUrl = `http://127.0.0.1:${serverPort}`;
-        resolve();
-      });
+    server = new LocalServer({
+      projectDir: tempDir,
+      config,
+      db,
+      artifactStore: new ArtifactStore(path.join(tempDir, "artifacts")),
     });
+    const started = await server.start();
+    serverUrl = started.url;
 
     browser = await chromium.launch({
       headless: true,
-      args: ["--no-sandbox", "--disable-gpu"]
+      args: ["--no-sandbox", "--disable-gpu"],
     });
-
     page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(`${serverUrl}/#token=test-graphite-token`);
+    await page.goto(serverUrl);
     await page.waitForSelector("header");
+    await page.waitForTimeout(150);
   });
 
   afterAll(async () => {
     await browser?.close().catch(() => {});
-    await new Promise<void>((resolve) => {
-      server?.close(() => resolve());
-    });
-  });
+    await server?.stop().catch(() => {});
+    try {
+      db?.close();
+    } catch {}
+    try {
+      fs.rmSync(tempDir, {
+        recursive: true,
+        force: true,
+        maxRetries: 10,
+        retryDelay: 100,
+      });
+    } catch {
+      // Windows file-handle release delay on temp dir cleanup
+    }
+  }, 60000);
 
-  it("G-01 & G-04: Verifies reachability of P01–P25 surfaces via rail navigation and command palette", async () => {
-    // 1. Verify P01 Overview is loaded by default
-    const wsHeader = page.locator("h1:has-text('Workspace Overview')");
-    expect(await wsHeader.isVisible()).toBe(true);
+  it("G-01 & G-04: Verifies reachability via rail navigation and keyboard-operated Command Palette", async () => {
+    expect(
+      await page.locator("h1:has-text('Workspace Overview')").isVisible(),
+    ).toBe(true);
 
-    // 2. Open Command Palette (Ctrl+K)
     await page.keyboard.press("Control+k");
-    await page.waitForTimeout(100);
-    const paletteInput = page.locator("input[placeholder*='page, feature']");
+    await page.waitForTimeout(50);
+    const paletteInput = page.locator("input[placeholder*='Type a page']");
     expect(await paletteInput.isVisible()).toBe(true);
 
-    // 3. Search and navigate to Release Intelligence (P17)
-    await paletteInput.fill("Release");
+    await paletteInput.fill("Release Intelligence");
     await page.waitForTimeout(50);
-    const releaseOption = page.locator("button:has-text('Release Intelligence')").first();
-    await releaseOption.click();
+    await page.keyboard.press("Enter");
     await page.waitForTimeout(100);
-    expect(await page.locator("h1:has-text('Release Intelligence')").isVisible()).toBe(true);
+    expect(
+      await page.locator("h1:has-text('Release Intelligence')").isVisible(),
+    ).toBe(true);
   });
 
-  it("G-03 & G-14: Verifies semantic design tokens, color contrast, and keyboard focus", async () => {
-    // Check CSS variables on root
+  it("G-03 & G-14: Verifies semantic design tokens, absence of version pill badge, and keyboard focus", async () => {
     const hasCanvasVar = await page.evaluate(() => {
       const styles = getComputedStyle(document.documentElement);
-      return Boolean(styles.getPropertyValue("--canvas") && styles.getPropertyValue("--surface"));
+      return Boolean(
+        styles.getPropertyValue("--canvas") &&
+        styles.getPropertyValue("--surface"),
+      );
     });
     expect(hasCanvasVar).toBe(true);
 
-    // Check accessible focus ring on interactive buttons
+    // Ensure no Graphite/v5 badge pill next to wordmark
+    const headerText = await page.locator("header").textContent();
+    expect(headerText).not.toContain("Graphite");
+
     const themeBtn = page.getByRole("button", { name: "Toggle theme" });
     await themeBtn.focus();
-    const isFocused = await themeBtn.evaluate((el) => document.activeElement === el);
-    expect(isFocused).toBe(true);
+    expect(await themeBtn.evaluate((el) => document.activeElement === el)).toBe(
+      true,
+    );
   });
 
-  it("G-08: Verifies Living Architecture Graph provenance (Observed solid, Static dashed, Unknown labeled)", async () => {
-    // Navigate to Graph (P03)
+  it("G-08: Verifies Living Architecture Graph provenance and inspector binding on live project files", async () => {
     await page.getByRole("button", { name: "Graph" }).click();
-    await page.waitForTimeout(100);
-    expect(await page.locator("h1:has-text('Living Architecture Graph')").isVisible()).toBe(true);
+    await page.waitForTimeout(150);
+    expect(
+      await page
+        .locator("h1:has-text('Living Architecture Graph')")
+        .isVisible(),
+    ).toBe(true);
 
-    // Click interactive button element to inspect in split-pane
-    const checkoutNode = page.locator("text='CheckoutButton'").first();
-    await checkoutNode.click();
+    const fileNode = page
+      .locator("button:has-text('src/CheckoutButton.tsx')")
+      .first();
+    expect(await fileNode.isVisible()).toBe(true);
+    await fileNode.click();
     await page.waitForTimeout(100);
 
-    // Verify Inspector pane opened with OBSERVED provenance
-    const provenanceBadge = page.locator("text='Provenance: OBSERVED'");
-    expect(await provenanceBadge.isVisible()).toBe(true);
+    expect(await page.locator("text=Provenance: STATIC").isVisible()).toBe(
+      true,
+    );
   });
 
   it("G-10 & G-11: Verifies Change Impact Radar, Change Contracts, and Root Cause Assistant views", async () => {
-    // Navigate to Changes / Impact Radar (P06)
     await page.getByRole("button", { name: "Changes" }).click();
     await page.waitForTimeout(100);
-    expect(await page.locator("h1:has-text('Git Impact & Risks')").isVisible()).toBe(true);
+    expect(
+      await page.locator("h1:has-text('Git Impact & Risks')").isVisible(),
+    ).toBe(true);
 
-    // Navigate to Contracts (P09)
     await page.getByRole("button", { name: "Contracts" }).click();
     await page.waitForTimeout(100);
-    expect(await page.locator("h1:has-text('Change Contracts')").isVisible()).toBe(true);
+    expect(
+      await page.locator("h1:has-text('Change Contracts')").isVisible(),
+    ).toBe(true);
 
-    // Navigate to Regressions (P08)
     await page.getByRole("button", { name: "Regressions" }).click();
     await page.waitForTimeout(100);
-    expect(await page.locator("h1:has-text('Regressions & Incident Diagnosis')").isVisible()).toBe(true);
+    expect(
+      await page
+        .locator("h1:has-text('Regressions & Incident Diagnosis')")
+        .isVisible(),
+    ).toBe(true);
   });
 
-  it("G-13: Verifies responsive reflow across 1024x768 and 390x844 viewports", async () => {
-    // Tablet viewport 1024x768
+  it("G-13: Verifies responsive reflow with zero horizontal overflow across 1024x768 and 390x844", async () => {
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.waitForTimeout(100);
-    const navVisible = await page.locator("nav").isVisible();
-    expect(navVisible).toBe(true);
+    expect(await page.locator("nav").isVisible()).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
 
-    // Mobile viewport 390x844
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(100);
-    const mainVisible = await page.locator("main").isVisible();
-    expect(mainVisible).toBe(true);
+    expect(await page.locator("main").isVisible()).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
 
-    // Restore desktop viewport 1440x900
     await page.setViewportSize({ width: 1440, height: 900 });
   });
 
-  it("G-15: Captures full upgraded screenshot index for Graphite release evidence", async () => {
-    const screenshotPath = path.join(uiEvidenceDir, "graphite_workspace_1440x900_light.png");
+  it("G-15: Captures upgraded workspace screenshot for Graphite release evidence", async () => {
+    const screenshotPath = path.join(
+      uiEvidenceDir,
+      "graphite_workspace_1440x900_light.png",
+    );
     await page.getByRole("button", { name: "Workspace" }).click();
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(150);
     await page.screenshot({ path: screenshotPath });
     expect(fs.existsSync(screenshotPath)).toBe(true);
   });

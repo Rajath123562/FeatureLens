@@ -36,9 +36,9 @@ describe("CLI Commands & Lifecycle (FL-01, FL-02, FL-21)", () => {
         name: "test-app",
         scripts: { dev: "vite" },
         dependencies: { react: "^18.0.0" },
-        devDependencies: { vite: "^5.0.0" }
+        devDependencies: { vite: "^5.0.0" },
       }),
-      "utf8"
+      "utf8",
     );
 
     const exitCode = await runCli(["init", "--project", tempDir, "--json"]);
@@ -59,7 +59,13 @@ describe("CLI Commands & Lifecycle (FL-01, FL-02, FL-21)", () => {
     const configPath = path.join(tempDir, "featurelens.config.json");
 
     // 2. Grant trust
-    const trustExit = await runCli(["trust", "--project", tempDir, "--yes", "--json"]);
+    const trustExit = await runCli([
+      "trust",
+      "--project",
+      tempDir,
+      "--yes",
+      "--json",
+    ]);
     expect(trustExit).toBe(0);
 
     const trustFilePath = path.join(tempDir, ".featurelens", "trust.json");
@@ -77,7 +83,13 @@ describe("CLI Commands & Lifecycle (FL-01, FL-02, FL-21)", () => {
     expect(checkExit).toBe(0);
 
     // 5. Revoke trust
-    const revokeExit = await runCli(["trust", "--project", tempDir, "--revoke", "--json"]);
+    const revokeExit = await runCli([
+      "trust",
+      "--project",
+      tempDir,
+      "--revoke",
+      "--json",
+    ]);
     expect(revokeExit).toBe(0);
     expect(fs.existsSync(trustFilePath)).toBe(false);
   });
@@ -90,13 +102,31 @@ describe("ProcessSupervisor Execution Controls (FL-02, FL-21)", () => {
       app: {
         baseUrl: "http://127.0.0.1:5173",
         mode: "attach",
-        start: { file: "node", args: ["-e", "console.log('spawned')"], cwd: "." },
+        start: {
+          file: "node",
+          args: ["-e", "console.log('spawned')"],
+          cwd: ".",
+        },
         healthPath: "/",
-        allowedOrigins: ["http://127.0.0.1:5173"]
+        allowedOrigins: ["http://127.0.0.1:5173"],
       },
-      instrumentation: { frontend: "vite", backend: "express", captureBodies: false },
-      replay: { stepTimeoutMs: 1000, runTimeoutMs: 5000, concurrency: 1, fixtureReset: null },
-      privacy: { retentionDays: 7, maxEvidenceMiB: 250, screenshots: "off", maskSelectors: [] }
+      instrumentation: {
+        frontend: "vite",
+        backend: "express",
+        captureBodies: false,
+      },
+      replay: {
+        stepTimeoutMs: 1000,
+        runTimeoutMs: 5000,
+        concurrency: 1,
+        fixtureReset: null,
+      },
+      privacy: {
+        retentionDays: 7,
+        maxEvidenceMiB: 250,
+        screenshots: "off",
+        maskSelectors: [],
+      },
     };
 
     const supervisor = new ProcessSupervisor(config, true);
@@ -112,13 +142,31 @@ describe("ProcessSupervisor Execution Controls (FL-02, FL-21)", () => {
       app: {
         baseUrl: "http://127.0.0.1:5173",
         mode: "managed",
-        start: { file: "node", args: ["-e", "console.log('spawned')"], cwd: "." },
+        start: {
+          file: "node",
+          args: ["-e", "console.log('spawned')"],
+          cwd: ".",
+        },
         healthPath: "/",
-        allowedOrigins: ["http://127.0.0.1:5173"]
+        allowedOrigins: ["http://127.0.0.1:5173"],
       },
-      instrumentation: { frontend: "vite", backend: "express", captureBodies: false },
-      replay: { stepTimeoutMs: 1000, runTimeoutMs: 5000, concurrency: 1, fixtureReset: null },
-      privacy: { retentionDays: 7, maxEvidenceMiB: 250, screenshots: "off", maskSelectors: [] }
+      instrumentation: {
+        frontend: "vite",
+        backend: "express",
+        captureBodies: false,
+      },
+      replay: {
+        stepTimeoutMs: 1000,
+        runTimeoutMs: 5000,
+        concurrency: 1,
+        fixtureReset: null,
+      },
+      privacy: {
+        retentionDays: 7,
+        maxEvidenceMiB: 250,
+        screenshots: "off",
+        maskSelectors: [],
+      },
     };
 
     const supervisor = new ProcessSupervisor(config, false); // Untrusted!

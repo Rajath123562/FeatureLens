@@ -4,13 +4,14 @@ import { EventEmitter } from "node:events";
 
 export interface WatchOptions {
   projectRoot: string;
-  debounceMs?: number; // default 800ms
-  maxWaitMs?: number; // default 5000ms
+  debounceMs?: number;
+  maxWaitMs?: number;
   ignorePatterns?: RegExp[];
   analysisOnly?: boolean;
 }
 
-export type WatchState = "IDLE" | "DEBOUNCING" | "RUNNING" | "PAUSED" | "STOPPED";
+export type WatchState =
+  "IDLE" | "DEBOUNCING" | "RUNNING" | "PAUSED" | "STOPPED";
 
 export class WatchEngine extends EventEmitter {
   private state: WatchState = "IDLE";
@@ -28,7 +29,7 @@ export class WatchEngine extends EventEmitter {
     /[\\/]dist([\\/]|$)/,
     /[\\/]\.featurelens([\\/]|$)/,
     /[\\/]release-evidence([\\/]|$)/,
-    /\.(tmp|log|swp)$/
+    /\.(tmp|log|swp)$/,
   ];
 
   constructor(public readonly options: WatchOptions) {
@@ -41,6 +42,10 @@ export class WatchEngine extends EventEmitter {
     return this.state;
   }
 
+  public getPendingCount(): number {
+    return this.pendingChanges.size;
+  }
+
   public isIgnored(filePath: string): boolean {
     const custom = this.options.ignorePatterns || [];
     const all = [...this.defaultIgnore, ...custom];
@@ -48,20 +53,25 @@ export class WatchEngine extends EventEmitter {
   }
 
   public start(): void {
-    if (this.state === "RUNNING" || this.state === "DEBOUNCING") return;
+    if (this.watchers.length > 0 && this.state !== "STOPPED") {
+      if (this.state === "PAUSED") {
+        this.resume();
+      }
+      return;
+    }
     this.state = "IDLE";
 
     try {
       const watcher = fs.watch(
         this.options.projectRoot,
         { recursive: true },
-        (eventType, filename) => {
+        (_eventType, filename) => {
           if (!filename) return;
           const fullPath = path.resolve(this.options.projectRoot, filename);
           if (this.isIgnored(fullPath)) return;
 
           this.handleFileChange(filename);
-        }
+        },
       );
       this.watchers.push(watcher);
       this.emit("started");
@@ -93,7 +103,7 @@ export class WatchEngine extends EventEmitter {
     }, this.debounceMs);
   }
 
-  private flushChanges(reason: string): void {
+  private clearTimers(): void {
     if (this.debounceTimer) {
       clearTimeout(this.debounceTimer);
       this.debounceTimer = null;
@@ -103,6 +113,10 @@ export class WatchEngine extends EventEmitter {
       this.maxWaitTimer = null;
     }
     this.firstChangeTime = null;
+  }
+
+  private flushChanges(reason: string): void {
+    this.clearTimers();
 
     const changedFiles = Array.from(this.pendingChanges);
     this.pendingChanges.clear();
@@ -113,14 +127,39 @@ export class WatchEngine extends EventEmitter {
     }
 
     this.state = "RUNNING";
-    this.emit("stabilized", { changedFiles, reason });
-    this.state = "IDLE";
+    const markComplete = () => {
+      if (this.state === "RUNNING") {
+        this.state = "IDLE";
+      }
+    };
+    this.emit("stabilized", { changedFiles, reason, done: markComplete });
+    if (this.state === "RUNNING" && this.listenerCount("stabilized") === 0) {
+      this.state = "IDLE";
+    } else if (this.state === "RUNNING") {
+      // If listeners execute synchronously without calling done, preserve transition safely
+      queueMicrotask(() => {
+        if (this.state === "RUNNING" && !this.hasAsyncListeners) {
+          this.state = "IDLE";
+        }
+      });
+    }
+  }
+
+  private hasAsyncListeners = false;
+
+  public setAsyncCompletionMode(enabled: boolean): void {
+    this.hasAsyncListeners = enabled;
+  }
+
+  public markRunComplete(): void {
+    if (this.state === "RUNNING") {
+      this.state = "IDLE";
+    }
   }
 
   public pause(): void {
     this.state = "PAUSED";
-    if (this.debounceTimer) clearTimeout(this.debounceTimer);
-    if (this.maxWaitTimer) clearTimeout(this.maxWaitTimer);
+    this.clearTimers();
     this.emit("paused");
   }
 
@@ -128,18 +167,20 @@ export class WatchEngine extends EventEmitter {
     if (this.state === "PAUSED") {
       this.state = "IDLE";
       this.emit("resumed");
+      if (this.pendingChanges.size > 0) {
+        this.flushChanges("resumed_flush");
+      }
     }
   }
 
   public stop(): void {
     this.state = "STOPPED";
-    if (this.debounceTimer) clearTimeout(this.debounceTimer);
-    if (this.maxWaitTimer) clearTimeout(this.maxWaitTimer);
+    this.clearTimers();
     for (const w of this.watchers) {
       try {
         w.close();
-      } catch {
-        // ignore
+      } catch (err) {
+        this.emit("error", err);
       }
     }
     this.watchers = [];

@@ -1,0 +1,54 @@
+name: Cross-Platform Release Matrix (Linux, macOS, Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "upgrade/*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-platform:
+    name: Verify ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build & Typecheck
+        run: npm run build && npx tsc -p apps/workbench/tsconfig.json --noEmit
+
+      - name: Pack Clean Release Tarball
+        run: npm pack --workspace=featurelens --pack-destination release-evidence/package
+
+      - name: Run Master Release Verifier
+        run: npm run verify:release
+
+      - name: Upload Platform Gate Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-results-${{ matrix.os }}
+          path: |
+            release-evidence/graphite/GATE_RESULTS.json
+            release-evidence/graphite/artifact-checksums.json
+          retention-days: 14

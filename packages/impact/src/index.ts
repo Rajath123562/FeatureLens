@@ -9,3 +9,4 @@ export * from "./watch.js";
 export * from "./diagnose.js";
 export * from "./context-studio.js";
 export * from "./repair-arena.js";
+export * from "./time-machine.js";

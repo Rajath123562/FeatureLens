@@ -3,7 +3,9 @@
 FeatureLens predicts which recorded workflows are affected by code changes before running test suites.
 
 ## Static Dependency Graph
+
 FeatureLens constructs a project dependency graph using the TypeScript AST parser:
+
 - Parses `import` and `export` statements in TypeScript/JavaScript files.
 - Builds an indexed reverse-importer map (`reverseIndex: targetFile -> Set of importing files`).
 - Detects dynamic `import(...)` and `require(...)` calls. When dynamic imports cannot be resolved statically, FeatureLens conservatively flags affected workflows as `UNKNOWN` to fail open safely.
@@ -11,6 +13,7 @@ FeatureLens constructs a project dependency graph using the TypeScript AST parse
 ---
 
 ## Impact Risk Classification
+
 When git changes are analyzed, each workflow is classified into one of five risk levels:
 
 1. **`GLOBAL`**: Changes to root configuration (`package.json`, lockfiles, `tsconfig.json`, `featurelens.config.json`, database migrations). Triggers re-execution of all workflows.
@@ -22,7 +25,9 @@ When git changes are analyzed, each workflow is classified into one of five risk
 ---
 
 ## Baseline Tamper Detection (Spec 20 B2, C1-C4)
+
 FeatureLens protects baseline integrity against unauthorized weakening:
+
 - Compares recorded workflow definition hashes (`canonicalWorkflowHash`) against approved baselines in Git history.
 - Rejects candidate promotion if an assertion was deleted, loosened (e.g. converting `text_equals` to `text_contains`), or skipped.
 - Detects simultaneous manifest edits in pull requests.

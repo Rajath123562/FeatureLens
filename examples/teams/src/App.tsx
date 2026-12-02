@@ -12,7 +12,9 @@ export function App() {
   const [members, setMembers] = useState<Member[]>([]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [memberRole, setMemberRole] = useState<"admin" | "member" | "guest">("member");
+  const [memberRole, setMemberRole] = useState<"admin" | "member" | "guest">(
+    "member",
+  );
   const [error, setError] = useState<string | null>(null);
 
   const fetchMembers = () => {
@@ -33,9 +35,9 @@ export function App() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-role": role
+          "x-role": role,
         },
-        body: JSON.stringify({ name, email, role: memberRole })
+        body: JSON.stringify({ name, email, role: memberRole }),
       });
 
       if (!res.ok) {
@@ -57,7 +59,7 @@ export function App() {
     try {
       const res = await fetch(`/api/members/${id}`, {
         method: "DELETE",
-        headers: { "x-role": role }
+        headers: { "x-role": role },
       });
 
       if (!res.ok) {
@@ -73,10 +75,24 @@ export function App() {
   };
 
   return (
-    <div style={{ maxWidth: 750, margin: "40px auto", fontFamily: "sans-serif", padding: 20 }}>
+    <div
+      style={{
+        maxWidth: 750,
+        margin: "40px auto",
+        fontFamily: "sans-serif",
+        padding: 20,
+      }}
+    >
       <h1>Team Roles & Membership (Fixture)</h1>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          marginBottom: 20,
+        }}
+      >
         <span>Active User Role:</span>
         <select
           value={role}
@@ -91,13 +107,23 @@ export function App() {
       </div>
 
       {error && (
-        <div data-testid="error-banner" style={{ color: "red", marginBottom: 16 }}>
+        <div
+          data-testid="error-banner"
+          style={{ color: "red", marginBottom: 16 }}
+        >
           {error}
         </div>
       )}
 
       {role === "admin" && (
-        <div style={{ border: "1px solid #ccc", padding: 16, marginBottom: 20, borderRadius: 4 }}>
+        <div
+          style={{
+            border: "1px solid #ccc",
+            padding: 16,
+            marginBottom: 20,
+            borderRadius: 4,
+          }}
+        >
           <h3>Add Member</h3>
           <div style={{ display: "flex", gap: 8 }}>
             <input
@@ -141,7 +167,11 @@ export function App() {
           </thead>
           <tbody>
             {members.map((m) => (
-              <tr key={m.id} style={{ borderBottom: "1px solid #eee" }} data-testid={`member-row-${m.id}`}>
+              <tr
+                key={m.id}
+                style={{ borderBottom: "1px solid #eee" }}
+                data-testid={`member-row-${m.id}`}
+              >
                 <td style={{ padding: 8 }}>{m.name}</td>
                 <td style={{ padding: 8 }}>{m.email}</td>
                 <td style={{ padding: 8 }}>{m.role}</td>
@@ -155,7 +185,9 @@ export function App() {
                       Remove
                     </button>
                   ) : (
-                    <span style={{ color: "#888", fontSize: 12 }}>Forbidden</span>
+                    <span style={{ color: "#888", fontSize: 12 }}>
+                      Forbidden
+                    </span>
                   )}
                 </td>
               </tr>

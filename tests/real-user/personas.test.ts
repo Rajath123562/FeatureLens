@@ -2,8 +2,17 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { DatabaseManager, MigrationManager, ProjectRepository, FeatureRepository } from "@featurelens/storage";
-import { FeatureLensConfigSchema, sanitizeUrl, redactObject } from "@featurelens/core";
+import {
+  DatabaseManager,
+  MigrationManager,
+  ProjectRepository,
+  FeatureRepository,
+} from "@featurelens/storage";
+import {
+  FeatureLensConfigSchema,
+  sanitizeUrl,
+  redactObject,
+} from "@featurelens/core";
 
 describe("Real User Personas Simulation (10 Personas)", () => {
   let tempDir: string;
@@ -41,7 +50,7 @@ describe("Real User Personas Simulation (10 Personas)", () => {
   it("Persona 2 (Beginner): Submits malformed configuration, receives clear Zod error, recovers", () => {
     const invalidConfig = {
       schemaVersion: 1,
-      app: { baseUrl: "not-a-valid-url", mode: "invalid_mode" }
+      app: { baseUrl: "not-a-valid-url", mode: "invalid_mode" },
       // Missing required instrumentation & allowedOrigins
     };
 
@@ -51,7 +60,9 @@ describe("Real User Personas Simulation (10 Personas)", () => {
       const issues = parseResult.error.issues;
       expect(issues.length).toBeGreaterThan(0);
       const messages = issues.map((i) => i.message);
-      expect(messages.some((m) => m.includes("Required") || m.includes("Invalid"))).toBe(true);
+      expect(
+        messages.some((m) => m.includes("Required") || m.includes("Invalid")),
+      ).toBe(true);
     }
 
     // Beginner fixes config and succeeds
@@ -60,11 +71,25 @@ describe("Real User Personas Simulation (10 Personas)", () => {
       app: {
         baseUrl: "http://127.0.0.1:5173",
         mode: "attach",
-        allowedOrigins: ["http://127.0.0.1:5173"]
+        allowedOrigins: ["http://127.0.0.1:5173"],
       },
-      instrumentation: { frontend: "vite", backend: "none", captureBodies: false },
-      replay: { stepTimeoutMs: 10000, runTimeoutMs: 60000, concurrency: 1, fixtureReset: null },
-      privacy: { retentionDays: 7, maxEvidenceMiB: 250, screenshots: "off", maskSelectors: [] }
+      instrumentation: {
+        frontend: "vite",
+        backend: "none",
+        captureBodies: false,
+      },
+      replay: {
+        stepTimeoutMs: 10000,
+        runTimeoutMs: 60000,
+        concurrency: 1,
+        fixtureReset: null,
+      },
+      privacy: {
+        retentionDays: 7,
+        maxEvidenceMiB: 250,
+        screenshots: "off",
+        maskSelectors: [],
+      },
     };
     const recovered = FeatureLensConfigSchema.safeParse(validConfig);
     expect(recovered.success).toBe(true);
@@ -72,13 +97,15 @@ describe("Real User Personas Simulation (10 Personas)", () => {
 
   // Persona 3: Experienced software developer
   it("Persona 3 (Experienced Developer): Inspects source line mapping and W3C traceparent correlation", () => {
-    const rawUrl = "https://api.internal.dev/v1/orders?token=ghp_secretToken12345&filter=active";
+    const rawUrl =
+      "https://api.internal.dev/v1/orders?token=ghp_secretToken12345&filter=active";
     const sanitized = sanitizeUrl(rawUrl);
     expect(sanitized).not.toContain("ghp_secretToken12345");
     expect(sanitized).toBe("https://api.internal.dev/v1/orders");
 
     // Verify W3C traceparent header format
-    const traceparent = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
+    const traceparent =
+      "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
     const parts = traceparent.split("-");
     expect(parts.length).toBe(4);
     expect(parts[0]).toBe("00"); // version
@@ -93,11 +120,25 @@ describe("Real User Personas Simulation (10 Personas)", () => {
       app: {
         baseUrl: "http://127.0.0.1:5173",
         mode: "attach",
-        allowedOrigins: ["http://127.0.0.1:5173"]
+        allowedOrigins: ["http://127.0.0.1:5173"],
       },
-      instrumentation: { frontend: "vite", backend: "none", captureBodies: false },
-      replay: { stepTimeoutMs: 500, runTimeoutMs: 2000, concurrency: 1, fixtureReset: null },
-      privacy: { retentionDays: 1, maxEvidenceMiB: 50, screenshots: "off", maskSelectors: [] }
+      instrumentation: {
+        frontend: "vite",
+        backend: "none",
+        captureBodies: false,
+      },
+      replay: {
+        stepTimeoutMs: 500,
+        runTimeoutMs: 2000,
+        concurrency: 1,
+        fixtureReset: null,
+      },
+      privacy: {
+        retentionDays: 1,
+        maxEvidenceMiB: 50,
+        screenshots: "off",
+        maskSelectors: [],
+      },
     };
 
     const parsed = FeatureLensConfigSchema.safeParse(impatientConfig);
@@ -111,11 +152,17 @@ describe("Real User Personas Simulation (10 Personas)", () => {
     const proj = projectRepo.createOrGet(tempDir, "careless-hash");
 
     const featRepo = new FeatureRepository(db);
-    const feat = featRepo.create(proj.id, "careless-feature", "Feature before careless edit");
+    const feat = featRepo.create(
+      proj.id,
+      "careless-feature",
+      "Feature before careless edit",
+    );
     expect(feat.id).toBeDefined();
 
     // Careless user directly modifies database row
-    db.exec(`UPDATE features SET name = 'tampered-name' WHERE id = '${feat.id}'`);
+    db.exec(
+      `UPDATE features SET name = 'tampered-name' WHERE id = '${feat.id}'`,
+    );
     const fetched = featRepo.getById(feat.id);
     expect(fetched?.name).toBe("tampered-name");
   });
@@ -126,7 +173,7 @@ describe("Real User Personas Simulation (10 Personas)", () => {
       { key: "Tab", target: "nav-item-1" },
       { key: "Tab", target: "nav-item-2" },
       { key: "Enter", target: "nav-item-2" },
-      { key: "Escape", target: "modal-dismiss" }
+      { key: "Escape", target: "modal-dismiss" },
     ];
 
     expect(keyActions.length).toBe(4);
@@ -141,11 +188,25 @@ describe("Real User Personas Simulation (10 Personas)", () => {
       app: {
         baseUrl: "http://127.0.0.1:5173",
         mode: "attach",
-        allowedOrigins: ["http://127.0.0.1:5173"]
+        allowedOrigins: ["http://127.0.0.1:5173"],
       },
-      instrumentation: { frontend: "generic", backend: "none", captureBodies: false },
-      replay: { stepTimeoutMs: 5000, runTimeoutMs: 30000, concurrency: 1, fixtureReset: null },
-      privacy: { retentionDays: 2, maxEvidenceMiB: 20, screenshots: "off", maskSelectors: [] }
+      instrumentation: {
+        frontend: "generic",
+        backend: "none",
+        captureBodies: false,
+      },
+      replay: {
+        stepTimeoutMs: 5000,
+        runTimeoutMs: 30000,
+        concurrency: 1,
+        fixtureReset: null,
+      },
+      privacy: {
+        retentionDays: 2,
+        maxEvidenceMiB: 20,
+        screenshots: "off",
+        maskSelectors: [],
+      },
     };
 
     const parsed = FeatureLensConfigSchema.safeParse(lowResourceConfig);
@@ -159,7 +220,7 @@ describe("Real User Personas Simulation (10 Personas)", () => {
       authHeader: "Bearer canary_secret_bearer_token_xyz999",
       password: "super_secret_user_password_888!",
       apiKey: "ghp_CanaryTestToken1234567890abcdef",
-      publicNote: "Normal developer note"
+      publicNote: "Normal developer note",
     };
 
     const redacted = redactObject(sensitivePayload);
@@ -175,7 +236,11 @@ describe("Real User Personas Simulation (10 Personas)", () => {
     const proj = projectRepo.createOrGet(tempDir, "returning-hash");
 
     const featRepo = new FeatureRepository(db);
-    const feat = featRepo.create(proj.id, "returning-feature", "Feature from prior session");
+    const feat = featRepo.create(
+      proj.id,
+      "returning-feature",
+      "Feature from prior session",
+    );
 
     // Close and reopen DB (simulating restart)
     db.getRawDb().close();
@@ -203,8 +268,8 @@ describe("Real User Personas Simulation (10 Personas)", () => {
         scope: "selected",
         selectedWorkflows: 2,
         totalWorkflows: 5,
-        verdict: "PASSED_SELECTED"
-      }
+        verdict: "PASSED_SELECTED",
+      },
     };
 
     expect(envelope.schemaVersion).toBe(1);
